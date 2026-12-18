@@ -10,6 +10,7 @@ import {
   ValueTransferPoolEnum,
   ServerChainNameEnum,
 } from "../../appstate";
+import type { ZnsReverseEntry } from "../../../utils/znsReverse";
 import routes from "../../../constants/routes.json";
 
 jest.mock("../../../electronBridge");
@@ -40,6 +41,15 @@ const makeVt = (overrides: Partial<ValueTransferClass> = {}): ValueTransferClass
     ),
     overrides,
   );
+
+const znsEntry = (name: string, address = "u1somerecipient000000000000000000"): ZnsReverseEntry => ({
+  name,
+  address,
+  txid: "aa".repeat(32),
+  height: 2_500_000,
+  lastAction: "claim",
+  expiresAt: "2027-01-01T00:00:00Z",
+});
 
 const mainnetWallet = { id: 1, chain_name: ServerChainNameEnum.mainChainName } as any;
 const regtestWallet = { id: 1, chain_name: ServerChainNameEnum.regtestChainName } as any;
@@ -104,6 +114,52 @@ describe("TransferDrawer", () => {
     expect(screen.getByText("To")).toBeInTheDocument();
   });
 
+  it("shows resolved ZNS names and privacy transport in details alongside the address", () => {
+    const addr = "u1somerecipient000000000000000000";
+    renderDrawer(makeVt({ address: addr }), {
+      znsOf: new Map([[addr, [znsEntry("alice", addr), znsEntry("alicedev", addr)]]]),
+      znsTransport: "nym",
+    });
+
+    expect(screen.getByText("Sent to alice.zcash")).toBeInTheDocument();
+    expect(screen.getByText("Zcash Name")).toBeInTheDocument();
+    expect(screen.getByText("alice.zcash")).toBeInTheDocument();
+    expect(screen.getByText("alicedev.zcash")).toBeInTheDocument();
+    expect(screen.getByText("Nym")).toBeInTheDocument();
+  });
+
+  it("still shows ZNS names in details when a local contact overrides the heading", () => {
+    const addr = "u1somerecipient000000000000000000";
+    renderDrawer(makeVt({ address: addr }), {
+      contactOf: new Map([[addr, "My Friend"]]),
+      znsOf: new Map([[addr, [znsEntry("alice", addr)]]]),
+      znsTransport: "clearnet",
+    });
+
+    expect(screen.getByText("Sent to My Friend")).toBeInTheDocument();
+    expect(screen.getByText("Zcash Name")).toBeInTheDocument();
+    expect(screen.getByText("alice.zcash")).toBeInTheDocument();
+    expect(screen.getByText("Clearnet")).toBeInTheDocument();
+  });
+
+  it("resolves reply-to UA to a ZNS name in the memo box and details", () => {
+    renderDrawer(
+      makeVt({
+        type: ValueTransferKindEnum.received,
+        address: undefined,
+        memos: ["thanks!\nReply to: \nu1senderaddr"],
+      }),
+      {
+        znsOf: new Map([["u1senderaddr", [znsEntry("bob", "u1senderaddr")]]]),
+        znsTransport: "nym",
+      },
+    );
+
+    expect(screen.getByText("Reply to · bob.zcash")).toBeInTheDocument();
+    expect(screen.getByText("Zcash Name")).toBeInTheDocument();
+    expect(screen.getByText("bob.zcash")).toBeInTheDocument();
+  });
+
   it("Tests that the explorer is offered in the footer on mainnet and not on regtest or for a failed transfer", () => {
     const { unmount } = renderDrawer(makeVt(), {}, { contextOverrides: { currentWallet: regtestWallet } });
     expect(screen.queryByRole("button", { name: "View in block explorer" })).not.toBeInTheDocument();
@@ -158,9 +214,9 @@ describe("TransferDrawer", () => {
     expect(screen.getByText("Reply to · This wallet's address")).toBeInTheDocument();
   });
 
-  it("lists the recipients of a send to several", () => {
-    const a = makeVt({ address: "u1a", amount: 1 });
-    const b = makeVt({ address: "u1b", amount: 2 });
+  it("lists the recipients of a send to several, using contact or ZNS names", () => {
+    const a = makeVt({ address: "u1aaddr", amount: 1 });
+    const b = makeVt({ address: "u1baddr", amount: 2 });
     render(
       <TransferDrawer
         item={{ key: "k", vt: a, recipients: [a, b] }}
@@ -168,10 +224,12 @@ describe("TransferDrawer", () => {
         length={1}
         move={jest.fn()}
         onClose={jest.fn()}
-        contactOf={new Map([["u1b", "Bob"]])}
+        contactOf={new Map([["u1baddr", "Bob"]])}
+        znsOf={new Map([["u1aaddr", [znsEntry("alice", "u1aaddr"), znsEntry("alice2", "u1aaddr")]]])}
       />,
     );
     expect(screen.getByText("Recipients (2)")).toBeInTheDocument();
+    expect(screen.getByText("alice.zcash (+1)")).toBeInTheDocument();
     expect(screen.getByText("Bob")).toBeInTheDocument();
     expect(within(drawer()).getByText("−3")).toBeInTheDocument();
   });

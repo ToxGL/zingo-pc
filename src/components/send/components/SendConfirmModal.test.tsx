@@ -1,5 +1,5 @@
 import React from "react";
-import { screen, fireEvent, waitFor } from "@testing-library/react";
+import { screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { render } from "../../../test-utils";
 import SendConfirmModal, { worstPrivacyLevel } from "./SendConfirmModal";
 import {
@@ -643,5 +643,246 @@ describe("worstPrivacyLevel", () => {
   it("is unknown when any verdict is unknown, or there are none", () => {
     expect(worstPrivacyLevel(["Private", "-"])).toBe("-");
     expect(worstPrivacyLevel([])).toBe("-");
+  });
+});
+
+describe("SendConfirmModal Zcash.me Recipient Verification Card & Guardrail", () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { ipcRenderer, shell } = require("../../../electronBridge");
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { _clearZcashMeCacheForTests } = require("../../../utils/zcashMe");
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { _clearZnsCacheForTests } = require("../../../utils/zns");
+
+  const znsAddr = "u1znsonchainaddress0000000000000000000000000000000000";
+  const otherAddr = "u1zcashmedirectoryaddress0000000000000000000000000000";
+
+  const makeProfile = (overrides: Record<string, unknown> = {}) => ({
+    username: "yoshi",
+    displayName: "Yoshi",
+    address: znsAddr,
+    addressVerified: true,
+    znsActive: true,
+    lastVerifiedAt: "2026-01-15T12:00:00Z",
+    bio: "Shielded Zcash builder",
+    location: "Tokyo, JP",
+    profileImageUrl: "https://cdn.zcash.me/avatars/yoshi.png",
+    links: [
+      { platform: "X", label: "@yoshi", url: "https://x.com/yoshi" },
+      { platform: "GitHub", label: "yoshi", url: "https://github.com/yoshi" },
+      { platform: "Evil", label: "xss", url: ["javascript", "alert(1)"].join(":") },
+    ],
+    ...overrides,
+  });
+
+  beforeEach(() => {
+    _clearZcashMeCacheForTests();
+    _clearZnsCacheForTests();
+    (ipcRenderer.invoke as jest.Mock).mockReset();
+    (shell.openExternal as jest.Mock).mockReset();
+    mockNavigate.mockReset();
+    installElectronAPI();
+  });
+
+  it("renders verified Zcash.me identity card with initials fallback, safe HTTPS social links, and Nym badge", async () => {
+    (ipcRenderer.invoke as jest.Mock).mockImplementation(async (channel: string) => {
+      if (channel === "zcashme:lookup") {
+        return { ok: true, profile: makeProfile(), transport: "nym", fetchedAt: Date.now() };
+      }
+      if (channel === "zcashme:avatar") {
+        return null; // fail-closed under Nym -> initials fallback
+      }
+      return undefined;
+    });
+
+    render(<SendConfirmModal {...makeProps({ toaddr: { to: znsAddr, znsAlias: "yoshi.zcash" } })} />);
+
+    await screen.findByTestId("zcashme-verification-card");
+    expect(await screen.findByText("Verified on Zcash.me")).toBeInTheDocument();
+    expect(screen.getByText("ZNS Active")).toBeInTheDocument();
+    expect(screen.getByText("Fetched via Nym Mixnet")).toBeInTheDocument();
+    expect(screen.getByText("Yoshi")).toBeInTheDocument();
+    expect(screen.getByText("@yoshi")).toBeInTheDocument();
+    expect(screen.getByText("Shielded Zcash builder")).toBeInTheDocument();
+    expect(screen.getByText("Tokyo, JP")).toBeInTheDocument();
+
+    // Never renders raw https:// <img> or javascript: link
+    expect(screen.queryByTestId("zcashme-avatar-img")).not.toBeInTheDocument();
+    expect(screen.queryByText(/xss/i)).not.toBeInTheDocument();
+
+    // Safe HTTPS social link opens via shell.openExternal
+    fireEvent.click(screen.getByRole("button", { name: /GitHub · yoshi/i }));
+    expect(shell.openExternal).toHaveBeenCalledWith("https://github.com/yoshi");
+
+    // Confirm stays enabled on verified-match
+    expect(screen.getByRole("button", { name: /Confirm & send/ })).toBeEnabled();
+  });
+
+  it("renders CSP-safe raster data: URI avatar when main proxy provides one", async () => {
+    const pngDataUri = "data:image/png;base64,iVBORw0KGgo=";
+    (ipcRenderer.invoke as jest.Mock).mockImplementation(async (channel: string) => {
+      if (channel === "zcashme:lookup") {
+        return { ok: true, profile: makeProfile(), transport: "clearnet", fetchedAt: Date.now() };
+      }
+      if (channel === "zcashme:avatar") {
+        return pngDataUri;
+      }
+      return undefined;
+    });
+
+    render(<SendConfirmModal {...makeProps({ toaddr: { to: znsAddr, znsAlias: "yoshi.zcash" } })} />);
+
+    await screen.findByTestId("zcashme-verification-card");
+    const img = await screen.findByTestId("zcashme-avatar-img");
+    expect(img).toHaveAttribute("src", pngDataUri);
+    expect(screen.getByText("Clearnet")).toBeInTheDocument();
+  });
+
+  it("shows amber Unverified Address caution when profile.addressVerified is false and keeps Confirm enabled", async () => {
+    (ipcRenderer.invoke as jest.Mock).mockImplementation(async (channel: string) => {
+      if (channel === "zcashme:lookup") {
+        return {
+          ok: true,
+          profile: makeProfile({ addressVerified: false }),
+          transport: "nym",
+          fetchedAt: Date.now(),
+        };
+      }
+      return null;
+    });
+
+    render(<SendConfirmModal {...makeProps({ toaddr: { to: znsAddr, znsAlias: "yoshi.zcash" } })} />);
+
+    expect(await screen.findByText("Unverified Address")).toBeInTheDocument();
+    expect(screen.getByText(/has not verified ownership of its address/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Confirm & send/ })).toBeEnabled();
+  });
+
+  it("blocks Confirm on address-mismatch until user explicitly checks acknowledgment checkbox", async () => {
+    const sendTransaction = jest.fn().mockResolvedValue("txid-ack");
+    (ipcRenderer.invoke as jest.Mock).mockImplementation(async (channel: string) => {
+      if (channel === "zcashme:lookup") {
+        return {
+          ok: true,
+          profile: makeProfile({ address: otherAddr, addressVerified: true }),
+          transport: "nym",
+          fetchedAt: Date.now(),
+        };
+      }
+      return null;
+    });
+
+    const props = makeProps({ sendTransaction, toaddr: { to: znsAddr, znsAlias: "yoshi.zcash" } });
+    const { rerender } = render(<SendConfirmModal {...props} />);
+
+    const alert = await screen.findByTestId("zcashme-mismatch-warning");
+    expect(alert).toHaveAttribute("role", "alert");
+    expect(screen.getByText("Address Mismatch Warning")).toBeInTheDocument();
+    expect(alert).toHaveTextContent(/ZNS on-chain address/i);
+    expect(alert).toHaveTextContent(/Zcash\.me directory address/i);
+    expect(within(alert).getByTitle(znsAddr)).toBeInTheDocument();
+    expect(within(alert).getByTitle(otherAddr)).toBeInTheDocument();
+
+    const confirmBtn = screen.getByRole("button", { name: /Confirm & send/ });
+    expect(confirmBtn).toBeDisabled();
+
+    // Clicking disabled Confirm must NOT trigger sendTransaction
+    fireEvent.click(confirmBtn);
+    expect(sendTransaction).not.toHaveBeenCalled();
+
+    // Checking the acknowledgment checkbox enables Confirm
+    const ackCheckbox = screen.getByRole("checkbox");
+    expect(ackCheckbox).not.toBeChecked();
+    fireEvent.click(ackCheckbox);
+    expect(ackCheckbox).toBeChecked();
+    expect(confirmBtn).toBeEnabled();
+
+    // Closing and re-opening resets the acknowledgment back to unchecked
+    rerender(<SendConfirmModal {...props} modalIsOpen={false} />);
+    rerender(<SendConfirmModal {...props} modalIsOpen={true} />);
+    await waitFor(() => expect(screen.getByRole("checkbox")).not.toBeChecked());
+    expect(screen.getByRole("button", { name: /Confirm & send/ })).toBeDisabled();
+
+    // Re-acknowledge and confirm send
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: /Confirm & send/ }));
+    await waitFor(() => expect(sendTransaction).toHaveBeenCalledTimes(1));
+  });
+
+  it("cross-checks slash handle (/yoshi) against ZNS on-chain address and catches mismatch", async () => {
+    (ipcRenderer.invoke as jest.Mock).mockImplementation(async (channel: string) => {
+      if (channel === "zcashme:lookup") {
+        return {
+          ok: true,
+          profile: makeProfile({ address: otherAddr, addressVerified: true }),
+          transport: "nym",
+          fetchedAt: Date.now(),
+        };
+      }
+      if (channel === "zns:resolve") {
+        return { ok: true, address: znsAddr, transport: "nym" };
+      }
+      return null;
+    });
+
+    render(<SendConfirmModal {...makeProps({ toaddr: { to: otherAddr, znsAlias: "/yoshi" } })} />, {
+      contextOverrides: { currentWallet: mainnetWallet },
+    });
+
+    expect(await screen.findByTestId("zcashme-mismatch-warning")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Confirm & send/ })).toBeDisabled();
+  });
+
+  it("handles mixnet-wait non-blockingly and allows retrying fresh lookup", async () => {
+    let calls = 0;
+    (ipcRenderer.invoke as jest.Mock).mockImplementation(async (channel: string) => {
+      if (channel === "zcashme:lookup") {
+        calls++;
+        if (calls === 1) {
+          return { ok: false, reason: "mixnet-not-ready", transport: "nym" };
+        }
+        return { ok: true, profile: makeProfile(), transport: "nym", fetchedAt: Date.now() };
+      }
+      return null;
+    });
+
+    render(<SendConfirmModal {...makeProps({ toaddr: { to: znsAddr, znsAlias: "yoshi.zcash" } })} />);
+
+    expect(await screen.findByText(/Waiting for Nym mixnet to verify @yoshi/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Confirm & send/ })).toBeEnabled();
+
+    fireEvent.click(screen.getByRole("button", { name: /Retry/i }));
+    expect(await screen.findByText("Verified on Zcash.me")).toBeInTheDocument();
+  });
+
+  it("offers Return to Petitions with signedPetition state after broadcasting a prefilled petition send", async () => {
+    const closeModal = jest.fn();
+    const sendTransaction = jest.fn().mockResolvedValue("txid-petition-123");
+    render(
+      <SendConfirmModal
+        {...makeProps({ sendTransaction, closeModal })}
+        prefillContext={{
+          kind: "zns-petition",
+          petitionId: "deadbeef12345678",
+          znsName: "alice",
+          returnTo: "/petitions",
+        }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Confirm & send/ }));
+    const returnBtn = await screen.findByRole("button", { name: "Return to Petitions" });
+    fireEvent.click(returnBtn);
+
+    expect(closeModal).toHaveBeenCalled();
+    expect(mockNavigate).toHaveBeenCalledWith("/petitions", {
+      state: {
+        signedPetition: {
+          petitionId: "deadbeef12345678",
+          znsName: "alice",
+          txid: "txid-petition-123",
+        },
+      },
+    });
   });
 });

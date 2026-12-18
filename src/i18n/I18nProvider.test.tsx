@@ -91,3 +91,32 @@ describe("placeholders", () => {
     expect(i18n.t("dashboard.scanning", { n: "42" })).toBe("Scanning 42%");
   });
 });
+
+describe("ZNS / Zcash.me / Petitions translations", () => {
+  it("resolves new ZNS, Zcash.me, registration, and petition keys in English and Russian", () => {
+    const i18n = makeI18n();
+    const samples: Array<[string, Record<string, unknown>, string, string]> = [
+      ["sidebar.petitions", {}, "Petitions", "Петиции"],
+      ["history.zns-via-nym", {}, "ZNS via Nym", "ZNS через Nym"],
+      ["zcashme.verified-badge", {}, "Verified on Zcash.me", "Подтверждено на Zcash.me"],
+      ["znsRegister.title", {}, "Claim Zcash Name", "Занять имя Zcash"],
+      [
+        "znsRegister.rename-hint",
+        { current: "Wallet", next: "alice.zcash" },
+        'Current name: "Wallet" → "alice.zcash". Updates your local wallet label without restarting.',
+        "Текущее имя: «Wallet» → «alice.zcash». Обновляет локальное название кошелька без перезапуска.",
+      ],
+      ["petitions.title", {}, "ZNS Petitions", "ZNS-петиции"],
+      [
+        "petitions.create.creatorHelp",
+        { name: "alice.zcash" },
+        "Will be recorded as alice.zcash",
+        "Будет записано как alice.zcash",
+      ],
+    ];
+    for (const [key, opts, enText, ruText] of samples) {
+      expect(i18n.t(key, { ...opts, locale: "en" })).toBe(enText);
+      expect(i18n.t(key, { ...opts, locale: "ru" })).toBe(ruText);
+    }
+  });
+});

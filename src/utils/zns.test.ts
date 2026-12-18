@@ -122,6 +122,38 @@ describe("zns utility", () => {
       expect(ipcRenderer.invoke).toHaveBeenCalledWith("zns:resolve", "alice", ServerChainNameEnum.mainChainName);
     });
 
+    it("surfaces privacy transport and metadata from main and preserves them in cache", async () => {
+      ipcRenderer.invoke.mockResolvedValue({
+        ok: true,
+        address: "u1qq...nym",
+        name: "alice",
+        transport: "nym",
+        cached: false,
+        resolvedAt: 1_700_000_000_000,
+      });
+
+      const first = await resolveZnsAlias("alice.zcash", ServerChainNameEnum.mainChainName);
+      expect(first).toEqual({
+        ok: true,
+        address: "u1qq...nym",
+        name: "alice",
+        transport: "nym",
+        cached: false,
+        resolvedAt: 1_700_000_000_000,
+      });
+
+      const second = await resolveZnsAlias("alice.zcash", ServerChainNameEnum.mainChainName);
+      expect(second).toEqual({
+        ok: true,
+        address: "u1qq...nym",
+        name: "alice",
+        transport: "nym",
+        cached: true,
+        resolvedAt: 1_700_000_000_000,
+      });
+      expect(ipcRenderer.invoke).toHaveBeenCalledTimes(1);
+    });
+
     it("passes the bare name to IPC (strips .zcash)", async () => {
       ipcRenderer.invoke.mockResolvedValue({ ok: true, address: "u1qq...xxx" });
       await resolveZnsAlias("Bob123.ZCASH", ServerChainNameEnum.testChainName);
@@ -132,6 +164,15 @@ describe("zns utility", () => {
       ipcRenderer.invoke.mockResolvedValue({ ok: false, reason: "not-found" });
       const result = await resolveZnsAlias("ghost.zcash", ServerChainNameEnum.mainChainName);
       expect(result).toEqual({ ok: false, reason: "not-found" });
+    });
+
+    it("preserves transport on cached not-found results", async () => {
+      ipcRenderer.invoke.mockResolvedValue({ ok: false, reason: "not-found", transport: "nym" });
+      const first = await resolveZnsAlias("ghost.zcash", ServerChainNameEnum.mainChainName);
+      const second = await resolveZnsAlias("ghost.zcash", ServerChainNameEnum.mainChainName);
+      expect(first).toEqual({ ok: false, reason: "not-found", transport: "nym" });
+      expect(second).toEqual({ ok: false, reason: "not-found", transport: "nym" });
+      expect(ipcRenderer.invoke).toHaveBeenCalledTimes(1);
     });
 
     it("returns invalid-name for disallowed characters without calling IPC", async () => {
@@ -146,7 +187,7 @@ describe("zns utility", () => {
       expect(result).toEqual({ ok: false, reason: "unsupported-chain" });
     });
 
-    it("asks again with fresh, past a cached answer", async () => {
+    it("asks again with fresh, past both renderer and main caches", async () => {
       ipcRenderer.invoke
         .mockResolvedValueOnce({ ok: true, address: "u1old" })
         .mockResolvedValueOnce({ ok: true, address: "u1new" });
@@ -159,6 +200,12 @@ describe("zns utility", () => {
         ok: true,
         address: "u1new",
       });
+      expect(ipcRenderer.invoke).toHaveBeenLastCalledWith(
+        "zns:resolve",
+        "pepe",
+        ServerChainNameEnum.mainChainName,
+        { fresh: true },
+      );
       expect(await resolveZnsAlias("pepe.zec", ServerChainNameEnum.mainChainName)).toEqual({
         ok: true,
         address: "u1new",
@@ -167,6 +214,37 @@ describe("zns utility", () => {
 
     it("forwards network errors from main", async () => {
       ipcRenderer.invoke.mockResolvedValue({ ok: false, reason: "network" });
+      const result = await resolveZnsAlias("alice.zcash", ServerChainNameEnum.mainChainName);
+      expect(result).toEqual({ ok: false, reason: "network" });
+    });
+
+    it("does NOT cache mixnet-not-ready or mixnet-error responses", async () => {
+      ipcRenderer.invoke
+        .mockResolvedValueOnce({ ok: false, reason: "mixnet-not-ready", transport: "nym" })
+        .mockResolvedValueOnce({ ok: false, reason: "mixnet-error", transport: "nym", detail: "timeout" })
+        .mockResolvedValueOnce({ ok: true, address: "u1ready", transport: "nym" });
+
+      expect(await resolveZnsAlias("alice.zcash", ServerChainNameEnum.mainChainName)).toEqual({
+        ok: false,
+        reason: "mixnet-not-ready",
+        transport: "nym",
+      });
+      expect(await resolveZnsAlias("alice.zcash", ServerChainNameEnum.mainChainName)).toEqual({
+        ok: false,
+        reason: "mixnet-error",
+        transport: "nym",
+        detail: "timeout",
+      });
+      expect(await resolveZnsAlias("alice.zcash", ServerChainNameEnum.mainChainName)).toEqual({
+        ok: true,
+        address: "u1ready",
+        transport: "nym",
+      });
+      expect(ipcRenderer.invoke).toHaveBeenCalledTimes(3);
+    });
+
+    it("turns rejected IPC calls into a network error without caching", async () => {
+      ipcRenderer.invoke.mockRejectedValueOnce(new Error("ipc closed"));
       const result = await resolveZnsAlias("alice.zcash", ServerChainNameEnum.mainChainName);
       expect(result).toEqual({ ok: false, reason: "network" });
     });

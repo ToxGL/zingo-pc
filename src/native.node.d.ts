@@ -92,6 +92,13 @@ export function set_nym_cache_dir(path: string): boolean;
 export function network_status(): Promise<string>;
 export function set_mixnet(on: boolean): Promise<string>;
 export function restart_mixnet(): Promise<string>;
+export function mixnet_http_get(url: string, timeoutMs?: number): Promise<string>;
+export function mixnet_http_post(
+  url: string,
+  contentType: string,
+  body: string,
+  timeoutMs?: number,
+): Promise<string>;
 export function remove_transaction(txid: string): Promise<string>;
 export function get_spendable_balance_with_address(address: string): Promise<string>;
 export function get_spendable_balance_total(): Promise<string>;

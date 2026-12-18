@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { WalletType } from "../appstate";
 import { useI18n } from "../../i18n/i18n";
+import { isZnsAlias } from "../../utils/zns";
 import { Modal } from "../ui/Modal";
 import Button from "../ui/Button";
 import TextField from "../ui/TextField";
@@ -18,6 +19,7 @@ const RenameWalletModal = ({ wallet, onClose, onSave }: RenameWalletModalProps) 
   const [saving, setSaving] = useState<boolean>(false);
   const next = alias.trim();
   const ready = next.length > 0 && next !== wallet.alias && !saving;
+  const recognizedZns = isZnsAlias(next);
 
   const save = async () => {
     if (!ready) return;
@@ -44,6 +46,14 @@ const RenameWalletModal = ({ wallet, onClose, onSave }: RenameWalletModalProps) 
       <TextField
         label={t("wallets.rename-label")}
         value={alias}
+        tone={recognizedZns ? "valid" : "neutral"}
+        help={
+          recognizedZns
+            ? t("wallets.rename-zns-hint", {
+                defaultValue: "Recognized as a ZNS name — this wallet will display a ZNS badge.",
+              })
+            : undefined
+        }
         onChange={(e) => setAlias(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && save()}
         autoFocus

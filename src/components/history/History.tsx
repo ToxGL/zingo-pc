@@ -3,14 +3,17 @@ import { useNavigate } from "react-router-dom";
 import { HistoryIcon, SearchXIcon } from "lucide-react";
 import styles from "./History.module.css";
 import tableStyles from "./components/TransferTable.module.css";
-import { ValueTransferClass, ValueTransferKindEnum } from "../appstate";
+import { ServerChainNameEnum, ValueTransferClass, ValueTransferKindEnum } from "../appstate";
 import { useFreshTxids } from "../sideBar/freshRows";
 import TransferRow, { TransferTableHead, type TransferItem } from "./components/TransferRow";
 import SwapDrawer from "./components/SwapDrawer";
 import TransferDrawer from "./components/TransferDrawer";
 import { matchesAllWords } from "../../utils/textSearch";
 import { formatMonth } from "../../utils/dates";
+import { useZnsReverseLookup, type ZnsReverseEntry } from "../../utils/znsReverse";
 import { swapRecordSearchText, valueTransferSearchText } from "./historySearchText";
+import { splitReplyTo } from "./transferText";
+import { describeZnsReverseRoute } from "./znsRouteMeta";
 import { ContextApp } from "../../context/ContextAppState";
 import { addressNames } from "../addressBook/AddressbookImpl";
 import { useSwapRecords, useValueTransfersWithSwaps } from "../../context/ContextSwapService";
@@ -28,6 +31,7 @@ import SearchField from "../ui/SearchField";
 import { Switch } from "../ui/Choice";
 import Button from "../ui/Button";
 import AlertBanner from "../ui/AlertBanner";
+import { StatusPill } from "../ui/Badge";
 import { EmptyState } from "../ui/EmptyState";
 
 /** How many rows a page of history holds; Load more adds another. */
@@ -68,10 +72,28 @@ function toItems(vts: ValueTransferClass[]): TransferItem[] {
   return items;
 }
 
+function isCounterpartyTransfer(vt: ValueTransferClass): boolean {
+  return (
+    vt.type !== ValueTransferKindEnum.swap &&
+    vt.type !== ValueTransferKindEnum.shield &&
+    vt.type !== ValueTransferKindEnum.migration
+  );
+}
+
 const History: React.FC<HistoryProps> = ({ resumeSwapDeposit }) => {
   const { t, language } = useI18n();
   const navigate = useNavigate();
-  const { valueTransfers, info, addressBook, fetchError, removeSwapRecord } = useContext(ContextApp);
+  const {
+    valueTransfers,
+    info,
+    addressBook,
+    fetchError,
+    removeSwapRecord,
+    currentWallet,
+    mixnetView,
+    addressesUnified,
+    addressesTransparent,
+  } = useContext(ContextApp);
 
   const [query, setQuery] = useState<string>("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -88,6 +110,57 @@ const History: React.FC<HistoryProps> = ({ resumeSwapDeposit }) => {
   const mergedValueTransfers = useValueTransfersWithSwaps(valueTransfers);
   const contactOf = useMemo(() => addressNames(addressBook), [addressBook]);
 
+  const ownAddressSet = useMemo(() => {
+    const set = new Set<string>();
+    for (const a of addressesUnified) set.add(a.encoded_address);
+    for (const a of addressesTransparent) set.add(a.encoded_address);
+    return set;
+  }, [addressesUnified, addressesTransparent]);
+
+  const chain: ServerChainNameEnum | "" = currentWallet?.chain_name ?? "";
+  const lookupAddresses = useMemo(() => {
+    const addrs: string[] = [];
+    for (const vt of mergedValueTransfers) {
+      if (!isCounterpartyTransfer(vt)) continue;
+      if (vt.address) addrs.push(vt.address);
+      const { replyTo } = splitReplyTo(vt.memos);
+      if (replyTo && !ownAddressSet.has(replyTo)) addrs.push(replyTo);
+    }
+    return addrs;
+  }, [mergedValueTransfers, ownAddressSet]);
+
+  const znsReverse = useZnsReverseLookup(lookupAddresses, chain, {
+    refreshKey: mixnetView.statusKey,
+  });
+
+  const znsRouteMeta = useMemo(
+    () =>
+      describeZnsReverseRoute(znsReverse.transport, znsReverse.originTransport, t, {
+        loading: znsReverse.loading,
+        error: znsReverse.error,
+      }),
+    [znsReverse.transport, znsReverse.originTransport, znsReverse.loading, znsReverse.error, t],
+  );
+
+  const znsEntriesOf = useCallback(
+    (vt: ValueTransferClass): readonly ZnsReverseEntry[] | undefined => {
+      if (!isCounterpartyTransfer(vt)) return undefined;
+      if (vt.address) {
+        const direct = znsReverse.byAddress.get(vt.address);
+        if (direct && direct.length > 0) return direct;
+      }
+      if (vt.type === ValueTransferKindEnum.received && !vt.address) {
+        const { replyTo } = splitReplyTo(vt.memos);
+        if (replyTo && !ownAddressSet.has(replyTo)) {
+          const fromReply = znsReverse.byAddress.get(replyTo);
+          if (fromReply && fromReply.length > 0) return fromReply;
+        }
+      }
+      return undefined;
+    },
+    [znsReverse.byAddress, ownAddressSet],
+  );
+
   const hasSwaps = swapRecords.length > 0;
   const grouping = hasSwaps && groupBySwap;
   const swapIndex = useMemo(() => swapTxidIndex(swapRecords), [swapRecords]);
@@ -99,14 +172,17 @@ const History: React.FC<HistoryProps> = ({ resumeSwapDeposit }) => {
   };
 
   // Built once per list rather than once per keystroke: the text a row can be
-  // matched on does not change while the user types.
+  // matched on does not change while the user types (updates when reverse
+  // lookups finish so resolved ZNS names become immediately searchable).
   const searchTexts = useMemo(() => {
     return mergedValueTransfers.map((vt: ValueTransferClass) => {
       const record = vt.swapRecordId ? swapsById.get(vt.swapRecordId) : undefined;
-      const own = valueTransferSearchText(vt, vt.address ? contactOf.get(vt.address) : undefined);
+      const znsEntries = znsEntriesOf(vt);
+      const znsNames = znsEntries ? znsEntries.map((e) => e.name) : undefined;
+      const own = valueTransferSearchText(vt, vt.address ? contactOf.get(vt.address) : undefined, znsNames);
       return record ? `${own} ${swapRecordSearchText(record)}` : own;
     });
-  }, [mergedValueTransfers, contactOf, swapsById]);
+  }, [mergedValueTransfers, contactOf, swapsById, znsEntriesOf]);
 
   // Searched and filtered before the page is cut, so both reach the whole
   // history rather than the rows already loaded.
@@ -197,6 +273,9 @@ const History: React.FC<HistoryProps> = ({ resumeSwapDeposit }) => {
         key={item.key}
         item={item}
         contact={item.vt.address ? contactOf.get(item.vt.address) : undefined}
+        znsNames={znsEntriesOf(item.vt)}
+        znsTransport={znsReverse.transport}
+        znsOriginTransport={znsReverse.originTransport}
         active={item.key === openKey}
         onOpen={() => {
           setSwapDetail(false);
@@ -238,11 +317,29 @@ const History: React.FC<HistoryProps> = ({ resumeSwapDeposit }) => {
             { value: "memo", label: t("dashboard.filter-memos") },
           ]}
         />
-        {hasSwaps && (
-          <label className={styles.groupSwitch} title={t("history.group-hint")}>
-            <span>{t("history.group-swaps")}</span>
-            <Switch checked={groupBySwap} onChange={setGroupBySwap} label={t("history.group-swaps")} />
-          </label>
+        {(znsRouteMeta || hasSwaps) && (
+          <div className={styles.toolbarEnd}>
+            {znsRouteMeta && (
+              <div className={styles.znsStatus} role="status" aria-live="polite">
+                <span className={styles.znsBadgeWrap} title={znsRouteMeta.tooltip}>
+                  <StatusPill tone={znsRouteMeta.tone} icon={znsRouteMeta.icon}>
+                    {znsRouteMeta.label}
+                  </StatusPill>
+                </span>
+                {znsRouteMeta.retryable && (
+                  <button type="button" className={styles.znsRetry} onClick={() => znsReverse.refresh(false)}>
+                    {t("history.zns-retry", { defaultValue: "Retry" })}
+                  </button>
+                )}
+              </div>
+            )}
+            {hasSwaps && (
+              <label className={styles.groupSwitch} title={t("history.group-hint")}>
+                <span>{t("history.group-swaps")}</span>
+                <Switch checked={groupBySwap} onChange={setGroupBySwap} label={t("history.group-swaps")} />
+              </label>
+            )}
+          </div>
         )}
       </div>
 
@@ -324,6 +421,9 @@ const History: React.FC<HistoryProps> = ({ resumeSwapDeposit }) => {
           move={move}
           onClose={close}
           contactOf={contactOf}
+          znsOf={znsReverse.byAddress}
+          znsTransport={znsReverse.transport}
+          znsOriginTransport={znsReverse.originTransport}
         />
       )}
     </Screen>

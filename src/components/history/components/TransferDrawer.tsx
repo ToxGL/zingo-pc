@@ -10,10 +10,12 @@ import Utils from "../../../utils/utils";
 import { ZcashURITarget } from "../../../utils/uris";
 import { userFacingError } from "../../../utils/userFacingError";
 import { formatDateTime } from "../../../utils/dates";
+import type { ZnsTransport } from "../../../utils/zns";
+import { getZnsReverseSummary, type ZnsReverseEntry, type ZnsReverseTransport } from "../../../utils/znsReverse";
 import SaveContact from "../../common/SaveContact";
 import { Drawer } from "../../ui/Modal";
 import { DetailList, DetailRow } from "../../ui/DetailList";
-import { StatusPill } from "../../ui/Badge";
+import { Badge, StatusPill } from "../../ui/Badge";
 import { StepIndicator, type StepState } from "../../ui/Progress";
 import AlertBanner from "../../ui/AlertBanner";
 import Button from "../../ui/Button";
@@ -25,6 +27,7 @@ import TokenLogo from "../../swap/TokenLogo";
 import { ZEC_TOKEN_ENTRY } from "../../swap/swapAssets";
 import { contactTone } from "../../addressBook/contactKind";
 import { splitReplyTo, transferState, transferStateKey, transferTitleKey } from "../transferText";
+import { describeZnsReverseRoute } from "../znsRouteMeta";
 import { amountSign, itemAmount, KIND_ICON, POOL_FG, POOL_KEY, shorten, type TransferItem } from "./TransferRow";
 import styles from "../History.module.css";
 import { useDiscreet } from "../../common/useDiscreet";
@@ -42,10 +45,26 @@ type TransferDrawerProps = {
   onClose: () => void;
   /** Addresses saved as contacts, by address. */
   contactOf: ReadonlyMap<string, string>;
+  /** Resolved ZNS entries by address, from reverse lookup. */
+  znsOf?: ReadonlyMap<string, readonly ZnsReverseEntry[]>;
+  /** Privacy transport used for ZNS reverse lookups. */
+  znsTransport?: ZnsReverseTransport | null;
+  /** Underlying network transport when `znsTransport === "cache"`. */
+  znsOriginTransport?: ZnsTransport | null;
 };
 
 /** A transfer's detail, beside the list it was opened from. */
-const TransferDrawer: React.FC<TransferDrawerProps> = ({ item, index, length, move, onClose, contactOf }) => {
+const TransferDrawer: React.FC<TransferDrawerProps> = ({
+  item,
+  index,
+  length,
+  move,
+  onClose,
+  contactOf,
+  znsOf,
+  znsTransport,
+  znsOriginTransport,
+}) => {
   const { t, language } = useI18n();
   const { hide } = useDiscreet();
   const navigate = useNavigate();
@@ -91,9 +110,14 @@ const TransferDrawer: React.FC<TransferDrawerProps> = ({ item, index, length, mo
   const ownAddress = (address: string): boolean =>
     addressesUnified.some((a) => a.encoded_address === address) ||
     addressesTransparent.some((a) => a.encoded_address === address);
+  const replyZns = replyTo && !ownAddress(replyTo) ? getZnsReverseSummary(znsOf?.get(replyTo)) : null;
   const replyName: string = !replyTo
     ? ""
-    : (contactOf.get(replyTo) ?? (ownAddress(replyTo) ? t("history.reply-own") : shorten(replyTo)));
+    : (contactOf.get(replyTo) ?? replyZns?.primary ?? (ownAddress(replyTo) ? t("history.reply-own") : shorten(replyTo)));
+  const primaryZns =
+    (vt.address ? getZnsReverseSummary(znsOf?.get(vt.address)) : null) ??
+    (vt.type === ValueTransferKindEnum.received && !vt.address ? replyZns : null);
+  const znsRouteMeta = primaryZns ? describeZnsReverseRoute(znsTransport, znsOriginTransport, t) : null;
   const opReturn: string = (vt.opReturnData ?? []).join("\n");
   const removable: boolean = state === "failed" && vt.confirmations === 0;
   const regtest: boolean = currentWallet?.chain_name === ServerChainNameEnum.regtestChainName;
@@ -172,7 +196,8 @@ const TransferDrawer: React.FC<TransferDrawerProps> = ({ item, index, length, mo
 
   const sent: boolean = vt.type === ValueTransferKindEnum.sent;
   const failed: boolean = state === "failed";
-  const head: string = sent && contact ? t("history.sent-to", { name: hide(contact) }) : t(transferTitleKey(vt));
+  const headTarget: string | undefined = contact ?? (!recipients ? primaryZns?.primary : undefined);
+  const head: string = sent && headTarget ? t("history.sent-to", { name: hide(headTarget) }) : t(transferTitleKey(vt));
   /** One slot under the details, as mobile: Save contact, then Send more once saved. */
   const contactAction: boolean = sent && !!vt.address && !recipients && !ownAddress(vt.address);
   const explorerUrl: string =
@@ -296,7 +321,7 @@ const TransferDrawer: React.FC<TransferDrawerProps> = ({ item, index, length, mo
         </AlertBanner>
       )}
 
-      {/* Mobile's order: Date, To, Pools, Fee, Confirmations, TXID. */}
+      {/* Mobile's order: Date, To, Zcash Name, Pools, Fee, Confirmations, TXID. */}
       <div className={styles.section}>
         <DetailList>
           <DetailRow label={t("history.tx-date")} value={vt.time ? formatDateTime(vt.time, language) : "—"} />
@@ -314,6 +339,27 @@ const TransferDrawer: React.FC<TransferDrawerProps> = ({ item, index, length, mo
                     note={t("history.addresscopied")}
                     mono
                   />
+                </span>
+              }
+            />
+          )}
+          {!!primaryZns && !recipients && (
+            <DetailRow
+              label={t("history.zns-label", { defaultValue: "Zcash Name" })}
+              value={
+                <span className={styles.znsDetail}>
+                  {primaryZns.all.map((name) => (
+                    <Badge key={name} tone="zns">
+                      {name}
+                    </Badge>
+                  ))}
+                  {znsRouteMeta && (
+                    <span className={styles.znsBadgeWrap} title={znsRouteMeta.tooltip}>
+                      <Badge tone={znsRouteMeta.tone} icon={znsRouteMeta.icon}>
+                        {znsRouteMeta.shortLabel || znsRouteMeta.label}
+                      </Badge>
+                    </span>
+                  )}
                 </span>
               }
             />
@@ -379,13 +425,18 @@ const TransferDrawer: React.FC<TransferDrawerProps> = ({ item, index, length, mo
         <div className={styles.section}>
           <div className={styles.sectionTitle}>{t("history.recipients", { n: recipients.length })}</div>
           <DetailList>
-            {recipients.map((r, i) => (
-              <DetailRow
-                key={`${r.address}-${i}`}
-                label={(r.address && contactOf.get(r.address)) || shorten(r.address ?? "")}
-                value={hide(`${Utils.maxPrecisionTrimmed(r.amount)} ${info.currencyName}`)}
-              />
-            ))}
+            {recipients.map((r, i) => {
+              const rContact = r.address ? contactOf.get(r.address) : undefined;
+              const rZns = !rContact && r.address ? getZnsReverseSummary(znsOf?.get(r.address)) : null;
+              const label = rContact || rZns?.primary || shorten(r.address ?? "");
+              return (
+                <DetailRow
+                  key={`${r.address}-${i}`}
+                  label={rZns && rZns.extraCount > 0 ? `${label} (+${rZns.extraCount})` : label}
+                  value={hide(`${Utils.maxPrecisionTrimmed(r.amount)} ${info.currencyName}`)}
+                />
+              );
+            })}
           </DetailList>
         </div>
       )}

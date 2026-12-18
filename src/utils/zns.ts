@@ -1,8 +1,8 @@
 // Zcash Names Service (ZNS) — renderer-side client.
 //
 // The actual network call is made by the main process via the "zns:resolve"
-// IPC handler (which uses the `zcashname-sdk` package). The renderer cannot
-// do it directly because:
+// IPC handler (routed over Nym Mixnet when Mixnet Mode is ON, or clearnet when
+// explicitly switched OFF). The renderer cannot do it directly because:
 //   - the production CSP forbids `connect-src` to external hosts
 //   - cross-origin fetch from `file://` is blocked by CORS
 //   - MAS / Flatpak sandboxes grant network at the app level (main process)
@@ -31,12 +31,49 @@ const ZNS_NAME_RE = /^[a-z0-9]{1,62}$/;
 const ZNS_ALIAS_RE = /^([a-z0-9]{1,62})\.(?:zcash|zec)$/i;
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
-type CacheEntry = { address: string | null; expiresAt: number };
-const cache: Map<string, CacheEntry> = new Map();
+
+export type ZnsTransport = "nym" | "clearnet";
+
+export type ZnsResolveFailureReason =
+  | "not-found"
+  | "network"
+  | "unsupported-chain"
+  | "invalid-name"
+  | "mixnet-not-ready"
+  | "mixnet-error";
 
 export type ZnsResolveResult =
-  | { ok: true; address: string }
-  | { ok: false; reason: "not-found" | "network" | "unsupported-chain" | "invalid-name" };
+  | {
+      ok: true;
+      address: string;
+      name?: string;
+      txid?: string;
+      height?: number;
+      expiresAt?: string;
+      transport?: ZnsTransport;
+      cached?: boolean;
+      resolvedAt?: number;
+    }
+  | {
+      ok: false;
+      reason: ZnsResolveFailureReason;
+      transport?: ZnsTransport;
+      detail?: string;
+    };
+
+type CacheEntry = {
+  address: string | null;
+  name?: string;
+  txid?: string;
+  height?: number;
+  expiresAt?: string;
+  transport?: ZnsTransport;
+  hasCachedFlag?: boolean;
+  resolvedAt?: number;
+  expiresAtMs: number;
+};
+
+const cache: Map<string, CacheEntry> = new Map();
 
 /** True if `s` looks like a ZNS alias (e.g. "alice.zcash" or "alice.zec"). */
 export function isZnsAlias(s: string): boolean {
@@ -87,10 +124,27 @@ export function znsAliasInLabel(label: string): string | null {
   return found[0][1].toLowerCase();
 }
 
+function buildCachedResult(cached: CacheEntry): ZnsResolveResult {
+  if (cached.address) {
+    const out: Extract<ZnsResolveResult, { ok: true }> = { ok: true, address: cached.address };
+    if (cached.name !== undefined) out.name = cached.name;
+    if (cached.txid !== undefined) out.txid = cached.txid;
+    if (cached.height !== undefined) out.height = cached.height;
+    if (cached.expiresAt !== undefined) out.expiresAt = cached.expiresAt;
+    if (cached.transport !== undefined) out.transport = cached.transport;
+    if (cached.hasCachedFlag) out.cached = true;
+    if (cached.resolvedAt !== undefined) out.resolvedAt = cached.resolvedAt;
+    return out;
+  }
+  const miss: Extract<ZnsResolveResult, { ok: false }> = { ok: false, reason: "not-found" };
+  if (cached.transport !== undefined) miss.transport = cached.transport;
+  return miss;
+}
+
 /**
  * Resolve a name (or a full alias like "alice.zcash") to a UA via the
- * main-process IPC. `fresh` skips the cache: the lookup right before a payment
- * must see a change made a minute ago.
+ * main-process IPC. `fresh` skips both renderer and main-process caches:
+ * the lookup right before a payment must see a change made a minute ago.
  */
 export async function resolveZnsAlias(
   aliasOrName: string,
@@ -102,18 +156,44 @@ export async function resolveZnsAlias(
 
   const cacheKey = `${chain}:${bare}`;
   const cached = cache.get(cacheKey);
-  if (!fresh && cached && cached.expiresAt > Date.now()) {
-    return cached.address ? { ok: true, address: cached.address } : { ok: false, reason: "not-found" };
+  if (!fresh && cached && cached.expiresAtMs > Date.now()) {
+    return buildCachedResult(cached);
   }
 
-  const result: ZnsResolveResult = await ipcRenderer.invoke("zns:resolve", bare, chain);
+  let result: ZnsResolveResult | undefined;
+  try {
+    result = fresh
+      ? await ipcRenderer.invoke("zns:resolve", bare, chain, { fresh: true })
+      : await ipcRenderer.invoke("zns:resolve", bare, chain);
+  } catch {
+    return { ok: false, reason: "network" };
+  }
+
+  if (!result || typeof result !== "object") {
+    return { ok: false, reason: "network" };
+  }
 
   // Cache successful resolutions and not-found (negative caching), but NOT
-  // network / unsupported-chain errors — those should retry next call.
-  if (result?.ok) {
-    cache.set(cacheKey, { address: result.address, expiresAt: Date.now() + CACHE_TTL_MS });
-  } else if (result?.reason === "not-found") {
-    cache.set(cacheKey, { address: null, expiresAt: Date.now() + CACHE_TTL_MS });
+  // transient transport / network / mixnet-not-ready / unsupported-chain
+  // errors — those should retry on the next call.
+  if (result.ok) {
+    cache.set(cacheKey, {
+      address: result.address,
+      name: result.name,
+      txid: result.txid,
+      height: result.height,
+      expiresAt: result.expiresAt,
+      transport: result.transport,
+      hasCachedFlag: result.cached !== undefined,
+      resolvedAt: result.resolvedAt,
+      expiresAtMs: Date.now() + CACHE_TTL_MS,
+    });
+  } else if (result.reason === "not-found") {
+    cache.set(cacheKey, {
+      address: null,
+      transport: result.transport,
+      expiresAtMs: Date.now() + CACHE_TTL_MS,
+    });
   }
 
   return result;

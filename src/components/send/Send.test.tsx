@@ -874,3 +874,91 @@ describe("Send to a contact saved from a ZNS name", () => {
     expect(lastSendConfirmModalProps().modalIsOpen).toBe(true);
   });
 });
+
+describe("Send prefillSend navigation state (ZNS registration & petitions)", () => {
+  it("populates a single recipient from prefillSend (zns-claim) without bypassing SendConfirmModal", async () => {
+    render(<StatefulSend initial={new SendPageStateClass()} />, {
+      initialRoute: {
+        pathname: "/send",
+        state: {
+          prefillSend: {
+            to: "u1znstreasury000000000000000000000000000000000000000",
+            amount: "0.25",
+            memo: "ZNS:claim:1y:alice:u1aliceua",
+            label: "Claim alice.zcash",
+            kind: "zns-claim",
+          },
+        },
+      },
+    });
+
+    await waitFor(() => {
+      expect(rowProps(0)?.toaddr.to).toBe("u1znstreasury000000000000000000000000000000000000000");
+    });
+    expect(rowProps(0).toaddr.amount).toBe(0.25);
+    expect(rowProps(0).toaddr.memo).toBe("ZNS:claim:1y:alice:u1aliceua");
+    expect(rowProps(0).toaddr.label).toBe("Claim alice.zcash");
+
+    const banner = screen.getByTestId("send-prefill-banner");
+    expect(banner).toHaveTextContent("ZNS Claim");
+    expect(banner).toHaveTextContent("Claim alice.zcash");
+
+    // Must NOT auto-open or bypass SendConfirmModal
+    expect(lastSendConfirmModalProps().modalIsOpen).toBe(false);
+    expect(lastSendConfirmModalProps().prefillContext).toEqual(
+      expect.objectContaining({ kind: "zns-claim", label: "Claim alice.zcash" }),
+    );
+  });
+
+  it("populates a petition signature send and forwards petition metadata to SendConfirmModal", async () => {
+    render(<StatefulSend initial={new SendPageStateClass()} />, {
+      initialRoute: {
+        pathname: "/send",
+        state: {
+          prefillSend: {
+            to: "u1petitionaddr00000000000000000000000000000000000000",
+            amount: "0.0001",
+            memo: "ZNS:petition:sign:0123456789abcdef:alice",
+            label: "Sign petition: Shielded Future",
+            kind: "zns-petition",
+            petitionId: "0123456789abcdef",
+            znsName: "alice",
+            returnTo: "/petitions",
+          },
+        },
+      },
+    });
+
+    await waitFor(() => {
+      expect(rowProps(0)?.toaddr.memo).toBe("ZNS:petition:sign:0123456789abcdef:alice");
+    });
+    expect(rowProps(0).toaddr.to).toBe("u1petitionaddr00000000000000000000000000000000000000");
+    expect(rowProps(0).toaddr.amount).toBe(0.0001);
+    expect(screen.getByTestId("send-prefill-banner")).toHaveTextContent("ZNS Petition");
+    expect(lastSendConfirmModalProps().prefillContext).toEqual(
+      expect.objectContaining({
+        kind: "zns-petition",
+        petitionId: "0123456789abcdef",
+        znsName: "alice",
+        returnTo: "/petitions",
+      }),
+    );
+
+    // Dismissing the banner removes it without clearing the recipient fields
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByTestId("send-prefill-banner")).not.toBeInTheDocument();
+    expect(rowProps(0).toaddr.memo).toBe("ZNS:petition:sign:0123456789abcdef:alice");
+  });
+
+  it("safely ignores an empty or invalid prefillSend payload", () => {
+    const setSendPageState = jest.fn();
+    render(<Send sendTransaction={jest.fn()} setSendPageState={setSendPageState} />, {
+      initialRoute: {
+        pathname: "/send",
+        state: { prefillSend: { to: "   ", amount: "-5" } },
+      },
+    });
+    expect(setSendPageState).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("send-prefill-banner")).not.toBeInTheDocument();
+  });
+});

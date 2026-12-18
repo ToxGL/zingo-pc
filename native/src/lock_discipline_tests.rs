@@ -553,3 +553,304 @@ fn the_background_wallet_has_not_caught_up_before_it_syncs() {
         "a closed background has no wallet to ask"
     );
 }
+
+
+/// Restores `MIXNET_ON` to `true` when dropped so a failing test cannot
+/// pollute the session toggle for later serialized tests.
+struct RestoreMixnetOn;
+
+impl Drop for RestoreMixnetOn {
+    fn drop(&mut self) {
+        MIXNET_ON.store(true, Ordering::SeqCst);
+        let _ = set_mixnet_string(true);
+    }
+}
+
+#[test]
+fn mixnet_http_get_answers_beside_a_held_read_guard() {
+    let _serial = serialized();
+    let _restore = RestoreMixnetOn;
+    init_offline_wallet();
+
+    let refusal = outcome_under_held_read_lock(|| {
+        mixnet_http_get_string("https://zcash.me/api/lookup/yoshi".to_string(), None)
+    })
+    .expect_err("an offline wallet has no active Nym client and must fail closed");
+
+    assert!(
+        matches!(&refusal, ZingolibError::Read(reason) if reason.contains("wallet is offline")),
+        "expected fail-closed offline refusal, got: {refusal:?}"
+    );
+}
+
+#[test]
+fn mixnet_http_post_answers_beside_a_held_read_guard() {
+    let _serial = serialized();
+    let _restore = RestoreMixnetOn;
+    init_offline_wallet();
+
+    let refusal = outcome_under_held_read_lock(|| {
+        mixnet_http_post_string(
+            "https://main.zcashnames.com".to_string(),
+            "application/json".to_string(),
+            r#"{"jsonrpc":"2.0","id":1,"method":"status","params":[]}"#.to_string(),
+            Some(15_000.0),
+        )
+    })
+    .expect_err("an offline wallet has no active Nym client and must fail closed");
+
+    assert!(
+        matches!(&refusal, ZingolibError::Read(reason) if reason.contains("wallet is offline")),
+        "expected fail-closed offline refusal, got: {refusal:?}"
+    );
+}
+
+#[test]
+fn mixnet_http_fails_closed_when_wallet_is_not_initialized() {
+    let _serial = serialized();
+    let _restore = RestoreMixnetOn;
+    report_panics_to_stderr();
+    reset_lightclient();
+
+    let get_err = mixnet_http_get_string("https://zcash.me/api/lookup/yoshi".to_string(), None)
+        .expect_err("uninitialized wallet must refuse mixnet GET");
+    assert!(
+        matches!(get_err, ZingolibError::LightclientNotInitialized),
+        "expected LightclientNotInitialized, got: {get_err:?}"
+    );
+
+    let post_err = mixnet_http_post_string(
+        "https://main.zcashnames.com".to_string(),
+        "application/json".to_string(),
+        "{}".to_string(),
+        None,
+    )
+    .expect_err("uninitialized wallet must refuse mixnet POST");
+    assert!(
+        matches!(post_err, ZingolibError::LightclientNotInitialized),
+        "expected LightclientNotInitialized, got: {post_err:?}"
+    );
+}
+
+#[test]
+fn mixnet_http_fails_closed_when_mixnet_is_switched_off() {
+    let _serial = serialized();
+    let _restore = RestoreMixnetOn;
+    init_offline_wallet();
+    set_mixnet_string(false).expect("a wallet is open");
+
+    let get_err = outcome_under_held_read_lock(|| {
+        mixnet_http_get_string("https://zcash.me/api/lookup/yoshi".to_string(), None)
+    })
+    .expect_err("mixnet off must refuse GET");
+    assert!(
+        matches!(&get_err, ZingolibError::Read(reason) if reason.contains("mixnet off")),
+        "expected SenderExposed refusal for GET, got: {get_err:?}"
+    );
+
+    let post_err = outcome_under_held_read_lock(|| {
+        mixnet_http_post_string(
+            "https://main.zcashnames.com".to_string(),
+            "application/json".to_string(),
+            "{}".to_string(),
+            None,
+        )
+    })
+    .expect_err("mixnet off must refuse POST");
+    assert!(
+        matches!(&post_err, ZingolibError::Read(reason) if reason.contains("mixnet off")),
+        "expected SenderExposed refusal for POST, got: {post_err:?}"
+    );
+}
+
+/// Proves the network-await stage (`mixnet_http_execute`) never touches
+/// `LIGHTCLIENT` (even while an exclusive write guard is held) and fails closed
+/// with `SenderExposed` on a mixnet-off `NetworkAccess`.
+#[test]
+fn mixnet_http_execute_runs_lock_free_under_held_write_guard_and_fails_closed() {
+    let _serial = serialized();
+    report_panics_to_stderr();
+    let access = RT.block_on(async { NetworkAccess::start(None) });
+
+    let _writer = LIGHTCLIENT
+        .write()
+        .expect("no serialized test leaves the lock poisoned");
+    let (tx, rx) = std::sync::mpsc::channel();
+    let access_for_thread = access.clone();
+    std::thread::spawn(move || {
+        let get_res = mixnet_http_execute(
+            access_for_thread.clone(),
+            "https://zcash.me/api/lookup/yoshi"
+                .parse()
+                .expect("valid https URI"),
+            MixnetHttpRequest::Get,
+            Some(std::time::Duration::from_secs(5)),
+        );
+        let post_res = mixnet_http_execute(
+            access_for_thread,
+            "https://main.zcashnames.com"
+                .parse()
+                .expect("valid https URI"),
+            MixnetHttpRequest::Post {
+                content_type: "application/json".to_string(),
+                body: Bytes::from_static(b"{}"),
+            },
+            Some(std::time::Duration::from_secs(5)),
+        );
+        let _ = tx.send((get_res, post_res));
+    });
+
+    let (get_res, post_res) = rx
+        .recv_timeout(std::time::Duration::from_secs(5))
+        .expect("mixnet_http_execute must never touch LIGHTCLIENT");
+    drop(_writer);
+    RT.block_on(access.shutdown());
+
+    let get_err = get_res.expect_err("mixnet-off NetworkAccess must refuse GET");
+    assert!(
+        matches!(&get_err, ZingolibError::Read(reason) if reason.contains("mixnet off")),
+        "expected SenderExposed refusal for GET, got: {get_err:?}"
+    );
+    let post_err = post_res.expect_err("mixnet-off NetworkAccess must refuse POST");
+    assert!(
+        matches!(&post_err, ZingolibError::Read(reason) if reason.contains("mixnet off")),
+        "expected SenderExposed refusal for POST, got: {post_err:?}"
+    );
+}
+
+#[test]
+fn mixnet_http_rejects_non_https_urls_and_invalid_timeouts() {
+    let _serial = serialized();
+    report_panics_to_stderr();
+
+    let http_err = mixnet_http_get_string("http://main.zcashnames.com".to_string(), None)
+        .expect_err("plaintext http must be rejected");
+    assert!(
+        matches!(&http_err, ZingolibError::Read(reason) if reason.contains("only https")),
+        "expected NotHttps refusal, got: {http_err:?}"
+    );
+
+    let ftp_err = mixnet_http_post_string(
+        "ftp://example.com/resource".to_string(),
+        "application/json".to_string(),
+        "{}".to_string(),
+        None,
+    )
+    .expect_err("non-https scheme must be rejected");
+    assert!(
+        matches!(&ftp_err, ZingolibError::Read(reason) if reason.contains("only https")),
+        "expected NotHttps refusal, got: {ftp_err:?}"
+    );
+
+    let file_err = mixnet_http_post_string(
+        "file:///etc/passwd".to_string(),
+        "application/json".to_string(),
+        "{}".to_string(),
+        None,
+    )
+    .expect_err("file URI must be rejected");
+    assert!(
+        matches!(&file_err, ZingolibError::Read(reason) if reason.contains("invalid URL") || reason.contains("only https")),
+        "expected URL/scheme refusal, got: {file_err:?}"
+    );
+
+    for bad_timeout in [
+        0.0,
+        0.5,
+        -1.0,
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        (MIXNET_HTTP_MAX_TIMEOUT_MS + 1) as f64,
+    ] {
+        let err = parse_mixnet_http_timeout(Some(bad_timeout))
+            .expect_err("invalid timeoutMs must be rejected");
+        assert!(
+            matches!(&err, ZingolibError::Read(reason) if reason.contains("invalid timeoutMs")),
+            "expected invalid timeoutMs for {bad_timeout}, got: {err:?}"
+        );
+    }
+
+    assert_eq!(
+        parse_mixnet_http_timeout(None).expect("omitted timeout uses default"),
+        None
+    );
+    assert_eq!(
+        parse_mixnet_http_timeout(Some(1.0)).expect("minimum timeout parses"),
+        Some(std::time::Duration::from_millis(1))
+    );
+    assert_eq!(
+        parse_mixnet_http_timeout(Some(MIXNET_HTTP_MAX_TIMEOUT_MS as f64))
+            .expect("maximum timeout parses"),
+        Some(std::time::Duration::from_millis(MIXNET_HTTP_MAX_TIMEOUT_MS))
+    );
+}
+
+#[test]
+fn mixnet_http_post_rejects_invalid_content_type_and_oversized_body() {
+    let _serial = serialized();
+    report_panics_to_stderr();
+
+    let empty_ct = mixnet_http_post_string(
+        "https://main.zcashnames.com".to_string(),
+        "   ".to_string(),
+        "{}".to_string(),
+        None,
+    )
+    .expect_err("empty content-type must be rejected");
+    assert!(
+        matches!(&empty_ct, ZingolibError::Read(reason) if reason.contains("must not be empty")),
+        "expected EmptyContentType refusal, got: {empty_ct:?}"
+    );
+
+    let crlf_ct = mixnet_http_post_string(
+        "https://main.zcashnames.com".to_string(),
+        "application/json\r\nX-Injected: 1".to_string(),
+        "{}".to_string(),
+        None,
+    )
+    .expect_err("CRLF header injection in content-type must be rejected");
+    assert!(
+        matches!(&crlf_ct, ZingolibError::Read(reason) if reason.contains("invalid header value")),
+        "expected InvalidHeaderValue refusal, got: {crlf_ct:?}"
+    );
+
+    let oversized = "a".repeat(HTTP_REQUEST_BODY_LIMIT + 1);
+    let too_large = mixnet_http_post_string(
+        "https://main.zcashnames.com".to_string(),
+        "application/json".to_string(),
+        oversized,
+        None,
+    )
+    .expect_err("oversized POST body must be rejected");
+    assert!(
+        matches!(&too_large, ZingolibError::Read(reason) if reason.contains("exceeds")),
+        "expected RequestBodyTooLarge refusal, got: {too_large:?}"
+    );
+}
+
+#[test]
+fn encode_mixnet_http_response_formats_json_and_rejects_invalid_utf8() {
+    let ok_json = encode_mixnet_http_response(HttpResponse {
+        status: http::StatusCode::NOT_FOUND,
+        body: Bytes::from_static(br#"{"error":"not found","line":"a\nb"}"#),
+    })
+    .expect("valid UTF-8 response encodes cleanly");
+    let parsed: serde_json::Value =
+        serde_json::from_str(&ok_json).expect("encoded envelope is valid JSON");
+    assert_eq!(parsed["status"], serde_json::json!(404));
+    assert_eq!(
+        parsed["body"],
+        serde_json::json!(r#"{"error":"not found","line":"a\nb"}"#)
+    );
+
+    let bad_utf8 = encode_mixnet_http_response(HttpResponse {
+        status: http::StatusCode::OK,
+        body: Bytes::from_static(&[0xff, 0xfe]),
+    })
+    .expect_err("invalid UTF-8 response body must fail as typed Read error");
+    assert!(
+        matches!(&bad_utf8, ZingolibError::Read(reason) if reason.contains("not valid UTF-8")),
+        "expected UTF-8 error, got: {bad_utf8:?}"
+    );
+}

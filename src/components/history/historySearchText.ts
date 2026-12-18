@@ -21,16 +21,37 @@ import type { SwapRecordType } from "../../swap";
  * the rest of it exists nowhere else.
  */
 
+const ZNS_SUFFIX_RE = /\.(?:zcash|zec)$/i;
+
 /** A number as both the wallet writes it and as a row shows it. */
 function amountForms(amount: number | undefined): string {
   if (amount === undefined || amount === null || Number.isNaN(amount)) return "";
   return `${amount} ${amount.toFixed(8)}`;
 }
 
-export function valueTransferSearchText(vt: ValueTransferClass, contactLabel?: string): string {
+/** Bare label plus both canonical ZNS suffixes so searching any form matches. */
+function znsSearchForms(znsNames?: readonly string[]): string[] {
+  if (!znsNames || znsNames.length === 0) return [];
+  const out: string[] = [];
+  for (const raw of znsNames) {
+    const trimmed = raw.trim().toLowerCase();
+    if (!trimmed) continue;
+    const bare = trimmed.replace(ZNS_SUFFIX_RE, "");
+    if (!bare) continue;
+    out.push(bare, `${bare}.zcash`, `${bare}.zec`);
+  }
+  return out;
+}
+
+export function valueTransferSearchText(
+  vt: ValueTransferClass,
+  contactLabel?: string,
+  znsNames?: readonly string[],
+): string {
   return [
     vt.address ?? "",
     contactLabel ?? "",
+    ...znsSearchForms(znsNames),
     vt.txid ?? "",
     vt.type ?? "",
     vt.status ?? "",

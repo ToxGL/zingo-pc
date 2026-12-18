@@ -1,4 +1,5 @@
 import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import styles from "./Send.module.css";
 import {
   AddressKindEnum,
@@ -16,15 +17,25 @@ import { describeSendRoute } from "../../rpc/components/mixnetPresenter";
 import { parseZcashURITargets, ZcashURITarget } from "../../utils/uris";
 import SendManyJsonType from "./components/SendManyJSONType";
 import ToAddrBox from "./components/ToAddrBox";
-import SendConfirmModal from "./components/SendConfirmModal";
+import SendConfirmModal, { type PrefillSendContext } from "./components/SendConfirmModal";
 import { rowCarriesSomething, toZats, useSendFlow, ZATS_PER_ZEC } from "./useSendFlow";
 import RecipientStatusType from "./components/RecipientStatusType";
 import { ContextApp } from "../../context/ContextAppState";
 
 import { useShieldState } from "../shieldBalance/ShieldBalance";
 import { recipientsToSendManyJSON } from "./components/getSendManyJSON";
-import { ArrowRightIcon, ChevronDownIcon, ChevronUpIcon, PlusIcon, RouteIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  FileSignatureIcon,
+  PlusIcon,
+  RouteIcon,
+  SparklesIcon,
+  XIcon,
+} from "lucide-react";
 import Icon from "../ui/Icon";
+import IconButton from "../ui/IconButton";
 import Screen from "../ui/Screen";
 import { Card } from "../ui/Card";
 import Button from "../ui/Button";
@@ -39,6 +50,24 @@ import { useDiscreet } from "../common/useDiscreet";
 // outputs. An upper bound, so the figure errs toward a little left over rather
 // than toward a batch that cannot be paid.
 const MARGINAL_FEE_ZATS: number = 5_000;
+
+/**
+ * Serializable payment prefill payload accepted via React Router `location.state`:
+ * `navigate(routes.SEND, { state: { prefillSend } })`.
+ * Always routes through Zingo's real Send screen and `SendConfirmModal`.
+ */
+export type PrefillSendState = {
+  to: string;
+  amount?: string | number;
+  memo?: string;
+  label?: string;
+  message?: string;
+  znsAlias?: string;
+  kind?: "zns-claim" | "zns-petition";
+  petitionId?: string;
+  znsName?: string;
+  returnTo?: string;
+};
 
 type SendProps = {
   sendTransaction: (sendJson: SendManyJsonType[]) => Promise<string>;
@@ -72,12 +101,16 @@ const Send: React.FC<SendProps> = ({ sendTransaction, setSendPageState, addAddre
     mixnetView,
   } = context;
 
+  const location = useLocation();
+  const navigate = useNavigate();
   const { t } = useI18n();
   const { hide } = useDiscreet();
   const shield = useShieldState();
 
   const [privacyOpen, setPrivacyOpen] = useState<boolean>(false);
   const [tooltip, setTooltip] = useState<string>("");
+  const [prefillContext, setPrefillContext] = useState<PrefillSendContext | null>(null);
+  const appliedPrefillRef = useRef<PrefillSendState | null>(null);
 
   // Each row's own verdict, keyed by the row's id.
   const [rowStatuses, setRowStatuses] = useState<{ [id: number]: RecipientStatusType }>({});
@@ -108,6 +141,49 @@ const Send: React.FC<SendProps> = ({ sendTransaction, setSendPageState, addAddre
     modalIsOpen,
     openModal,
   } = flow;
+
+  const resetQuoteRef = useRef(flow.resetQuote);
+  resetQuoteRef.current = flow.resetQuote;
+
+  // Apply one-shot pre-filled payment navigation state from ZNS Registration
+  // or ZNS Petitions, then clear `location.state` so edits or reloads never
+  // re-apply stale data. Never bypasses SendConfirmModal.
+  useEffect(() => {
+    const navState = location.state as { prefillSend?: PrefillSendState } | null | undefined;
+    const prefill = navState?.prefillSend;
+    if (!prefill || typeof prefill.to !== "string" || !prefill.to.trim()) return;
+    if (appliedPrefillRef.current === prefill) return;
+    appliedPrefillRef.current = prefill;
+
+    const row = new ToAddrClass();
+    row.to = prefill.to.trim();
+    if (typeof prefill.amount === "number" && Number.isFinite(prefill.amount) && prefill.amount >= 0) {
+      row.amount = prefill.amount;
+    } else if (typeof prefill.amount === "string" && prefill.amount.trim() !== "") {
+      const parsed = Number(prefill.amount.trim());
+      if (Number.isFinite(parsed) && parsed >= 0) row.amount = parsed;
+    }
+    row.memo = typeof prefill.memo === "string" ? prefill.memo : "";
+    row.label = typeof prefill.label === "string" ? prefill.label : "";
+    row.message = typeof prefill.message === "string" ? prefill.message : "";
+    row.znsAlias = typeof prefill.znsAlias === "string" ? prefill.znsAlias : "";
+
+    const nextState = new SendPageStateClass();
+    nextState.toaddrs = [row];
+    setSendPageState(nextState);
+    setRowStatuses({});
+    setActiveId(row.id);
+    resetQuoteRef.current();
+    setPrefillContext({
+      kind: prefill.kind,
+      label: prefill.label,
+      petitionId: prefill.petitionId,
+      znsName: prefill.znsName,
+      returnTo: prefill.returnTo,
+    });
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.state, location.pathname, navigate, setSendPageState]);
+
   // Another row while one has no address would only add an empty recipient.
   // Everything else a row can be missing — an amount, a memo, an amount that
   // does not parse — belongs to that row, shows in red on it, and does not stop
@@ -196,6 +272,7 @@ const Send: React.FC<SendProps> = ({ sendTransaction, setSendPageState, addAddre
   const clearToAddrs = () => {
     setSendPageState(new SendPageStateClass());
     setRowStatuses({});
+    setPrefillContext(null);
     flow.resetQuote();
   };
 
@@ -397,10 +474,47 @@ const Send: React.FC<SendProps> = ({ sendTransaction, setSendPageState, addAddre
         clearToAddrs={clearToAddrs}
         sendFee={sendFee}
         currencyName={info.currencyName}
+        prefillContext={prefillContext}
       />
 
       {!!fetchError && !!fetchError.error && (
         <AlertBanner tone="danger">{fetchError.command + ": " + fetchError.error}</AlertBanner>
+      )}
+
+      {prefillContext?.kind && (
+        <div className={styles.prefillBanner} role="status" data-testid="send-prefill-banner">
+          <div className={styles.prefillBannerBody}>
+            <div className={styles.prefillBannerHead}>
+              <Badge tone="zns" icon={prefillContext.kind === "zns-claim" ? SparklesIcon : FileSignatureIcon}>
+                {prefillContext.kind === "zns-claim"
+                  ? t("sendscreen.prefill-claim-badge", { defaultValue: "ZNS Claim" })
+                  : t("sendscreen.prefill-petition-badge", { defaultValue: "ZNS Petition" })}
+              </Badge>
+              <span>
+                {prefillContext.label ||
+                  (prefillContext.kind === "zns-claim"
+                    ? t("sendscreen.prefill-claim-title", { defaultValue: "ZNS Name Registration" })
+                    : t("sendscreen.prefill-petition-title", { defaultValue: "ZNS Petition Signature" }))}
+              </span>
+            </div>
+            <p className={styles.prefillBannerText}>
+              {prefillContext.kind === "zns-claim"
+                ? t("sendscreen.prefill-claim-desc", {
+                    defaultValue:
+                      "Review the ZNS Mint treasury address, amount, and claim memo below, then click Review & send to confirm with your wallet.",
+                  })
+                : t("sendscreen.prefill-petition-desc", {
+                    defaultValue:
+                      "Review the petition address and signature memo below, then click Review & send to commit your signature on-chain.",
+                  })}
+            </p>
+          </div>
+          <IconButton
+            icon={XIcon}
+            label={t("close", { defaultValue: "Close" })}
+            onClick={() => setPrefillContext(null)}
+          />
+        </div>
       )}
 
       <div className={styles.layout}>

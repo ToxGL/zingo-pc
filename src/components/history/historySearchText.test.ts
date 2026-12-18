@@ -42,6 +42,17 @@ describe("valueTransferSearchText", () => {
     expect(matches(text, "pizza")).toBe(true);
   });
 
+  it("matches resolved ZNS names by bare label, .zcash, or .zec suffix", () => {
+    const text = valueTransferSearchText(vt({ address: "u1counterparty" }), undefined, ["alice", "treasury.zcash"]);
+
+    expect(matches(text, "alice")).toBe(true);
+    expect(matches(text, "alice.zcash")).toBe(true);
+    expect(matches(text, "alice.zec")).toBe(true);
+    expect(matches(text, "treasury.zcash")).toBe(true);
+    expect(matches(text, "treasury.zec")).toBe(true);
+    expect(matches(text, "bob.zcash")).toBe(false);
+  });
+
   it("does not match a number the transfer does not carry", () => {
     expect(matches(valueTransferSearchText(vt({ amount: 0.005 })), "0.006")).toBe(false);
   });

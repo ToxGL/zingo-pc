@@ -3,7 +3,16 @@ import styles from "../Send.module.css";
 import { AddressBookEntryClass, AddressKindEnum, ServerChainNameEnum, ToAddrClass } from "../../appstate";
 import Utils from "../../../utils/utils";
 import { ContextApp } from "../../../context/ContextAppState";
-import { isSameZnsAlias, isZnsAlias, extractZnsName } from "../../../utils/zns";
+import { isSameZnsAlias, isZnsAlias, extractZnsName, resolveZnsAlias } from "../../../utils/zns";
+import {
+  evaluateRecipientVerification,
+  extractSlashHandle,
+  getCachedZcashMeLookup,
+  isSlashHandle,
+  lookupZcashMeProfile,
+  zcashMeProfileUrl,
+  type VerificationVerdict,
+} from "../../../utils/zcashMe";
 import { shell } from "../../../electronBridge";
 import ContactPicker from "../../common/ContactPicker";
 import ScanQrModal from "../../common/ScanQrModal";
@@ -16,11 +25,16 @@ import { recipientVerdict } from "../recipientVerdict";
 import NameResult, { NameLookup, nameQueryOf, useNameLookup } from "./NameResult";
 import {
   ArrowUpDownIcon,
+  BadgeCheckIcon,
   BookUserIcon,
   CheckIcon,
   ChevronDownIcon,
+  GlobeIcon,
+  Link2Icon,
   MailIcon,
   ScanLineIcon,
+  ShieldAlertIcon,
+  ShieldIcon,
   SquareArrowOutUpRightIcon,
   Trash2Icon,
   TriangleAlertIcon,
@@ -45,6 +59,8 @@ const ADDRESS_KIND_LABEL: Record<AddressKindEnum, string> = {
   [AddressKindEnum.transparent]: "Transparent",
   [AddressKindEnum.tex]: "TEX",
 };
+
+const BARE_ZNS_RE = /^[a-z0-9]{1,62}$/;
 
 type ToAddrBoxProps = {
   toaddr: ToAddrClass;
@@ -140,9 +156,10 @@ const ToAddrBox = ({
   });
   const [memoError, setMemoError] = useState<string | null>(null);
 
-  // ZNS resolution state. `znsAlias` is persisted via `toaddr.znsAlias` so the
-  // badge survives Send ↔ AddressBook navigation. `znsStatus` is purely transient.
+  // ZNS / Zcash.me handle state. `znsAlias` is persisted via `toaddr.znsAlias` so the
+  // badge survives Send ↔ AddressBook navigation.
   const [znsAlias, setZnsAliasLocal] = useState<string>(toaddr.znsAlias);
+  const [liveVerdict, setLiveVerdict] = useState<VerificationVerdict | null>(null);
   const [contactsOpen, setContactsOpen] = useState<boolean>(false);
   const [saveContactOpen, setSaveContactOpen] = useState<boolean>(false);
   const [scanOpen, setScanOpen] = useState<boolean>(false);
@@ -194,9 +211,9 @@ const ToAddrBox = ({
     setZnsAliasLocal(toaddr.znsAlias);
   }, [toaddr.to, toaddr.amount, toaddr.memo, toaddr.znsAlias]);
 
-  // A name typed in To ("maria" or "maria.zec") is looked up after a pause
-  // and shown under the field. It goes into the field only when the user picks
-  // it, so nothing replaces what they are still typing.
+  // A name or `/handle` typed in To ("maria", "maria.zec", "/yoshi") is looked
+  // up after a pause and shown under the field. It goes into the field only
+  // when the user picks it, so nothing replaces what they are still typing.
   const nameQuery = znsAlias ? "" : nameQueryOf(toLocal);
   const lookup: NameLookup = useNameLookup(nameQuery, serverChainName);
 
@@ -206,13 +223,65 @@ const ToAddrBox = ({
     updateToField(address, null, null);
   };
 
-  // Generic "clear the recipient field" — handles both the ZNS-resolved case
+  // Generic "clear the recipient field" — handles both the ZNS/slash-handle case
   // (where znsAlias is set) and the contact-match case (where it isn't).
   const clearToAddress = () => {
     setZnsAlias("");
+    setLiveVerdict(null);
     setToLocal("");
     updateToField("", null, null);
   };
+
+  // Matched saved ZNS contact (if the user picked a ZNS contact from Contacts).
+  const matchedZnsContactAlias: string = useMemo(() => {
+    if (!toLocal || isZnsAlias(toLocal) || isSlashHandle(toLocal)) return "";
+    const entry = addressBook.find(
+      (ab: AddressBookEntryClass) => ab.chain === serverChainName && ab.address === toLocal && !!ab.znsAlias,
+    );
+    return entry?.znsAlias ?? "";
+  }, [addressBook, serverChainName, toLocal]);
+
+  const activeProfileHandle: string = znsAlias || matchedZnsContactAlias;
+
+  // Compact live Zcash.me profile preview for an already-selected ZNS name or `/handle`.
+  useEffect(() => {
+    if (!activeProfileHandle || !toLocal) {
+      setLiveVerdict(null);
+      return;
+    }
+
+    const slash = isSlashHandle(activeProfileHandle);
+    const cached = getCachedZcashMeLookup(activeProfileHandle);
+    if (cached && !slash) {
+      setLiveVerdict(evaluateRecipientVerification(cached, toLocal));
+    }
+
+    let cancelled = false;
+    (async () => {
+      let compareZnsAddress: string | null = slash ? null : toLocal;
+      const bare = slash ? extractSlashHandle(activeProfileHandle) : null;
+      const canCrossCheckZns =
+        slash &&
+        !!bare &&
+        BARE_ZNS_RE.test(bare) &&
+        (serverChainName === ServerChainNameEnum.mainChainName ||
+          serverChainName === ServerChainNameEnum.testChainName);
+
+      const [res, znsRes] = await Promise.all([
+        lookupZcashMeProfile(activeProfileHandle),
+        canCrossCheckZns ? resolveZnsAlias(`${bare}.zcash`, serverChainName).catch(() => null) : Promise.resolve(null),
+      ]);
+      if (cancelled) return;
+      if (znsRes && znsRes.ok) {
+        compareZnsAddress = znsRes.address;
+      }
+      setLiveVerdict(evaluateRecipientVerification(res, compareZnsAddress));
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeProfileHandle, toLocal, serverChainName]);
 
   useEffect(() => {
     // A later run supersedes this one. Without the flag, a slow address check
@@ -254,10 +323,10 @@ const ToAddrBox = ({
   // Returns the contact label for `addr` if it matches an address-book entry
   // ON THE CURRENT NETWORK. Cross-network matches are filtered out so the user
   // never sees "Contact: Alice" when Alice belongs to a different chain.
-  // Suppressed while the input looks like a ZNS alias that's about to resolve —
-  // otherwise the badge briefly shows "Contact: …" and then flips to "ZNS: …".
+  // Suppressed while the input looks like a ZNS alias or slash handle that's
+  // about to resolve — otherwise the badge briefly shows "Contact: …".
   const getContactLabel = (addr: string): string | null => {
-    if (!addr || isZnsAlias(addr)) return null;
+    if (!addr || isZnsAlias(addr) || isSlashHandle(addr)) return null;
     const onChain = addressBook.filter((ab: AddressBookEntryClass) => ab.chain === serverChainName);
     return addressName(onChain, addr) || null;
   };
@@ -277,6 +346,7 @@ const ToAddrBox = ({
   // only for an address the book does not know.
   const shownContactLabel: string | null = contactLabel || aliasContactLabel;
   const showZns: boolean = !!znsAlias && !shownContactLabel;
+  const isSlashAlias: boolean = isSlashHandle(znsAlias);
   // Saved as the address the alias resolved to, which History can match a
   // transaction against; the alias is proposed as the name (see below).
   const saveTarget = znsAlias || (addressIsValid === 1 ? toLocal : "");
@@ -350,7 +420,7 @@ const ToAddrBox = ({
   // The label's tag says who or what the address is; the help line under the
   // field says what paying it means.
   const tag: React.ReactNode = showZns ? (
-    <Badge tone="zns">ZNS · {znsAlias}</Badge>
+    <Badge tone="zns">{isSlashAlias ? `Zcash.me · ${znsAlias}` : `ZNS · ${znsAlias}`}</Badge>
   ) : shownContactLabel ? (
     <Badge tone="contact">{t("sendscreen.contact-tag", { name: shownContactLabel })}</Badge>
   ) : addressKind !== undefined ? (
@@ -423,6 +493,14 @@ const ToAddrBox = ({
     ? t("sendscreen.type-in-needs-price", { currency: fiat.currency })
     : t("sendscreen.type-in", { currency: usdAmount.usdMode ? currencyName : fiat.currency });
 
+  const showLivePreview =
+    !!activeProfileHandle &&
+    !!liveVerdict &&
+    (liveVerdict.status === "verified-match" ||
+      liveVerdict.status === "unverified-profile" ||
+      liveVerdict.status === "address-mismatch" ||
+      liveVerdict.status === "mixnet-wait");
+
   return (
     <Card className={styles.recCard}>
       {total > 1 && (
@@ -457,7 +535,7 @@ const ToAddrBox = ({
         mono
         className={styles.toInput}
         aria-label="Recipient address"
-        placeholder="Unified | Sapling | Transparent | TEX address | name.zec"
+        placeholder="Unified | Sapling | Transparent | TEX | name.zec | /handle"
         spellCheck={false}
         autoComplete="off"
         value={toLocal}
@@ -471,11 +549,16 @@ const ToAddrBox = ({
             {showZns && (
               <IconButton
                 icon={SquareArrowOutUpRightIcon}
-                label="View on zcashnames.com"
+                label={isSlashAlias ? "View on zcash.me" : "View on zcashnames.com"}
                 onClick={() => {
-                  const name = encodeURIComponent(extractZnsName(znsAlias) ?? "");
-                  const env = serverChainName === ServerChainNameEnum.testChainName ? "&env=testnet" : "";
-                  shell.openExternal(`https://www.zcashnames.com/explorer?name=${name}${env}`);
+                  if (isSlashAlias) {
+                    const url = zcashMeProfileUrl(znsAlias);
+                    if (url) shell.openExternal(url);
+                  } else {
+                    const name = encodeURIComponent(extractZnsName(znsAlias) ?? "");
+                    const env = serverChainName === ServerChainNameEnum.testChainName ? "&env=testnet" : "";
+                    shell.openExternal(`https://www.zcashnames.com/explorer?name=${name}${env}`);
+                  }
                 }}
               />
             )}
@@ -500,6 +583,92 @@ const ToAddrBox = ({
           }
           onPick={pickName}
         />
+      )}
+
+      {showLivePreview && liveVerdict && (
+        <div
+          data-testid="zcashme-live-preview"
+          className={`${styles.profilePreview} ${
+            liveVerdict.status === "address-mismatch"
+              ? styles.profilePreviewDanger
+              : liveVerdict.status === "unverified-profile" || liveVerdict.status === "mixnet-wait"
+                ? styles.profilePreviewWarning
+                : ""
+          }`}
+        >
+          {liveVerdict.status === "mixnet-wait" ? (
+            <div className={styles.profilePreviewMeta}>
+              <Badge tone="warning" icon={ShieldIcon}>
+                {t("zcashme.waiting-nym", { defaultValue: "Waiting for Nym" })}
+              </Badge>
+              <span>
+                {t("zcashme.live-mixnet-wait", {
+                  defaultValue: "Zcash.me profile verification will run once Nym mixnet connects.",
+                })}
+              </span>
+            </div>
+          ) : (
+            <>
+              <div className={styles.profilePreviewMain}>
+                <div className={styles.profilePreviewIdentity}>
+                  <span className={styles.profilePreviewName}>
+                    {liveVerdict.profile.displayName || `@${liveVerdict.profile.username}`}
+                  </span>
+                  <span className={styles.profilePreviewHandle}>@{liveVerdict.profile.username}</span>
+                </div>
+                <span className={styles.nameBadges}>
+                  {liveVerdict.status === "verified-match" && (
+                    <Badge tone="accent" icon={BadgeCheckIcon}>
+                      {t("zcashme.verified-badge", { defaultValue: "Verified on Zcash.me" })}
+                    </Badge>
+                  )}
+                  {liveVerdict.status === "unverified-profile" && (
+                    <Badge tone="warning" icon={TriangleAlertIcon}>
+                      {t("zcashme.unverified-badge", { defaultValue: "Unverified Address" })}
+                    </Badge>
+                  )}
+                  {liveVerdict.status === "address-mismatch" && (
+                    <Badge tone="danger" icon={ShieldAlertIcon}>
+                      {t("zcashme.mismatch-badge", { defaultValue: "Address Mismatch Warning" })}
+                    </Badge>
+                  )}
+                  <Badge
+                    tone={liveVerdict.transport === "nym" ? "nym" : "muted"}
+                    icon={liveVerdict.transport === "nym" ? ShieldIcon : GlobeIcon}
+                  >
+                    {liveVerdict.transport === "nym"
+                      ? t("zcashme.route-nym-short", { defaultValue: "Nym" })
+                      : t("zcashme.route-clearnet-short", { defaultValue: "Clearnet" })}
+                  </Badge>
+                </span>
+              </div>
+              {liveVerdict.profile.links.length > 0 && (
+                <div className={styles.profilePreviewMeta}>
+                  <Icon icon={Link2Icon} size="sm" />
+                  <span>
+                    {liveVerdict.profile.links.length === 1
+                      ? t("zcashme.link-one", { defaultValue: "1 verified link" })
+                      : t("zcashme.link-many", {
+                          count: liveVerdict.profile.links.length,
+                          defaultValue: "{count} verified links",
+                        })}
+                  </span>
+                </div>
+              )}
+              {liveVerdict.status === "address-mismatch" && (
+                <div className={styles.profilePreviewWarn}>
+                  <Icon icon={ShieldAlertIcon} size="sm" />
+                  <span>
+                    {t("zcashme.live-mismatch-note", {
+                      defaultValue:
+                        "ZNS on-chain address does not match the Zcash.me directory address. Review carefully before confirming.",
+                    })}
+                  </span>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       )}
 
       {scanOpen && (
@@ -535,7 +704,7 @@ const ToAddrBox = ({
               znsAlias ? toLocal : saveTarget,
               serverChainName || ServerChainNameEnum.mainChainName,
               ZEC_SWAP_CHAIN,
-              znsAlias || undefined,
+              isZnsAlias(znsAlias) ? znsAlias : undefined,
             )
           }
         />

@@ -36,6 +36,7 @@ import {
   PanelLeftCloseIcon,
   PanelLeftOpenIcon,
   RefreshCwIcon,
+  ScrollTextIcon,
   SendIcon,
   SettingsIcon,
 } from "lucide-react";
@@ -45,6 +46,7 @@ type SidebarProps = {
   doRescan: () => void;
   navigateToLoadingScreenChangingWallet: () => void;
   renameWallet: (id: number, alias: string) => Promise<void>;
+  onOpenZnsRegister?: () => void;
 };
 
 type StatusTone = "ok" | "warn" | "err";
@@ -80,7 +82,12 @@ function mixnetIndicator(view: MixnetView): {
   }
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ doRescan, navigateToLoadingScreenChangingWallet, renameWallet }) => {
+const Sidebar: React.FC<SidebarProps> = ({
+  doRescan,
+  navigateToLoadingScreenChangingWallet,
+  renameWallet,
+  onOpenZnsRegister,
+}) => {
   const { t } = useI18n();
   /** Collapsed to icons; for this session only. */
   const [rail, setRail] = useState<boolean>(false);
@@ -504,6 +511,7 @@ const Sidebar: React.FC<SidebarProps> = ({ doRescan, navigateToLoadingScreenChan
         compact={rail}
         navigateToLoadingScreenChangingWallet={navigateToLoadingScreenChangingWallet}
         renameWallet={renameWallet}
+        onOpenZnsRegister={onOpenZnsRegister}
       />
 
       <nav className={styles.nav}>
@@ -562,6 +570,15 @@ const Sidebar: React.FC<SidebarProps> = ({ doRescan, navigateToLoadingScreenChan
             iconname={MessagesSquareIcon}
             compact={rail}
             badge={newMemos}
+          />
+        )}
+        {walletReady && (
+          <SidebarMenuItem
+            name={t("sidebar.petitions", { defaultValue: "Petitions" })}
+            routeName={routes.PETITIONS}
+            currentRoute={location.pathname}
+            iconname={ScrollTextIcon}
+            compact={rail}
           />
         )}
         <SidebarMenuItem

@@ -3,6 +3,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import { render } from "../../../test-utils";
 import TransferRow, { type TransferItem } from "./TransferRow";
 import { ValueTransferClass, ValueTransferKindEnum, ValueTransferStatusEnum } from "../../appstate";
+import type { ZnsReverseEntry } from "../../../utils/znsReverse";
 
 jest.mock("../../../electronBridge");
 
@@ -20,6 +21,15 @@ const makeVt = (overrides: Partial<ValueTransferClass> = {}): ValueTransferClass
     ),
     overrides,
   );
+
+const znsEntry = (name: string): ZnsReverseEntry => ({
+  name,
+  address: "u1somerecipient000000000000000000",
+  txid: "aa".repeat(32),
+  height: 2_500_000,
+  lastAction: "claim",
+  expiresAt: "2027-01-01T00:00:00Z",
+});
 
 const renderRow = (
   vt: ValueTransferClass,
@@ -90,6 +100,60 @@ describe("TransferRow", () => {
     renderRow(makeVt({ amount: 0, memos: ["=:ETH.ETH:0xabc"] }), {}, { contextOverrides: { info: zecInfo } });
     expect(screen.getByText("Memo sent")).toBeInTheDocument();
     expect(screen.getByText("0 ZEC")).toBeInTheDocument();
+  });
+});
+
+describe("TransferRow — ZNS reverse lookup", () => {
+  it("shows the resolved ZNS name and Nym badge when no local contact overrides it", () => {
+    renderRow(makeVt(), {
+      znsNames: [znsEntry("alice")],
+      znsTransport: "nym",
+    });
+
+    expect(screen.getByText("alice.zcash")).toBeInTheDocument();
+    const badge = screen.getByText("Nym");
+    expect(badge).toHaveAttribute("title", "Resolved privately via Nym Mixnet");
+  });
+
+  it("shows a +N pill with tooltip when multiple ZNS names point to the same UA", () => {
+    renderRow(makeVt({ type: ValueTransferKindEnum.received }), {
+      znsNames: [znsEntry("alice"), znsEntry("alicedev"), znsEntry("treasury")],
+      znsTransport: "nym",
+    });
+
+    expect(screen.getByText("alice.zcash")).toBeInTheDocument();
+    const extra = screen.getByText("+2");
+    expect(extra).toHaveAttribute("title", "2 more Zcash Names point to this address: alicedev.zcash, treasury.zcash");
+  });
+
+  it("keeps the local contact label on the row when one exists", () => {
+    renderRow(makeVt(), {
+      contact: "Saved Alice",
+      znsNames: [znsEntry("alice")],
+      znsTransport: "nym",
+    });
+
+    expect(screen.getByText("Saved Alice")).toBeInTheDocument();
+    expect(screen.queryByText("alice.zcash")).not.toBeInTheDocument();
+  });
+
+  it("shows Clearnet badge and honest tooltip when Mixnet Mode is off (including cached clearnet)", () => {
+    const { unmount } = renderRow(makeVt(), {
+      znsNames: [znsEntry("alice")],
+      znsTransport: "clearnet",
+    });
+    expect(screen.getByText("Clearnet")).toHaveAttribute("title", "Mixnet Mode is off — resolved over Clearnet");
+    unmount();
+
+    renderRow(makeVt(), {
+      znsNames: [znsEntry("alice")],
+      znsTransport: "cache",
+      znsOriginTransport: "clearnet",
+    });
+    expect(screen.getByText("Clearnet")).toHaveAttribute(
+      "title",
+      "Served from local cache (originally resolved over Clearnet while Mixnet Mode was off)",
+    );
   });
 });
 

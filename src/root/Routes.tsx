@@ -54,6 +54,8 @@ import { native } from "../electronBridge";
 import { userFacingError } from "../utils/userFacingError";
 import { shieldQuoteSaysNotYet } from "../utils/shieldQuote";
 import { Messages } from "../components/messages";
+import { Petitions } from "../components/petitions";
+import { ZnsRegisterModal } from "../components/znsRegister";
 import { OrchardMigration } from "../components/orchardMigration";
 import { RPCIronwoodDrainType } from "../rpc/components/RPCIronwoodDrainType";
 import { MixnetView, deriveMixnetView } from "../rpc/components/mixnetPresenter";
@@ -807,6 +809,9 @@ const AppRoutes: React.FC = () => {
   const [shieldModalOpen, setShieldModalOpen] = useState<boolean>(false);
   const handleShieldButton = useCallback(() => setShieldModalOpen(true), []);
 
+  const [znsRegisterOpen, setZnsRegisterOpen] = useState<boolean>(false);
+  const handleOpenZnsRegister = useCallback(() => setZnsRegisterOpen(true), []);
+
   // The menu's Shield: only a wallet that is open and can spend.
   const shieldReadyRef = useRef<boolean>(false);
   shieldReadyRef.current = !!currentWallet?.id && !currentWalletOpenError && !readOnly;
@@ -997,6 +1002,9 @@ const AppRoutes: React.FC = () => {
         {shieldModalOpen && (
           <ShieldModal onClose={() => setShieldModalOpen(false)} shield={runRPCShieldTransparentBalanceToOrchard} />
         )}
+        {znsRegisterOpen && (
+          <ZnsRegisterModal onClose={() => setZnsRegisterOpen(false)} renameWallet={renameWallet} />
+        )}
         {errorModal.modalIsOpen && <ErrorModal closeModal={closeErrorModal} />}
 
         {/* The swap store binds against the loaded wallet's UFVK, which needs the
@@ -1018,6 +1026,7 @@ const AppRoutes: React.FC = () => {
                 doRescan={runRPCRescan}
                 navigateToLoadingScreenChangingWallet={navigateToLoadingScreenChangingWallet}
                 renameWallet={renameWallet}
+                onOpenZnsRegister={handleOpenZnsRegister}
               />
             )}
 
@@ -1076,6 +1085,7 @@ const AppRoutes: React.FC = () => {
                     }
                   />
                   <Route path={routes.MESSAGES} element={<Messages />} />
+                  <Route path={routes.PETITIONS} element={<Petitions />} />
                   <Route
                     path={routes.MIGRATION}
                     element={<OrchardMigration drainToIronwood={runRPCDrainToIronwood} />}

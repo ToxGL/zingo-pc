@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useState } from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styles from "./SendConfirmModal.module.css";
 import {
@@ -12,19 +12,46 @@ import {
 } from "../../appstate";
 import Utils from "../../../utils/utils";
 import { useCopy } from "../../common/useCopy";
-import { isSameZnsAlias } from "../../../utils/zns";
+import { isSameZnsAlias, isZnsAlias, resolveZnsAlias } from "../../../utils/zns";
+import {
+  evaluateRecipientVerification,
+  extractZcashMeUsername,
+  fetchZcashMeAvatar,
+  getCachedZcashMeLookup,
+  isSafeHttpsUrl,
+  isSlashHandle,
+  lookupZcashMeProfile,
+  zcashMeProfileUrl,
+  type VerificationVerdict,
+  type ZcashMeLink,
+  type ZcashMeProfile,
+} from "../../../utils/zcashMe";
 import routes from "../../../constants/routes.json";
 import getSendManyJSON from "./getSendManyJSON";
 import SendManyJsonType from "./SendManyJSONType";
-import { native } from "../../../electronBridge";
-import type { ZnsCheckType } from "../recheckZnsContacts";
+import { native, shell } from "../../../electronBridge";
+import { znsContactFor, type ZnsCheckType } from "../recheckZnsContacts";
 import { ContextApp } from "../../../context/ContextAppState";
-import { CheckIcon, CopyIcon, MailIcon, SquareArrowOutUpRightIcon, TriangleAlertIcon } from "lucide-react";
+import {
+  BadgeCheckIcon,
+  CheckIcon,
+  CopyIcon,
+  GlobeIcon,
+  MailIcon,
+  MapPinIcon,
+  RefreshCwIcon,
+  ShieldAlertIcon,
+  ShieldCheckIcon,
+  ShieldIcon,
+  SquareArrowOutUpRightIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
 import Icon from "../../ui/Icon";
 import IconButton from "../../ui/IconButton";
 import Button from "../../ui/Button";
-import Avatar from "../../ui/Avatar";
+import Avatar, { type AvatarTone } from "../../ui/Avatar";
 import { Badge, StatusPill, type Tone } from "../../ui/Badge";
+import { Checkbox } from "../../ui/Choice";
 import { DetailList, DetailRow } from "../../ui/DetailList";
 import { Modal } from "../../ui/Modal";
 import { ProgressRing, StepIndicator, type StepState } from "../../ui/Progress";
@@ -43,6 +70,7 @@ import {
 } from "../sendProgress";
 
 const PRIVACY_RANK: { [level: string]: number } = { Private: 0, "Amount Revealed": 1, Deshielded: 2 };
+const BARE_ZNS_RE = /^[a-z0-9]{1,62}$/;
 
 /**
  * The privacy of the transaction as a whole: the weakest of its outputs. One
@@ -83,6 +111,23 @@ type Phase =
 /** What was sent, kept once the form is cleared: how much, to whom, and by which route. */
 type Sent = { total: number; who: string; count: number; nymOn: boolean };
 
+/** Context carried over when a send was pre-filled by ZNS Registration or Petitions. */
+export type PrefillSendContext = {
+  kind?: "zns-claim" | "zns-petition";
+  label?: string;
+  petitionId?: string;
+  znsName?: string;
+  returnTo?: string;
+};
+
+type RecipientVerificationEntry = {
+  loading: boolean;
+  handle: string;
+  username: string;
+  payingAddress: string;
+  verdict?: VerificationVerdict;
+};
+
 type SendConfirmModalProps = {
   sendPageState: SendPageStateClass;
   totalBalance: TotalBalanceClass;
@@ -96,6 +141,8 @@ type SendConfirmModalProps = {
   znsChecks?: { [id: number]: ZnsCheckType };
   /** ZNS names a recipient was reached by that nobody holds any more: nothing can be sent. */
   goneNames?: string[];
+  /** Optional workflow context when navigated from ZNS registration or Petitions. */
+  prefillContext?: PrefillSendContext | null;
 };
 
 const SendConfirmModal: React.FC<SendConfirmModalProps> = ({
@@ -109,6 +156,7 @@ const SendConfirmModal: React.FC<SendConfirmModalProps> = ({
   sendFee,
   znsChecks = {},
   goneNames = [],
+  prefillContext = null,
 }) => {
   const navigate = useNavigate();
   const { t } = useI18n();
@@ -133,13 +181,20 @@ const SendConfirmModal: React.FC<SendConfirmModalProps> = ({
   const [creating, setCreating] = useState<boolean>(true);
   /** The last step the send was seen at, which tells where it expired. */
   const [reached, setReached] = useState<SendStep>("nym");
+  /** Per-recipient Zcash.me identity verification results. */
+  const [verifications, setVerifications] = useState<Record<number, RecipientVerificationEntry>>({});
+  /** Explicit user acknowledgment required whenever a ZNS vs Zcash.me mismatch is detected. */
+  const [mismatchAck, setMismatchAck] = useState<Record<number, boolean>>({});
+  const [verifyNonce, setVerifyNonce] = useState<number>(0);
 
-  // Every opening starts at the review.
+  // Every opening starts at the review, with mismatch acknowledgments reset.
   useEffect(() => {
     if (modalIsOpen) {
       setPhase({ kind: "review" });
       setCreating(true);
       setReached("nym");
+      setMismatchAck({});
+      setVerifyNonce(0);
     }
   }, [modalIsOpen]);
 
@@ -150,6 +205,98 @@ const SendConfirmModal: React.FC<SendConfirmModalProps> = ({
   const sendingTotal: number = recipientsTotal + sendFee;
 
   const currentChainName = currentWallet?.chain_name ?? ServerChainNameEnum.mainChainName;
+
+  // Recipients that carry a ZNS alias, slash handle, or ZNS-linked contact can
+  // be cross-checked against Zcash.me before signing.
+  const verifiableTargets = useMemo(
+    () =>
+      recipients
+        .map((toaddr: ToAddrClass) => {
+          const contactAlias = znsContactFor(toaddr, addressBook ?? [], currentChainName)?.znsAlias ?? "";
+          const handle = (toaddr.znsAlias || contactAlias).trim();
+          const username = handle ? extractZcashMeUsername(handle) : null;
+          if (!handle || !username) return null;
+          return { id: toaddr.id, handle, username, payingAddress: toaddr.to };
+        })
+        .filter(
+          (item): item is { id: number; handle: string; username: string; payingAddress: string } => item !== null,
+        ),
+    [recipients, addressBook, currentChainName],
+  );
+
+  const targetsKey = useMemo(
+    () => JSON.stringify(verifiableTargets.map((item) => [item.id, item.handle, item.payingAddress])),
+    [verifiableTargets],
+  );
+
+  // Run Zcash.me verification whenever the review modal opens (or the user retries).
+  useEffect(() => {
+    if (!modalIsOpen || goneNames.length > 0 || verifiableTargets.length === 0) {
+      setVerifications({});
+      return;
+    }
+
+    const fresh = verifyNonce > 0;
+    const seeded: Record<number, RecipientVerificationEntry> = {};
+    for (const target of verifiableTargets) {
+      const slash = isSlashHandle(target.handle);
+      const cached = !fresh && !slash ? getCachedZcashMeLookup(target.handle) : null;
+      seeded[target.id] = {
+        loading: !cached,
+        handle: target.handle,
+        username: target.username,
+        payingAddress: target.payingAddress,
+        verdict: cached ? evaluateRecipientVerification(cached, target.payingAddress) : undefined,
+      };
+    }
+    setVerifications(seeded);
+    setMismatchAck({});
+
+    let cancelled = false;
+    (async () => {
+      const entries = await Promise.all(
+        verifiableTargets.map(async (target) => {
+          const slash = isSlashHandle(target.handle);
+          const canCheckZns =
+            slash &&
+            BARE_ZNS_RE.test(target.username) &&
+            (currentChainName === ServerChainNameEnum.mainChainName ||
+              currentChainName === ServerChainNameEnum.testChainName);
+
+          const [lookupRes, znsRes] = await Promise.all([
+            lookupZcashMeProfile(target.handle, { fresh }),
+            canCheckZns
+              ? resolveZnsAlias(`${target.username}.zcash`, currentChainName, { fresh }).catch(() => null)
+              : Promise.resolve(null),
+          ]);
+
+          const compareZnsAddress = slash ? (znsRes && znsRes.ok ? znsRes.address : null) : target.payingAddress;
+          const verdict = evaluateRecipientVerification(lookupRes, compareZnsAddress);
+          return [
+            target.id,
+            {
+              loading: false,
+              handle: target.handle,
+              username: target.username,
+              payingAddress: target.payingAddress,
+              verdict,
+            } as RecipientVerificationEntry,
+          ] as const;
+        }),
+      );
+      if (cancelled) return;
+      const next: Record<number, RecipientVerificationEntry> = {};
+      for (const [id, entry] of entries) {
+        next[id] = entry;
+      }
+      setVerifications(next);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modalIsOpen, goneNames.length, targetsKey, currentChainName, verifyNonce]);
 
   // `totalOut` is what the whole transaction spends, every recipient plus the
   // fee. The pool it is drawn from is decided by that total, not by this one
@@ -332,9 +479,16 @@ const SendConfirmModal: React.FC<SendConfirmModalProps> = ({
   const fiatOf = (amount: number): string =>
     currency === "ZEC" && fiat.price > 0 && amount > 0 ? Utils.getZecToFiatString(fiat, amount) : "";
 
+  // Security guardrail: Confirm is disabled whenever ANY recipient has an
+  // unacknowledged ZNS vs Zcash.me address mismatch.
+  const hasUnacknowledgedMismatch: boolean = recipients.some(
+    (r: ToAddrClass) => verifications[r.id]?.verdict?.status === "address-mismatch" && !mismatchAck[r.id],
+  );
+
   // The device lock is asked by the main process when the transaction is
   // signed, not here. The send runs once: a failure is shown, never retried.
   const confirmSend = async () => {
+    if (hasUnacknowledgedMismatch) return;
     const sendJson: SendManyJsonType[] = getSendManyJSON(sendPageState);
     const first: ToAddrClass = recipients[0];
     setSent({
@@ -372,6 +526,22 @@ const SendConfirmModal: React.FC<SendConfirmModalProps> = ({
     navigate(routes.HISTORY);
   };
 
+  const toReturnRoute = (txids: string[]) => {
+    if (!prefillContext?.returnTo) return;
+    closeModal();
+    const state =
+      prefillContext.kind === "zns-petition"
+        ? {
+            signedPetition: {
+              petitionId: prefillContext.petitionId,
+              znsName: prefillContext.znsName,
+              txid: txids[0] ?? null,
+            },
+          }
+        : undefined;
+    navigate(prefillContext.returnTo, state ? { state } : undefined);
+  };
+
   const openTxid = (txid: string) =>
     Utils.openTxid(
       txid,
@@ -404,6 +574,7 @@ const SendConfirmModal: React.FC<SendConfirmModalProps> = ({
   let body: React.ReactNode;
   let footer: React.ReactNode;
   let dismissible: boolean = true;
+  const hasVerificationCards: boolean = view === null && goneNames.length === 0 && verifiableTargets.length > 0;
 
   if (view === null && goneNames.length > 0) {
     body = (
@@ -425,8 +596,10 @@ const SendConfirmModal: React.FC<SendConfirmModalProps> = ({
     title = t("send.confirm-title");
     const single: boolean = recipients.length === 1;
     const anyChanged: boolean = recipients.some((r: ToAddrClass) => znsChecks[r.id]?.kind === "changed");
-    // A name looked up again that still points where it did leaves no check.
-    const anyRechecked: boolean = recipients.some((r: ToAddrClass) => !!r.znsAlias && !znsChecks[r.id]);
+    // A ZNS name looked up again that still points where it did leaves no check.
+    const anyRechecked: boolean = recipients.some(
+      (r: ToAddrClass) => !!r.znsAlias && isZnsAlias(r.znsAlias) && !znsChecks[r.id],
+    );
     const worst: string = privacyLevels.length === recipients.length ? worstPrivacyLevel(privacyLevels) : "…";
     const heroFiat: string = fiatOf(recipientsTotal);
     body = (
@@ -484,6 +657,30 @@ const SendConfirmModal: React.FC<SendConfirmModalProps> = ({
         </DetailList>
 
         {anyRechecked && <div className={styles.infoNote}>{t("sendscreen.zns-rechecked")}</div>}
+
+        {verifiableTargets.length > 0 && (
+          <div className={styles.verifyList}>
+            {verifiableTargets.map((target) => {
+              const entry = verifications[target.id] ?? {
+                loading: true,
+                handle: target.handle,
+                username: target.username,
+                payingAddress: target.payingAddress,
+              };
+              return (
+                <RecipientVerificationCard
+                  key={target.id}
+                  entry={entry}
+                  acknowledged={Boolean(mismatchAck[target.id])}
+                  onAcknowledgeChange={(checked) =>
+                    setMismatchAck((prev) => ({ ...prev, [target.id]: checked }))
+                  }
+                  onRetry={() => setVerifyNonce((n) => n + 1)}
+                />
+              );
+            })}
+          </div>
+        )}
       </>
     );
     footer = (
@@ -491,7 +688,7 @@ const SendConfirmModal: React.FC<SendConfirmModalProps> = ({
         <Button variant="quiet" onClick={closeModal}>
           {t("cancel")}
         </Button>
-        <Button variant={nymOn ? "nym" : "primary"} onClick={confirmSend}>
+        <Button variant={nymOn ? "nym" : "primary"} disabled={hasUnacknowledgedMismatch} onClick={confirmSend}>
           {anyChanged ? t("send.confirm-nym-new") : t("sendscreen.confirm-send")}
         </Button>
       </>
@@ -531,6 +728,13 @@ const SendConfirmModal: React.FC<SendConfirmModalProps> = ({
         <Button variant="quiet" onClick={closeModal}>
           {t("sendscreen.done")}
         </Button>
+        {prefillContext?.returnTo && (
+          <Button variant="secondary" onClick={() => toReturnRoute(txids)}>
+            {prefillContext.kind === "zns-petition"
+              ? t("zcashme.return-petitions", { defaultValue: "Return to Petitions" })
+              : t("zcashme.return-back", { defaultValue: "Return" })}
+          </Button>
+        )}
         <Button variant="primary" onClick={toHistory}>
           {t("sendscreen.view-in-history")}
         </Button>
@@ -559,6 +763,13 @@ const SendConfirmModal: React.FC<SendConfirmModalProps> = ({
         <Button variant="quiet" onClick={closeModal}>
           {t("sendscreen.done")}
         </Button>
+        {prefillContext?.returnTo && (
+          <Button variant="secondary" onClick={() => toReturnRoute(txids)}>
+            {prefillContext.kind === "zns-petition"
+              ? t("zcashme.return-petitions", { defaultValue: "Return to Petitions" })
+              : t("zcashme.return-back", { defaultValue: "Return" })}
+          </Button>
+        )}
         <Button variant="primary" onClick={toHistory}>
           {t("sendscreen.view-in-history")}
         </Button>
@@ -622,9 +833,323 @@ const SendConfirmModal: React.FC<SendConfirmModalProps> = ({
       label={t("send.title")}
       footer={footer}
       dismissible={dismissible}
+      size={hasVerificationCards ? "wide" : "regular"}
     >
       {body}
     </Modal>
+  );
+};
+
+/** CSP-safe avatar: only ever renders a validated raster `data:` URI from main, else clean initials. */
+const ProfileAvatar: React.FC<{ profile: ZcashMeProfile; tone: AvatarTone }> = ({ profile, tone }) => {
+  const [dataUri, setDataUri] = useState<string | null>(null);
+  const [failed, setFailed] = useState<boolean>(false);
+
+  useEffect(() => {
+    setDataUri(null);
+    setFailed(false);
+    if (!profile.profileImageUrl) return;
+    let cancelled = false;
+    fetchZcashMeAvatar(profile.profileImageUrl).then((uri) => {
+      if (!cancelled && uri) setDataUri(uri);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [profile.profileImageUrl]);
+
+  const displayName = profile.displayName || profile.username;
+  if (dataUri && !failed) {
+    return (
+      <span className={styles.verifyAvatarFrame} aria-hidden="true">
+        <img src={dataUri} alt="" data-testid="zcashme-avatar-img" className={styles.verifyAvatarImg} onError={() => setFailed(true)} />
+      </span>
+    );
+  }
+  return <Avatar tone={tone} name={displayName} size="regular" />;
+};
+
+type RecipientVerificationCardProps = {
+  entry: RecipientVerificationEntry;
+  acknowledged: boolean;
+  onAcknowledgeChange: (checked: boolean) => void;
+  onRetry: () => void;
+};
+
+/**
+ * Rich Zcash.me identity & verification card rendered inside SendConfirmModal
+ * right above the confirmation actions.
+ */
+const RecipientVerificationCard: React.FC<RecipientVerificationCardProps> = ({
+  entry,
+  acknowledged,
+  onAcknowledgeChange,
+  onRetry,
+}) => {
+  const { t } = useI18n();
+  const { copy } = useCopy();
+  const { loading, username, payingAddress, verdict } = entry;
+
+  const openSafeExternal = (url: string | null) => {
+    if (url && isSafeHttpsUrl(url)) {
+      shell.openExternal(url);
+    }
+  };
+
+  const cardToneClass =
+    verdict?.status === "address-mismatch"
+      ? styles.verifyCardDanger
+      : verdict?.status === "unverified-profile" || verdict?.status === "mixnet-wait"
+        ? styles.verifyCardWarning
+        : verdict?.status === "verified-match"
+          ? styles.verifyCardVerified
+          : "";
+
+  const routeBadge =
+    verdict && verdict.status === "mixnet-wait" ? (
+      <Badge tone="warning" icon={ShieldIcon}>
+        {t("zcashme.waiting-nym", { defaultValue: "Waiting for Nym" })}
+      </Badge>
+    ) : verdict ? (
+      <Badge
+        tone={verdict.transport === "nym" ? "nym" : "muted"}
+        icon={verdict.transport === "nym" ? ShieldIcon : GlobeIcon}
+      >
+        {verdict.transport === "nym"
+          ? t("zcashme.fetched-nym", { defaultValue: "Fetched via Nym Mixnet" })
+          : t("zcashme.fetched-clearnet", { defaultValue: "Clearnet" })}
+      </Badge>
+    ) : null;
+
+  const hasProfile =
+    verdict &&
+    (verdict.status === "verified-match" ||
+      verdict.status === "unverified-profile" ||
+      verdict.status === "address-mismatch");
+
+  const profileUrl = hasProfile ? zcashMeProfileUrl(verdict.profile.username) : null;
+
+  return (
+    <section
+      className={`${styles.verifyCard} ${cardToneClass}`}
+      aria-label={t("zcashme.card-label", { defaultValue: "Recipient Identity & Verification" })}
+      data-testid="zcashme-verification-card"
+    >
+      <div className={styles.verifyHeader}>
+        <span className={styles.verifyHeading}>
+          <Icon
+            icon={verdict?.status === "address-mismatch" ? ShieldAlertIcon : ShieldCheckIcon}
+            size="sm"
+          />
+          <span>{t("zcashme.card-title", { defaultValue: "Recipient Verification" })}</span>
+        </span>
+        {routeBadge}
+      </div>
+
+      {loading ? (
+        <div className={styles.verifyStatusLine}>
+          {t("zcashme.checking", { username, defaultValue: "Checking @{username} on Zcash.me…" })}
+        </div>
+      ) : hasProfile ? (
+        <>
+          <div className={styles.verifyProfile}>
+            <ProfileAvatar
+              profile={verdict.profile}
+              tone={
+                verdict.status === "address-mismatch"
+                  ? "danger"
+                  : verdict.status === "unverified-profile"
+                    ? "warning"
+                    : 1
+              }
+            />
+            <div className={styles.verifyIdentity}>
+              <div className={styles.verifyNameRow}>
+                <span className={styles.verifyDisplayName}>
+                  {verdict.profile.displayName || `@${verdict.profile.username}`}
+                </span>
+                <span className={styles.verifyHandle}>@{verdict.profile.username}</span>
+                {profileUrl && (
+                  <IconButton
+                    icon={SquareArrowOutUpRightIcon}
+                    label={t("zcashme.open-profile", { defaultValue: "View on zcash.me" })}
+                    onClick={() => openSafeExternal(profileUrl)}
+                  />
+                )}
+              </div>
+              {verdict.profile.location && (
+                <div className={styles.verifyLocation}>
+                  <Icon icon={MapPinIcon} size="sm" />
+                  <span>{verdict.profile.location}</span>
+                </div>
+              )}
+              {verdict.profile.bio && <p className={styles.verifyBio}>{verdict.profile.bio}</p>}
+            </div>
+          </div>
+
+          <div className={styles.verifyBadges}>
+            {verdict.status === "verified-match" && (
+              <Badge tone="accent" icon={BadgeCheckIcon}>
+                {t("zcashme.verified-badge", { defaultValue: "Verified on Zcash.me" })}
+              </Badge>
+            )}
+            {verdict.status === "unverified-profile" && (
+              <Badge tone="warning" icon={TriangleAlertIcon}>
+                {t("zcashme.unverified-badge", { defaultValue: "Unverified Address" })}
+              </Badge>
+            )}
+            {verdict.status === "address-mismatch" && (
+              <Badge tone="danger" icon={ShieldAlertIcon}>
+                {t("zcashme.mismatch-badge", { defaultValue: "Address Mismatch Warning" })}
+              </Badge>
+            )}
+            {(verdict.profile.znsActive ||
+              (verdict.status === "verified-match" && verdict.znsMatched) ||
+              (verdict.status === "unverified-profile" && verdict.znsMatched)) && (
+              <Badge tone="zns" icon={CheckIcon}>
+                {t("zcashme.zns-active", { defaultValue: "ZNS Active" })}
+              </Badge>
+            )}
+          </div>
+
+          {verdict.status === "unverified-profile" && (
+            <div className={styles.verifyCaution}>
+              <Icon icon={TriangleAlertIcon} size="sm" />
+              <span>
+                {t("zcashme.unverified-note", {
+                  defaultValue:
+                    "This Zcash.me profile has not verified ownership of its address. Double-check the address before sending.",
+                })}
+              </span>
+            </div>
+          )}
+
+          {verdict.status === "address-mismatch" && (
+            <div className={styles.mismatchBox} role="alert" data-testid="zcashme-mismatch-warning">
+              <div className={styles.mismatchTitle}>
+                <Icon icon={ShieldAlertIcon} size="sm" />
+                <span>
+                  {t("zcashme.mismatch-title", {
+                    defaultValue: "ZNS on-chain address and Zcash.me directory address do not match",
+                  })}
+                </span>
+              </div>
+              <div className={styles.mismatchRows}>
+                <div className={styles.mismatchRow}>
+                  <span className={styles.mismatchLabel}>
+                    {t("zcashme.zns-onchain-address", { defaultValue: "ZNS on-chain address" })}
+                    {payingAddress === verdict.znsAddress && (
+                      <span className={styles.mismatchPaying}>
+                        {" "}
+                        ({t("zcashme.paying-this", { defaultValue: "paying" })})
+                      </span>
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    className={`${styles.mismatchAddr} ${styles.mono}`}
+                    title={verdict.znsAddress}
+                    onClick={() => copy(verdict.znsAddress, t("history.addresscopied"))}
+                  >
+                    {Utils.trimToSmall(verdict.znsAddress, 10)}
+                  </button>
+                </div>
+                <div className={styles.mismatchRow}>
+                  <span className={styles.mismatchLabel}>
+                    {t("zcashme.directory-address", { defaultValue: "Zcash.me directory address" })}
+                    {payingAddress === verdict.profileAddress && (
+                      <span className={styles.mismatchPaying}>
+                        {" "}
+                        ({t("zcashme.paying-this", { defaultValue: "paying" })})
+                      </span>
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    className={`${styles.mismatchAddr} ${styles.mono}`}
+                    title={verdict.profileAddress}
+                    onClick={() => copy(verdict.profileAddress, t("history.addresscopied"))}
+                  >
+                    {Utils.trimToSmall(verdict.profileAddress, 10)}
+                  </button>
+                </div>
+              </div>
+              <Checkbox
+                className={styles.mismatchAck}
+                checked={acknowledged}
+                onChange={(e) => onAcknowledgeChange(e.target.checked)}
+                label={t("zcashme.mismatch-ack", {
+                  defaultValue:
+                    "I understand the ZNS on-chain and Zcash.me addresses differ, and I want to proceed.",
+                })}
+              />
+            </div>
+          )}
+
+          {verdict.profile.links.length > 0 && (
+            <div className={styles.verifyLinksBlock}>
+              <div className={styles.verifyLinksLabel}>
+                {t("zcashme.social-links", { defaultValue: "Verified social accounts" })}
+              </div>
+              <div className={styles.verifyLinks}>
+                {verdict.profile.links.map((link: ZcashMeLink) => {
+                  const platformPrefix =
+                    link.platform && !link.label.toLowerCase().includes(link.platform.toLowerCase())
+                      ? `${link.platform} · `
+                      : "";
+                  return (
+                    <button
+                      key={link.url}
+                      type="button"
+                      className={styles.socialChip}
+                      title={link.url}
+                      onClick={() => openSafeExternal(link.url)}
+                    >
+                      <span>
+                        {platformPrefix}
+                        {link.label}
+                      </span>
+                      <Icon icon={SquareArrowOutUpRightIcon} size="sm" />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </>
+      ) : verdict?.status === "mixnet-wait" ? (
+        <div className={styles.verifyStatusRow}>
+          <span className={styles.verifyStatusLine}>
+            {t("zcashme.mixnet-wait-modal", {
+              username,
+              defaultValue: "Waiting for Nym mixnet to verify @{username} on Zcash.me.",
+            })}
+          </span>
+          <Button variant="quiet" size="small" icon={RefreshCwIcon} onClick={onRetry}>
+            {t("zcashme.retry", { defaultValue: "Retry" })}
+          </Button>
+        </div>
+      ) : verdict?.status === "error" ? (
+        <div className={styles.verifyStatusRow}>
+          <span className={styles.verifyStatusLine}>
+            {t("zcashme.error-modal", {
+              username,
+              defaultValue: "Could not verify @{username} on Zcash.me right now.",
+            })}
+          </span>
+          <Button variant="quiet" size="small" icon={RefreshCwIcon} onClick={onRetry}>
+            {t("zcashme.retry", { defaultValue: "Retry" })}
+          </Button>
+        </div>
+      ) : (
+        <div className={styles.verifyStatusLine}>
+          {t("zcashme.not-found-modal", {
+            username,
+            defaultValue: "No Zcash.me profile found for @{username}.",
+          })}
+        </div>
+      )}
+    </section>
   );
 };
 

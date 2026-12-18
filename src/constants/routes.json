@@ -13,5 +13,6 @@
   "SWAP": "/swap",
   "SYNCALL": "/syncall",
   "SEEDBACKUP": "/seedbackup",
-  "SETTINGS": "/settings"
+  "SETTINGS": "/settings",
+  "PETITIONS": "/petitions"
 }

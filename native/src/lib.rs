@@ -80,7 +80,9 @@ use zcash_protocol::memo::MemoBytes;
 use zingolib::data::receivers::transaction_request_from_receivers;
 use zingolib::wallet::transparent::OpReturnData;
 use zl_netutils::{GrpcIndexer, Indexer};
-use zingolib::netutils::{NymConfig, NymStatus};
+use zingolib::netutils::{
+    Bytes, HTTP_REQUEST_BODY_LIMIT, HttpError, HttpResponse, NetworkAccess, NymConfig, NymStatus,
+};
 
 /// One indexer outside any wallet session, dialled before it returns.
 async fn dial_indexer(uri: http::Uri) -> Result<GrpcIndexer, zl_netutils::GetClientError> {
@@ -167,6 +169,8 @@ fn main(mut cx: ModuleContext) -> NeonResult<()> {
     cx.export_function("network_status", network_status)?;
     cx.export_function("set_mixnet", set_mixnet)?;
     cx.export_function("restart_mixnet", restart_mixnet)?;
+    cx.export_function("mixnet_http_get", mixnet_http_get)?;
+    cx.export_function("mixnet_http_post", mixnet_http_post)?;
     cx.export_function("drain_orchard_to_ironwood", drain_orchard_to_ironwood)?;
     cx.export_function("drain_status", drain_status)?;
     cx.export_function("get_ironwood_activation_height", get_ironwood_activation_height)?;
@@ -2692,6 +2696,179 @@ fn restart_mixnet_string() -> Result<String, ZingolibError> {
 
 fn restart_mixnet(mut cx: FunctionContext) -> JsResult<JsPromise> {
     spawn_promise(&mut cx, restart_mixnet_string)
+}
+
+/// Upper bound on caller-supplied `timeoutMs` for mixnet HTTP requests.
+const MIXNET_HTTP_MAX_TIMEOUT_MS: u64 = 120_000;
+
+enum MixnetHttpRequest {
+    Get,
+    Post {
+        content_type: String,
+        body: Bytes,
+    },
+}
+
+fn parse_mixnet_http_timeout(
+    timeout_ms: Option<f64>,
+) -> Result<Option<std::time::Duration>, ZingolibError> {
+    match timeout_ms {
+        None => Ok(None),
+        Some(ms) if ms.is_finite() && ms >= 1.0 && ms <= MIXNET_HTTP_MAX_TIMEOUT_MS as f64 => {
+            Ok(Some(std::time::Duration::from_millis(ms as u64)))
+        }
+        Some(_) => Err(ZingolibError::Read(format!(
+            "invalid timeoutMs: must be a finite number between 1 and {MIXNET_HTTP_MAX_TIMEOUT_MS}"
+        ))),
+    }
+}
+
+fn parse_mixnet_https_uri(url: &str) -> Result<http::Uri, ZingolibError> {
+    let uri: http::Uri = url
+        .parse()
+        .map_err(|e| ZingolibError::Read(format!("invalid URL: {e}")))?;
+    if uri.scheme_str() != Some("https") {
+        return Err(ZingolibError::Read(HttpError::NotHttps.to_string()));
+    }
+    Ok(uri)
+}
+
+fn validate_mixnet_post_inputs(content_type: &str, body_len: usize) -> Result<(), ZingolibError> {
+    if content_type.trim().is_empty() {
+        return Err(ZingolibError::Read(HttpError::EmptyContentType.to_string()));
+    }
+    http::HeaderValue::from_str(content_type)
+        .map_err(|e| ZingolibError::Read(HttpError::InvalidHeaderValue(e).to_string()))?;
+    if body_len > HTTP_REQUEST_BODY_LIMIT {
+        return Err(ZingolibError::Read(
+            HttpError::RequestBodyTooLarge {
+                actual: body_len,
+                limit: HTTP_REQUEST_BODY_LIMIT,
+            }
+            .to_string(),
+        ));
+    }
+    Ok(())
+}
+
+// Clones the open wallet's active `NetworkAccess` (`Arc` clone) under a brief
+// shared read guard and releases `LIGHTCLIENT` immediately, so slow Nym HTTP
+// awaits never block wallet sync, sends, saves, or mixnet toggles.
+fn clone_mixnet_access() -> Result<NetworkAccess, ZingolibError> {
+    with_initialized_lightclient_read(|lightclient| {
+        if !MIXNET_ON.load(Ordering::SeqCst) || lightclient.nym().is_none() {
+            return Err(ZingolibError::Read(HttpError::SenderExposed.to_string()));
+        }
+        lightclient.network_access().ok_or_else(|| {
+            ZingolibError::Read(
+                "HTTP request refused: mixnet unavailable: wallet is offline".to_string(),
+            )
+        })
+    })
+}
+
+fn encode_mixnet_http_response(response: HttpResponse) -> Result<String, ZingolibError> {
+    let body = String::from_utf8(response.body.to_vec())
+        .map_err(|e| ZingolibError::Read(format!("response body is not valid UTF-8: {e}")))?;
+    Ok(serde_json::json!({
+        "status": response.status.as_u16(),
+        "body": body,
+    })
+    .to_string())
+}
+
+// Runs the HTTPS request against `access` outside any `LIGHTCLIENT` lock.
+fn mixnet_http_execute(
+    access: NetworkAccess,
+    uri: http::Uri,
+    request: MixnetHttpRequest,
+    timeout: Option<std::time::Duration>,
+) -> Result<String, ZingolibError> {
+    let response = RT
+        .block_on(async move {
+            match (request, timeout) {
+                (MixnetHttpRequest::Get, None) => access.get(uri).await,
+                (MixnetHttpRequest::Get, Some(deadline)) => {
+                    access.get_with_timeout(uri, deadline).await
+                }
+                (MixnetHttpRequest::Post { content_type, body }, None) => {
+                    access.post(uri, &content_type, body).await
+                }
+                (MixnetHttpRequest::Post { content_type, body }, Some(deadline)) => {
+                    access.post_with_timeout(uri, &content_type, body, deadline).await
+                }
+            }
+        })
+        .map_err(|e| ZingolibError::Read(cause_chain(&e)))?;
+    encode_mixnet_http_response(response)
+}
+
+fn mixnet_http_request_string(
+    url: String,
+    request: MixnetHttpRequest,
+    timeout_ms: Option<f64>,
+) -> Result<String, ZingolibError> {
+    with_panic_guard(move || {
+        let uri = parse_mixnet_https_uri(&url)?;
+        let timeout = parse_mixnet_http_timeout(timeout_ms)?;
+        if let MixnetHttpRequest::Post {
+            ref content_type,
+            ref body,
+        } = request
+        {
+            validate_mixnet_post_inputs(content_type, body.len())?;
+        }
+        let access = clone_mixnet_access()?;
+        mixnet_http_execute(access, uri, request, timeout)
+    })
+}
+
+fn mixnet_http_get_string(url: String, timeout_ms: Option<f64>) -> Result<String, ZingolibError> {
+    mixnet_http_request_string(url, MixnetHttpRequest::Get, timeout_ms)
+}
+
+fn mixnet_http_post_string(
+    url: String,
+    content_type: String,
+    body: String,
+    timeout_ms: Option<f64>,
+) -> Result<String, ZingolibError> {
+    mixnet_http_request_string(
+        url,
+        MixnetHttpRequest::Post {
+            content_type,
+            body: Bytes::from(body),
+        },
+        timeout_ms,
+    )
+}
+
+fn optional_timeout_ms_arg(cx: &mut FunctionContext, index: usize) -> NeonResult<Option<f64>> {
+    match cx.argument_opt(index) {
+        None => Ok(None),
+        Some(val) if val.is_a::<JsUndefined, _>(cx) || val.is_a::<JsNull, _>(cx) => Ok(None),
+        Some(val) => Ok(Some(val.downcast_or_throw::<JsNumber, _>(cx)?.value(cx))),
+    }
+}
+
+// Mixnet-only HTTPS GET via the open wallet's Nym client (fresh exit per call,
+// fail-closed when mixnet is off or the wallet is offline/closed).
+fn mixnet_http_get(mut cx: FunctionContext) -> JsResult<JsPromise> {
+    let url = cx.argument::<JsString>(0)?.value(&mut cx);
+    let timeout_ms = optional_timeout_ms_arg(&mut cx, 1)?;
+    spawn_promise(&mut cx, move || mixnet_http_get_string(url, timeout_ms))
+}
+
+// Mixnet-only HTTPS POST via the open wallet's Nym client (fresh exit per call,
+// fail-closed when mixnet is off or the wallet is offline/closed).
+fn mixnet_http_post(mut cx: FunctionContext) -> JsResult<JsPromise> {
+    let url = cx.argument::<JsString>(0)?.value(&mut cx);
+    let content_type = cx.argument::<JsString>(1)?.value(&mut cx);
+    let body = cx.argument::<JsString>(2)?.value(&mut cx);
+    let timeout_ms = optional_timeout_ms_arg(&mut cx, 3)?;
+    spawn_promise(&mut cx, move || {
+        mixnet_http_post_string(url, content_type, body, timeout_ms)
+    })
 }
 
 fn remove_transaction(mut cx: FunctionContext) -> JsResult<JsPromise> {

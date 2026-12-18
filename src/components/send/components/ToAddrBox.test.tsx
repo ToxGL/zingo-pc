@@ -648,3 +648,143 @@ describe("ToAddrBox in a batch", () => {
     });
   });
 });
+
+describe("ToAddrBox Zcash.me live profile preview & slash handles", () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { ipcRenderer } = require("../../../electronBridge");
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { _clearZcashMeCacheForTests } = require("../../../utils/zcashMe");
+
+  const makeZcashMeProfile = (overrides: Record<string, unknown> = {}) => ({
+    username: "yoshi",
+    displayName: "Yoshi",
+    address: "u1yoshiverifiedaddress0000000000000000000000000000000",
+    addressVerified: true,
+    znsActive: true,
+    lastVerifiedAt: "2026-01-15T12:00:00Z",
+    bio: "Zcash contributor",
+    location: "Tokyo",
+    profileImageUrl: "https://cdn.zcash.me/avatars/yoshi.png",
+    links: [
+      { platform: "x", label: "@yoshi", url: "https://x.com/yoshi" },
+      { platform: "github", label: "yoshi", url: "https://github.com/yoshi" },
+    ],
+    ...overrides,
+  });
+
+  beforeEach(() => {
+    _clearZcashMeCacheForTests();
+    (ipcRenderer.invoke as jest.Mock).mockReset();
+  });
+
+  const typeRecipient = (text: string) =>
+    fireEvent.change(screen.getByRole("textbox", { name: /recipient address/i }), { target: { value: text } });
+
+  it("looks up a /username slash handle, displays live verification preview, and picks it", async () => {
+    const profile = makeZcashMeProfile();
+    (ipcRenderer.invoke as jest.Mock).mockImplementation(async (channel: string) => {
+      if (channel === "zcashme:lookup") {
+        return { ok: true, profile, transport: "nym", fetchedAt: Date.now() };
+      }
+      return undefined;
+    });
+    mockResolveImpl = async () => ({ ok: true, address: profile.address });
+
+    const updateToField = jest.fn();
+    const updateZnsAlias = jest.fn();
+    render(<ToAddrBox {...makeProps({ updateToField, updateZnsAlias })} />);
+
+    typeRecipient("/yoshi");
+
+    const pickBtn = await screen.findByRole("button", { name: "Pay /yoshi" }, { timeout: 2000 });
+    expect(pickBtn).toBeInTheDocument();
+    expect(screen.getByText(/· Yoshi/)).toBeInTheDocument();
+    expect(screen.getByText("Verified")).toBeInTheDocument();
+    expect(screen.getByText("Nym")).toBeInTheDocument();
+    expect(screen.getByText(/2 verified links/)).toBeInTheDocument();
+
+    fireEvent.click(pickBtn);
+    expect(updateToField).toHaveBeenCalledWith(profile.address, null, null);
+    expect(updateZnsAlias).toHaveBeenCalledWith("/yoshi");
+  });
+
+  it("shows Zcash.me badge & opens zcash.me profile URL for a picked slash handle", async () => {
+    const profile = makeZcashMeProfile();
+    (ipcRenderer.invoke as jest.Mock).mockImplementation(async (channel: string) => {
+      if (channel === "zcashme:lookup") {
+        return { ok: true, profile, transport: "clearnet", fetchedAt: Date.now() };
+      }
+      return undefined;
+    });
+    mockResolveImpl = async () => ({ ok: false, reason: "not-found" });
+
+    const toaddr = Object.assign(new ToAddrClass(), { to: profile.address, znsAlias: "/yoshi" });
+    render(<ToAddrBox {...makeProps({ toaddr })} />);
+
+    expect(screen.getByText("Zcash.me · /yoshi")).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("View on zcash.me"));
+    expect(shell.openExternal).toHaveBeenCalledWith("https://zcash.me/yoshi");
+
+    const preview = await screen.findByTestId("zcashme-live-preview");
+    expect(preview).toHaveTextContent("Yoshi");
+    expect(preview).toHaveTextContent("@yoshi");
+    expect(preview).toHaveTextContent("Verified on Zcash.me");
+    expect(preview).toHaveTextContent("Clearnet");
+    expect(preview).toHaveTextContent("2 verified links");
+  });
+
+  it("surfaces a live red address mismatch warning when ZNS and Zcash.me addresses disagree", async () => {
+    const znsAddr = "u1znsonchainaddress0000000000000000000000000000000000";
+    const profile = makeZcashMeProfile({
+      username: "alice",
+      displayName: "Alice",
+      address: "u1zcashmedirectoryaddress0000000000000000000000000000",
+    });
+    mockResolveImpl = async () => ({ ok: true, address: znsAddr, transport: "nym" } as any);
+    (ipcRenderer.invoke as jest.Mock).mockImplementation(async (channel: string) => {
+      if (channel === "zcashme:lookup") {
+        return { ok: true, profile, transport: "nym", fetchedAt: Date.now() };
+      }
+      return undefined;
+    });
+
+    render(<ToAddrBox {...makeProps()} />);
+    typeRecipient("alice.zcash");
+
+    expect(await screen.findByText("Address mismatch", {}, { timeout: 2000 })).toBeInTheDocument();
+    expect(screen.getByText(/ZNS on-chain address differs from Zcash\.me profile/i)).toBeInTheDocument();
+  });
+
+  it("shows waiting-for-Nym message when mixnet is bootstrapping during lookup", async () => {
+    mockResolveImpl = async () => ({ ok: false, reason: "mixnet-not-ready", transport: "nym" } as any);
+
+    render(<ToAddrBox {...makeProps()} />);
+    typeRecipient("alice.zcash");
+
+    expect(await screen.findByText(/Waiting for Nym mixnet to connect/i, {}, { timeout: 2000 })).toBeInTheDocument();
+  });
+
+  it("shows amber Unverified Address badge in live preview when profile is unverified", async () => {
+    const addr = "u1aliceaddr000000000000000000000000000000000000000000";
+    const profile = makeZcashMeProfile({
+      username: "alice",
+      displayName: "Alice",
+      address: addr,
+      addressVerified: false,
+      links: [],
+    });
+    (ipcRenderer.invoke as jest.Mock).mockImplementation(async (channel: string) => {
+      if (channel === "zcashme:lookup") {
+        return { ok: true, profile, transport: "nym", fetchedAt: Date.now() };
+      }
+      return undefined;
+    });
+
+    const toaddr = Object.assign(new ToAddrClass(), { to: addr, znsAlias: "alice.zcash" });
+    render(<ToAddrBox {...makeProps({ toaddr })} />);
+
+    const preview = await screen.findByTestId("zcashme-live-preview");
+    expect(preview).toHaveTextContent("Unverified Address");
+    expect(preview).toHaveTextContent("Nym");
+  });
+});

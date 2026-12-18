@@ -557,3 +557,35 @@ describe("Sidebar — the menu's Migration entry", () => {
     expect(migrationSent().at(-1)).toBe(false);
   });
 });
+
+describe("Sidebar — ZNS Petitions & Registration wiring", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    installIpcCapture();
+  });
+
+  it("shows Petitions nav item when wallet is ready and hides it without a wallet", () => {
+    renderSidebar();
+    const link = screen.getByRole("link", { name: "Petitions" });
+    expect(link).toHaveAttribute("href", routes.PETITIONS);
+    cleanup();
+
+    renderSidebar({ currentWallet: null, wallets: [] });
+    expect(screen.queryByRole("link", { name: "Petitions" })).not.toBeInTheDocument();
+  });
+
+  it("forwards onOpenZnsRegister to WalletSwitcher", () => {
+    const onOpenZnsRegister = jest.fn();
+    render(
+      <Sidebar
+        doRescan={jest.fn()}
+        navigateToLoadingScreenChangingWallet={jest.fn()}
+        renameWallet={jest.fn()}
+        onOpenZnsRegister={onOpenZnsRegister}
+      />,
+      { contextOverrides: { currentWallet: makeWallet(), info: new InfoClass() } },
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Claim a \.zcash name/i }));
+    expect(onOpenZnsRegister).toHaveBeenCalledTimes(1);
+  });
+});

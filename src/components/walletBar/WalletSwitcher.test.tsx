@@ -233,4 +233,110 @@ describe("WalletSwitcher", () => {
     expect(screen.getByRole("button", { name: /^Main wallet/, current: true })).toHaveTextContent(/1\.5/);
     expect(screen.getByRole("button", { name: /^Savings/ })).toHaveTextContent("Synced");
   });
+
+  it("shows a ZNS badge for wallets named with .zcash or .zec aliases", () => {
+    const znsMain = makeWallet(10, "alice.zcash", ServerChainNameEnum.mainChainName);
+    const znsSecond = makeWallet(11, "bob.zec", ServerChainNameEnum.mainChainName);
+    render(<WalletSwitcher navigateToLoadingScreenChangingWallet={jest.fn()} renameWallet={jest.fn()} />, {
+      contextOverrides: { currentWallet: znsMain, wallets: [znsMain, znsSecond, second] },
+    });
+
+    // Header badge on active .zcash wallet
+    expect(screen.getByText("alice.zcash")).toBeInTheDocument();
+    expect(screen.getByText("ZNS")).toBeInTheDocument();
+
+    open();
+    const mainnet = screen.getByRole("group", { name: "Mainnet" });
+    expect(within(mainnet).getByRole("button", { name: /^alice\.zcash/ })).toHaveTextContent("ZNS");
+    expect(within(mainnet).getByRole("button", { name: /^bob\.zec/ })).toHaveTextContent("ZNS");
+    expect(within(mainnet).getByRole("button", { name: /^Savings/ })).not.toHaveTextContent("ZNS");
+  });
+
+  it("offers Claim Zcash Name in header and dropdown when active wallet has no ZNS name", () => {
+    const onOpenZnsRegister = jest.fn();
+    render(
+      <WalletSwitcher
+        navigateToLoadingScreenChangingWallet={jest.fn()}
+        renameWallet={jest.fn()}
+        onOpenZnsRegister={onOpenZnsRegister}
+      />,
+      { contextOverrides: { currentWallet: main, wallets: [main, second] } },
+    );
+
+    const headerPrompt = screen.getByRole("button", { name: /Claim a \.zcash name/i });
+    fireEvent.click(headerPrompt);
+    expect(onOpenZnsRegister).toHaveBeenCalledTimes(1);
+
+    open();
+    const dropdownPrompt = screen.getByRole("button", { name: /Claim Zcash Name/i });
+    fireEvent.click(dropdownPrompt);
+    expect(onOpenZnsRegister).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("group", { name: "Wallets" })).not.toBeInTheDocument();
+  });
+
+  it("hides the claim prompt when active wallet already has a ZNS name, while keeping Register Zcash Name available", () => {
+    const onOpenZnsRegister = jest.fn();
+    const znsMain = makeWallet(10, "alice.zcash", ServerChainNameEnum.mainChainName);
+    render(
+      <WalletSwitcher
+        navigateToLoadingScreenChangingWallet={jest.fn()}
+        renameWallet={jest.fn()}
+        onOpenZnsRegister={onOpenZnsRegister}
+      />,
+      { contextOverrides: { currentWallet: znsMain, wallets: [znsMain] } },
+    );
+
+    expect(screen.queryByRole("button", { name: /Claim a \.zcash name/i })).not.toBeInTheDocument();
+
+    open();
+    const registerBtn = screen.getByRole("button", { name: /Register Zcash Name/i });
+    fireEvent.click(registerBtn);
+    expect(onOpenZnsRegister).toHaveBeenCalledTimes(1);
+  });
+
+  it("hides the inline header claim prompt in compact rail mode and on regtest wallets", () => {
+    const onOpenZnsRegister = jest.fn();
+    const { unmount } = render(
+      <WalletSwitcher
+        navigateToLoadingScreenChangingWallet={jest.fn()}
+        renameWallet={jest.fn()}
+        compact
+        onOpenZnsRegister={onOpenZnsRegister}
+      />,
+      { contextOverrides: { currentWallet: main, wallets: [main] } },
+    );
+    expect(screen.queryByRole("button", { name: /Claim a \.zcash name/i })).not.toBeInTheDocument();
+    unmount();
+
+    const regtest = makeWallet(9, "Local regtest", ServerChainNameEnum.regtestChainName);
+    render(
+      <WalletSwitcher
+        navigateToLoadingScreenChangingWallet={jest.fn()}
+        renameWallet={jest.fn()}
+        onOpenZnsRegister={onOpenZnsRegister}
+      />,
+      { contextOverrides: { currentWallet: regtest, wallets: [regtest] } },
+    );
+    expect(screen.queryByRole("button", { name: /Claim a \.zcash name/i })).not.toBeInTheDocument();
+    open();
+    expect(screen.queryByRole("button", { name: /Claim Zcash Name/i })).not.toBeInTheDocument();
+  });
+
+  it("shows a ZNS hint inside RenameWalletModal when renaming a wallet to a .zcash alias", async () => {
+    const renameWallet = jest.fn().mockResolvedValue(undefined);
+    render(<WalletSwitcher navigateToLoadingScreenChangingWallet={jest.fn()} renameWallet={renameWallet} />, {
+      contextOverrides: { currentWallet: main, wallets: [main] },
+    });
+
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Options for Main wallet" }));
+    fireEvent.click(screen.getByRole("button", { name: "Rename" }));
+
+    const field = await screen.findByRole("textbox", { name: "Wallet name" });
+    fireEvent.change(field, { target: { value: "satoshi.zcash" } });
+    expect(screen.getByText(/Recognized as a ZNS name/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Save name" }));
+    await waitFor(() => expect(renameWallet).toHaveBeenCalledWith(1, "satoshi.zcash"));
+  });
 });

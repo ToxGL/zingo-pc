@@ -14,6 +14,8 @@ import { useI18n } from "../../../i18n/i18n";
 import { providerShortLabel, type SwapKitProviderEnum } from "../../../swap";
 import Utils from "../../../utils/utils";
 import { formatWhen } from "../../../utils/dates";
+import type { ZnsTransport } from "../../../utils/zns";
+import { getZnsReverseSummary, type ZnsReverseEntry, type ZnsReverseTransport } from "../../../utils/znsReverse";
 import { StatusPill } from "../../ui/Badge";
 import Icon from "../../ui/Icon";
 import ProviderIcon from "../../swap/ProviderIcon";
@@ -22,6 +24,7 @@ import { assetLogoEntry } from "../../swap/swapAssets";
 import type { SwapAssetType } from "../../../swap/types/SwapAssetType";
 import { TxMigrationIcon } from "../../ui/txIcons";
 import { transferState, transferStateKey, transferTitleKey } from "../transferText";
+import { describeZnsReverseRoute } from "../znsRouteMeta";
 import styles from "./TransferTable.module.css";
 import { useDiscreet } from "../../common/useDiscreet";
 
@@ -98,6 +101,12 @@ type TransferRowProps = {
   item: TransferItem;
   /** The contact the address is saved as. */
   contact?: string;
+  /** Resolved ZNS entries for this row's counterparty address (used when no local contact overrides). */
+  znsNames?: readonly ZnsReverseEntry[];
+  /** Privacy transport used for the ZNS reverse lookup. */
+  znsTransport?: ZnsReverseTransport | null;
+  /** Underlying network transport when `znsTransport === "cache"`. */
+  znsOriginTransport?: ZnsTransport | null;
   /** Opens the transfer's detail; without it the row is only read. */
   onOpen?: () => void;
   /** The row whose detail is open. */
@@ -109,7 +118,17 @@ type TransferRowProps = {
 };
 
 /** A transfer in the Dashboard's list and in History, swaps included. */
-const TransferRow = ({ item, contact, onOpen, active = false, swapAsset, fresh = false }: TransferRowProps) => {
+const TransferRow = ({
+  item,
+  contact,
+  znsNames,
+  znsTransport,
+  znsOriginTransport,
+  onOpen,
+  active = false,
+  swapAsset,
+  fresh = false,
+}: TransferRowProps) => {
   const { t, language } = useI18n();
   const { hide } = useDiscreet();
   const { info, fiat } = useContext(ContextApp);
@@ -128,6 +147,9 @@ const TransferRow = ({ item, contact, onOpen, active = false, swapAsset, fresh =
     (vt.type === ValueTransferKindEnum.received ? vt.poolsReceived : vt.poolsSentFrom) ?? [];
   const icon: LucideIcon = state === "pending" ? Clock3Icon : (KIND_ICON[vt.type] ?? ArrowUpRightIcon);
   const hasMemo: boolean = !!vt.memos?.some((m) => !!m);
+  const znsSummary = !isSwap && !item.recipients && !contact ? getZnsReverseSummary(znsNames) : null;
+  const routeMeta = znsSummary ? describeZnsReverseRoute(znsTransport, znsOriginTransport, t) : null;
+
   const sub: string = isSwap
     ? vt.swapProvider
       ? providerShortLabel(vt.swapProvider as SwapKitProviderEnum)
@@ -182,7 +204,43 @@ const TransferRow = ({ item, contact, onOpen, active = false, swapAsset, fresh =
                 {hasMemo && <span className={styles.txMemo}> · {t("history.tx-memo")}</span>}
               </div>
             )}
-            <div className={styles.txSub}>{sub}</div>
+            <div className={styles.txSub}>
+              {znsSummary ? (
+                <span className={styles.znsSub}>
+                  <span className={styles.znsName} title={znsSummary.all.join(", ")}>
+                    {znsSummary.primary}
+                  </span>
+                  {znsSummary.extraCount > 0 && (
+                    <span
+                      className={styles.znsExtra}
+                      title={t("history.zns-more-names", {
+                        defaultValue: "{n} more Zcash Names point to this address: {names}",
+                        n: znsSummary.extraCount,
+                        names: znsSummary.all.slice(1).join(", "),
+                      })}
+                    >
+                      {`+${znsSummary.extraCount}`}
+                    </span>
+                  )}
+                  {routeMeta && routeMeta.shortLabel && (
+                    <span
+                      className={`${styles.znsRoute} ${
+                        routeMeta.tone === "nym"
+                          ? styles.znsRouteNym
+                          : routeMeta.tone === "warning"
+                            ? styles.znsRouteClearnet
+                            : styles.znsRouteMuted
+                      }`}
+                      title={routeMeta.tooltip}
+                    >
+                      {routeMeta.shortLabel}
+                    </span>
+                  )}
+                </span>
+              ) : (
+                sub
+              )}
+            </div>
           </div>
         </div>
       </td>

@@ -8,8 +8,11 @@ import {
   ValueTransferStatusEnum,
   ServerChainNameEnum,
 } from "../appstate";
+import { _clearZnsReverseCacheForTests, type ZnsReverseEntry } from "../../utils/znsReverse";
 
 jest.mock("../../electronBridge");
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { ipcRenderer } = require("../../electronBridge");
 
 // The swap store is read through these hooks. Empty unless a test sets it,
 // which is what every test written before swaps expects.
@@ -43,6 +46,8 @@ jest.mock("../swap/SwapDetailModal", () => ({
 
 afterEach(() => {
   mockSwapRecords = [];
+  _clearZnsReverseCacheForTests();
+  ipcRenderer.invoke.mockReset();
 });
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -62,6 +67,17 @@ const makeVt = (overrides: Partial<ValueTransferClass> = {}): ValueTransferClass
     ),
     overrides,
   );
+
+const znsEntry = (name: string, address: string): ZnsReverseEntry => ({
+  name,
+  address,
+  txid: "aa".repeat(32),
+  height: 2_500_000,
+  lastAction: "claim",
+  expiresAt: "2027-01-01T00:00:00Z",
+});
+
+const mainnetWallet = { id: 1, chain_name: ServerChainNameEnum.mainChainName } as any;
 
 const labelled = (label: string, address: string) =>
   new AddressBookEntryClass(label, address, ServerChainNameEnum.mainChainName);
@@ -360,5 +376,112 @@ describe("History — search", () => {
     search("oldest");
     expect(screen.getByText("Oldest")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Load more/i })).not.toBeInTheDocument();
+  });
+});
+
+describe("History — ZNS reverse lookup over Nym", () => {
+  it("resolves counterparty UAs via Nym, displays primary + +N pill, and supports search + detail drawer", async () => {
+    ipcRenderer.invoke.mockResolvedValueOnce({
+      ok: true,
+      results: {
+        u1aliceaddr: [znsEntry("alice", "u1aliceaddr"), znsEntry("alicedev", "u1aliceaddr")],
+        u1bobaddr: [znsEntry("bob", "u1bobaddr")],
+      },
+      transport: "nym",
+      cachedCount: 0,
+      fetchedCount: 2,
+      resolvedAt: 1_700_000_000_000,
+    });
+
+    const vts = [
+      makeVt({ txid: "tx-alice", time: 3000, address: "u1aliceaddr" }),
+      makeVt({
+        txid: "tx-bob",
+        time: 2000,
+        type: ValueTransferKindEnum.received,
+        address: undefined,
+        memos: ["gm!\nReply to: \nu1bobaddr"],
+      }),
+    ];
+
+    render(<History />, {
+      contextOverrides: { valueTransfers: vts, currentWallet: mainnetWallet },
+    });
+
+    // History rows render immediately without waiting on reverse lookup.
+    expect(transferRows()).toHaveLength(2);
+
+    // Once batch reverse lookup resolves, names, +N pill, and Nym status badge appear.
+    expect(await screen.findByText("alice.zcash")).toBeInTheDocument();
+    expect(screen.getByText("+1")).toBeInTheDocument();
+    expect(screen.getByText("bob.zcash")).toBeInTheDocument();
+    expect(screen.getByText("ZNS via Nym")).toBeInTheDocument();
+
+    // Searching by resolved ZNS name narrows rows (both .zcash and .zec forms).
+    search("alicedev.zec");
+    expect(transferRows()).toHaveLength(1);
+    expect(screen.getByText("alice.zcash")).toBeInTheDocument();
+    expect(screen.queryByText("bob.zcash")).not.toBeInTheDocument();
+
+    // Opening the drawer shows all resolved ZNS names alongside the address.
+    fireEvent.click(screen.getByText("alice.zcash"));
+    const drawer = screen.getByRole("dialog", { name: "Transaction Details" });
+    expect(within(drawer).getByText("Sent to alice.zcash")).toBeInTheDocument();
+    expect(within(drawer).getByText("Zcash Name")).toBeInTheDocument();
+    expect(within(drawer).getByText("alicedev.zcash")).toBeInTheDocument();
+  });
+
+  it("shows 'ZNS: Waiting for Nym' fail-closed and retries cleanly when user clicks Retry", async () => {
+    ipcRenderer.invoke
+      .mockResolvedValueOnce({
+        ok: false,
+        reason: "mixnet-not-ready",
+        transport: "nym",
+        detail: "bootstrapping",
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        results: { u1aliceaddr: [znsEntry("alice", "u1aliceaddr")] },
+        transport: "nym",
+        cachedCount: 0,
+        fetchedCount: 1,
+        resolvedAt: 1_700_000_001_000,
+      });
+
+    render(<History />, {
+      contextOverrides: {
+        valueTransfers: [makeVt({ txid: "tx-alice", address: "u1aliceaddr" })],
+        currentWallet: mainnetWallet,
+      },
+    });
+
+    expect(await screen.findByText("ZNS: Waiting for Nym")).toBeInTheDocument();
+    expect(screen.queryByText("alice.zcash")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(await screen.findByText("alice.zcash")).toBeInTheDocument();
+    expect(await screen.findByText("ZNS via Nym")).toBeInTheDocument();
+  });
+
+  it("shows honest 'ZNS via Clearnet' indicator when Mixnet Mode is off", async () => {
+    ipcRenderer.invoke.mockResolvedValueOnce({
+      ok: true,
+      results: { u1aliceaddr: [znsEntry("alice", "u1aliceaddr")] },
+      transport: "clearnet",
+      cachedCount: 0,
+      fetchedCount: 1,
+      resolvedAt: 1_700_000_002_000,
+    });
+
+    render(<History />, {
+      contextOverrides: {
+        valueTransfers: [makeVt({ txid: "tx-alice", address: "u1aliceaddr" })],
+        currentWallet: mainnetWallet,
+      },
+    });
+
+    expect(await screen.findByText("ZNS via Clearnet")).toBeInTheDocument();
+    expect(screen.getByText("alice.zcash")).toBeInTheDocument();
   });
 });

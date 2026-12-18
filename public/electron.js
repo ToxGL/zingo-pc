@@ -69,6 +69,9 @@ const { isOpenablePaymentUri } = require("./paymentUri");
 const { SWAP_FILE_SUFFIX, mergeSwapRecords } = require("./swapImport");
 const { deriveWalletFingerprint, recordKeyForBucket, isV2, encryptV2, decryptV2 } = require("./swapCrypto");
 const { appOriginFor, isTrustedSender: isTrustedSenderFrom, guardIpcHandle } = require("./ipcSender");
+const { createZnsTransport, buildClaimMemo } = require("./znsNymTransport");
+const { createZcashMeClient, sanitizeHttpsUrl } = require("./zcashMeClient");
+const { createZnsPetitionsStore } = require("./znsPetitionsStore");
 
 const STORAGE_KEY = "wallets";
 const isDev = !app.isPackaged;
@@ -865,8 +868,9 @@ async function setRequireAuth(value) {
 // shell.openExternal and clipboard.writeText are not available in sandboxed preload —
 // route them through IPC so the main process performs the action.
 ipcMain.handle("shell:openExternal", (_e, url) => {
-  if (typeof url === "string" && url.startsWith("https://")) {
-    return shell.openExternal(url);
+  const safeUrl = sanitizeHttpsUrl(url);
+  if (safeUrl) {
+    return shell.openExternal(safeUrl);
   }
 });
 
@@ -916,49 +920,96 @@ ipcMain.handle("servers:fetchList", async (_e, chain) => {
   return servers ? { ok: true, servers } : { ok: false };
 });
 
-// Zcash Names Service (ZNS) resolver.
-// Lives in the main process for three reasons that all apply on every platform:
+// Zcash Names Service (ZNS), Zcash.me profile verification, and ZNS petitions.
+// Lives in the main process for four reasons that all apply on every platform:
 //   1. The renderer's CSP `connect-src 'self'` blocks fetch() to external hosts.
 //   2. CORS from a file:// origin breaks cross-origin requests.
-//   3. MAS / Flatpak sandboxes grant network access at the app level — main is
-//      the natural place to consume it.
-// The SDK auto-handles endpoint selection and the ZIP-321 protocol details.
-// Clients are cached per chain so we don't reconstruct on every keystroke.
-const ZNS_RESOLVE_TIMEOUT_MS = 5000;
-const znsClients = new Map();
-function getZnsClient(chain) {
-  if (znsClients.has(chain)) return znsClients.get(chain);
-  const network = chain === "main" ? "mainnet" : chain === "test" ? "testnet" : null;
-  if (!network) return null;
-  const { ZNS } = require("zcashname-sdk");
-  const client = new ZNS({ network });
-  znsClients.set(chain, client);
-  return client;
+//   3. MAS / Flatpak sandboxes grant network access at the app level.
+//   4. Privacy routing: when Mixnet Mode is ON, all ZNS JSON-RPC POST and
+//      Zcash.me GET calls route through zingolib's in-process Nym client and
+//      fail closed if Nym is bootstrapping/unavailable (never leaking clearnet).
+async function getMixnetHttpStatus() {
+  if (mixnet.intent === "off") return { ready: false, state: "switched_off" };
+  const network = await readNetworkStatus();
+  const nym = network && network.nym;
+  if (nym && nym.state === "ready") return { ready: true, state: "ready" };
+  return { ready: false, state: nym && nym.state ? nym.state : "unattached" };
 }
 
-ipcMain.handle("zns:resolve", async (_e, name, chain) => {
-  if (typeof name !== "string" || !/^[a-z0-9]{1,62}$/.test(name)) {
-    return { ok: false, reason: "invalid-name" };
-  }
-  const client = getZnsClient(chain);
-  if (!client) return { ok: false, reason: "unsupported-chain" };
-  // The SDK's fetch takes no abort signal: the deadline stops the wait, not the request.
-  let timer;
-  try {
-    const reg = await Promise.race([
-      client.resolveName(name),
-      new Promise((_resolve, reject) => {
-        timer = setTimeout(() => reject(new Error("ZNS resolve timed out")), ZNS_RESOLVE_TIMEOUT_MS);
-      }),
-    ]);
-    if (!reg || typeof reg.address !== "string") return { ok: false, reason: "not-found" };
-    return { ok: true, address: reg.address };
-  } catch {
-    return { ok: false, reason: "network" };
-  } finally {
-    clearTimeout(timer);
-  }
+let lastZnsJournal = null;
+function noteZnsTransport(level, text) {
+  if (text === lastZnsJournal) return;
+  lastZnsJournal = text;
+  noteMixnet(level, "zns", text);
+}
+
+let lastZcashMeJournal = null;
+function noteZcashMeTransport(level, text) {
+  if (text === lastZcashMeJournal) return;
+  lastZcashMeJournal = text;
+  noteMixnet(level, "zcashme", text);
+}
+
+const znsTransport = createZnsTransport({
+  getMixnetIntent: () => mixnet.intent,
+  getMixnetStatus: getMixnetHttpStatus,
+  mixnetHttpPost: (url, contentType, body, timeoutMs) => {
+    const native = getNative();
+    if (!native || typeof native.mixnet_http_post !== "function") {
+      return Promise.reject(new Error("mixnet_http_post not ready"));
+    }
+    return native.mixnet_http_post(url, contentType, body, timeoutMs);
+  },
+  fetchImpl: (...args) => net.fetch(...args),
+  onTransportEvent: noteZnsTransport,
 });
+
+const zcashMeClient = createZcashMeClient({
+  getMixnetIntent: () => mixnet.intent,
+  getMixnetStatus: getMixnetHttpStatus,
+  mixnetHttpGet: (url, timeoutMs) => {
+    const native = getNative();
+    if (!native || typeof native.mixnet_http_get !== "function") {
+      return Promise.reject(new Error("mixnet_http_get not ready"));
+    }
+    return native.mixnet_http_get(url, timeoutMs);
+  },
+  fetchImpl: (...args) => net.fetch(...args),
+  onTransportEvent: noteZcashMeTransport,
+});
+
+let znsPetitionsStore = null;
+function getZnsPetitionsStore() {
+  if (!znsPetitionsStore) {
+    znsPetitionsStore = createZnsPetitionsStore({
+      filePath: path.join(app.getPath("userData"), "zns-petitions.json"),
+      resolveZns: (name, chain, opts) => znsTransport.resolveName(name, chain, opts),
+      getTransport: () => (mixnet.intent === "off" ? "clearnet" : "nym"),
+    });
+  }
+  return znsPetitionsStore;
+}
+
+ipcMain.handle("zns:resolve", async (_e, name, chain, opts) => znsTransport.resolveName(name, chain, opts));
+ipcMain.handle("zns:reverse-lookup", async (_e, address, chain, opts) =>
+  znsTransport.reverseLookup(address, chain, opts),
+);
+ipcMain.handle("zns:reverse-lookup-batch", async (_e, addresses, chain, opts) =>
+  znsTransport.reverseLookupBatch(addresses, chain, opts),
+);
+ipcMain.handle("zns:check-availability", async (_e, name, chain, opts) =>
+  znsTransport.checkAvailability(name, chain, opts),
+);
+ipcMain.handle("zns:build-claim", async (_e, input) => buildClaimMemo(input));
+
+ipcMain.handle("zcashme:lookup", async (_e, username, opts) => zcashMeClient.lookup(username, opts));
+ipcMain.handle("zcashme:avatar", async (_e, url) => zcashMeClient.fetchAvatar(url));
+
+ipcMain.handle("zns:petitions-list", async (_e, opts) => getZnsPetitionsStore().list(opts));
+ipcMain.handle("zns:petitions-create", async (_e, input) => getZnsPetitionsStore().create(input));
+ipcMain.handle("zns:petitions-record-signature", async (_e, input) => getZnsPetitionsStore().recordSignature(input));
+ipcMain.handle("zns:petitions-verify", async (_e, input) => getZnsPetitionsStore().verify(input));
+ipcMain.handle("zns:petitions-import", async (_e, input) => getZnsPetitionsStore().importPetition(input));
 
 ipcMain.handle("loadSettings", async () => {
   const all = settings.getSync("all");

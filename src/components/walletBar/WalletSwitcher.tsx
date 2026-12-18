@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import {
+  AtSignIcon,
   CheckIcon,
   ChevronsUpDownIcon,
   EllipsisIcon,
@@ -20,10 +21,12 @@ import { SyncAllContext } from "../../syncAll";
 import { useDiscreet } from "../common/useDiscreet";
 import { contactTone } from "../addressBook/contactKind";
 import Utils from "../../utils/utils";
+import { isZnsAlias } from "../../utils/zns";
 import { ipcRenderer } from "../../electronBridge";
 import { useI18n } from "../../i18n/i18n";
 import routes from "../../constants/routes.json";
 import Avatar from "../ui/Avatar";
+import { Badge } from "../ui/Badge";
 import Icon from "../ui/Icon";
 import RenameWalletModal from "./RenameWalletModal";
 import { runAfterSwitch, runMenuAction, WalletAction } from "../sideBar/menuBridge";
@@ -51,6 +54,8 @@ type WalletSwitcherProps = {
   renameWallet: (id: number, alias: string) => Promise<void>;
   /** The collapsed sidebar shows the avatar only. */
   compact?: boolean;
+  /** Opens the in-app ZNS name registration wizard. */
+  onOpenZnsRegister?: () => void;
 };
 
 /** The current wallet at the top of the sidebar; it opens the list of wallets to switch to or add one. */
@@ -58,6 +63,7 @@ const WalletSwitcher = ({
   navigateToLoadingScreenChangingWallet,
   renameWallet,
   compact = false,
+  onOpenZnsRegister,
 }: WalletSwitcherProps) => {
   const { currentWallet, wallets, readOnly, openConfirmModal, totalBalance, info } = useContext(ContextApp);
   const syncAll = useContext(SyncAllContext);
@@ -122,6 +128,14 @@ const WalletSwitcher = ({
   if (!currentWallet?.id) return null;
 
   const network = NETWORKS.find((n) => n.chain === currentWallet.chain_name);
+  const activeHasZns = isZnsAlias(currentWallet.alias);
+  const znsSupported = currentWallet.chain_name !== ServerChainNameEnum.regtestChainName;
+  const canOpenZns = Boolean(onOpenZnsRegister && znsSupported);
+
+  const openZnsRegister = () => {
+    setOpen(false);
+    onOpenZnsRegister?.();
+  };
 
   const choose = async (w: WalletType) => {
     setOpen(false);
@@ -182,7 +196,14 @@ const WalletSwitcher = ({
         {!compact && (
           <>
             <span className={styles.meta}>
-              <span className={styles.name}>{currentWallet.alias}</span>
+              <span className={styles.nameRow}>
+                <span className={styles.name}>{currentWallet.alias}</span>
+                {activeHasZns && (
+                  <Badge tone="zns" className={styles.znsBadge}>
+                    ZNS
+                  </Badge>
+                )}
+              </span>
               <span className={styles.sub}>
                 {network ? t(network.key) : currentWallet.chain_name} · {currentWallet.creationType}
                 {readOnly && (
@@ -197,6 +218,12 @@ const WalletSwitcher = ({
           </>
         )}
       </button>
+      {!compact && canOpenZns && !activeHasZns && (
+        <button type="button" className={styles.claimHint} onClick={openZnsRegister}>
+          <Icon icon={AtSignIcon} size="sm" />
+          <span>{t("wallets.claim-zns-prompt", { defaultValue: "Claim a .zcash name" })}</span>
+        </button>
+      )}
       {open &&
         createPortal(
           <div
@@ -233,7 +260,14 @@ const WalletSwitcher = ({
                         >
                           <Avatar tone={contactTone(w.alias)} name={w.alias} />
                           <span className={styles.optionText}>
-                            <span className={styles.optionName}>{w.alias}</span>
+                            <span className={styles.optionNameRow}>
+                              <span className={styles.optionName}>{w.alias}</span>
+                              {isZnsAlias(w.alias) && (
+                                <Badge tone="zns" className={styles.znsBadge}>
+                                  ZNS
+                                </Badge>
+                              )}
+                            </span>
                             <span className={styles.optionSub}>
                               {rowSub(w)}
                               {w.creationType === CreationTypeEnum.Ufvk && (
@@ -269,6 +303,14 @@ const WalletSwitcher = ({
                             <Icon icon={PencilIcon} size="sm" />
                             {t("wallets.rename")}
                           </button>
+                          {w.id === currentWallet.id && canOpenZns && (
+                            <button type="button" className={styles.menuItem} onClick={openZnsRegister}>
+                              <Icon icon={AtSignIcon} size="sm" />
+                              {activeHasZns
+                                ? t("wallets.register-zns", { defaultValue: "Register Zcash Name" })
+                                : t("wallets.claim-zns", { defaultValue: "Claim Zcash Name" })}
+                            </button>
+                          )}
                           {ACTIONS.map((a) => {
                             // A viewing-key wallet has a viewing key and no seed.
                             const key =
@@ -296,6 +338,27 @@ const WalletSwitcher = ({
                 </div>
               ))}
             </div>
+            {canOpenZns &&
+              (!activeHasZns ? (
+                <button type="button" className={styles.znsPrompt} onClick={openZnsRegister}>
+                  <span className={styles.znsPromptIcon}>
+                    <Icon icon={AtSignIcon} size="sm" />
+                  </span>
+                  <span className={styles.znsPromptText}>
+                    <span className={styles.znsPromptTitle}>
+                      {t("wallets.claim-zns", { defaultValue: "Claim Zcash Name" })}
+                    </span>
+                    <span className={styles.znsPromptSub}>
+                      {t("wallets.claim-zns-sub", { defaultValue: "Register a .zcash name for this wallet" })}
+                    </span>
+                  </span>
+                </button>
+              ) : (
+                <button type="button" className={styles.znsManage} onClick={openZnsRegister}>
+                  <Icon icon={AtSignIcon} size="sm" />
+                  <span>{t("wallets.register-zns", { defaultValue: "Register Zcash Name" })}</span>
+                </button>
+              ))}
             <button
               type="button"
               className={styles.add}
