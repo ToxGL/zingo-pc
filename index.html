@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zeno — Launch Film (Zcash Build Weekend)</title>
+  <meta name="description" content="Zeno Launch Film (1:17): Fail-closed HTTPS POST over Nym 4.0 inside ZingoLib and all 5 Zingo × Zcash Name Service integrations." />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080b12;
+      --surface: rgba(15, 20, 31, 0.84);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b49df;
+      --emerald: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(1200px 680px at 18% 0%, rgba(59, 73, 223, 0.16), transparent 60%),
+        radial-gradient(960px 620px at 88% 100%, rgba(13, 122, 86, 0.14), transparent 58%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 20px 44px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+    }
+    .btn:hover {
+      border-color: var(--border-strong);
+      background: rgba(24, 31, 48, 0.94);
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn-primary {
+      background: linear-gradient(180deg, rgba(59, 73, 223, 0.26), rgba(13, 122, 86, 0.2));
+      border-color: rgba(96, 165, 250, 0.34);
+    }
+    .player-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--border);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background: #000;
+    }
+    .play-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 44px;
+      background: linear-gradient(0deg, rgba(8, 11, 18, 0.68) 0%, rgba(8, 11, 18, 0.08) 45%, transparent 100%);
+      cursor: pointer;
+      transition: opacity 220ms ease;
+    }
+    .play-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .play-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 13px;
+      padding: 13px 26px 13px 18px;
+      border-radius: 12px;
+      background: rgba(12, 16, 26, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      transition: transform 150ms ease, border-color 150ms ease;
+    }
+    .play-overlay:hover .play-pill {
+      transform: translateY(-2px) scale(1.015);
+      border-color: rgba(255, 255, 255, 0.42);
+    }
+    .play-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #3b49df 0%, #0d7a56 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .play-meta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #cbd5e1;
+      padding-left: 11px;
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .chapters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+    }
+    .chapter {
+      appearance: none;
+      text-align: left;
+      cursor: pointer;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .chapter:hover, .chapter.active {
+      border-color: rgba(16, 185, 129, 0.48);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .ch-time {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: var(--emerald);
+      margin-bottom: 3px;
+    }
+    .ch-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #e2e8f0;
+    }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    footer a { color: #cbd5e1; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <a class="brand" href="https://github.com/ToxGL/zingo-pc">
+        <img src="./favicon.png" alt="Zeno" />
+        <div>
+          <div class="brand-title">Zeno — Launch Film</div>
+          <div class="brand-sub">Private Zcash Names over Nym 4.0 Mixnet &middot; Zingo PC &times; ZingoLib</div>
+        </div>
+      </a>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://github.com/ToxGL/zingo-pc">&larr; Back to Repository</a>
+        <a class="btn" href="https://github.com/ToxGL/zingo-pc/releases/download/v1.0.0-hackathon/Zeno_Hackathon_Demo_v2.mp4">Download 1080p60 Master (42.5 MB)</a>
+      </div>
+    </header>
+
+    <section class="player-card">
+      <video id="film" controls playsinline preload="metadata" poster="./poster.jpg">
+        <source src="./demo.mp4" type="video/mp4" />
+      </video>
+      <div id="overlay" class="play-overlay" role="button" tabindex="0" aria-label="Play Launch Film">
+        <div class="play-pill">
+          <span class="play-badge">
+            <svg width="13" height="15" viewBox="0 0 14 16" fill="none">
+              <path d="M2 1.6L12.6 8L2 14.4V1.6Z" fill="#FFFFFF" />
+            </svg>
+          </span>
+          <span>Play Launch Film</span>
+          <span class="play-meta">01:17 &middot; 1080p</span>
+        </div>
+      </div>
+    </section>
+
+    <nav class="chapters" aria-label="Film chapters">
+      <button class="chapter" data-t="0"><span class="ch-time">0:00</span><span class="ch-label">Intro</span></button>
+      <button class="chapter" data-t="20"><span class="ch-time">0:20</span><span class="ch-label">Shielded Vault</span></button>
+      <button class="chapter" data-t="28"><span class="ch-time">0:28</span><span class="ch-label">01 Nym 4.0 POST &amp; E2E</span></button>
+      <button class="chapter" data-t="44"><span class="ch-time">0:44</span><span class="ch-label">02 .zcash History</span></button>
+      <button class="chapter" data-t="50"><span class="ch-time">0:50</span><span class="ch-label">03 Zcash.me &amp; Mismatch</span></button>
+      <button class="chapter" data-t="58"><span class="ch-time">0:58</span><span class="ch-label">04 In-App ZNS Claim</span></button>
+      <button class="chapter" data-t="62"><span class="ch-time">1:02</span><span class="ch-label">05 Shielded Petitions</span></button>
+      <button class="chapter" data-t="68"><span class="ch-time">1:08</span><span class="ch-label">Verified Metrics</span></button>
+    </nav>
+
+    <footer>
+      <span>Zcash Build Weekend &middot; Zingo &times; ZNS Challenge &middot; Category II: Identity, Access &amp; Communication</span>
+      <span>
+        <a href="https://github.com/ToxGL/zingo-pc">ToxGL/zingo-pc</a> &nbsp;&middot;&nbsp;
+        <a href="https://github.com/ToxGL/zingolib">ToxGL/zingolib</a>
+      </span>
+    </footer>
+  </main>
+
+  <script>
+    const video = document.getElementById('film');
+    const overlay = document.getElementById('overlay');
+    const chapters = Array.from(document.querySelectorAll('.chapter'));
+
+    function startPlay() {
+      overlay.classList.add('hidden');
+      video.play().catch(() => {});
+    }
+
+    overlay.addEventListener('click', startPlay);
+    overlay.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        startPlay();
+      }
+    });
+
+    video.addEventListener('play', () => overlay.classList.add('hidden'));
+    video.addEventListener('timeupdate', () => {
+      const t = video.currentTime;
+      let activeIdx = 0;
+      chapters.forEach((btn, idx) => {
+        if (t >= Number(btn.dataset.t)) activeIdx = idx;
+      });
+      chapters.forEach((btn, idx) => btn.classList.toggle('active', idx === activeIdx));
+    });
+
+    chapters.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        video.currentTime = Number(btn.dataset.t);
+        startPlay();
+      });
+    });
+  </script>
+</body>
+</html>
