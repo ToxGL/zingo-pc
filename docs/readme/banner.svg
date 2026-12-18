@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E7EEF8"/>
+      <stop offset="42%" stop-color="#F6F8FD"/>
+      <stop offset="76%" stop-color="#EDF2FA"/>
+      <stop offset="100%" stop-color="#E3EBF6"/>
+    </linearGradient>
+    <radialGradient id="sapphire" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(980 54) rotate(148) scale(480 280)">
+      <stop offset="0%" stop-color="#5B84E8" stop-opacity="0.28"/>
+      <stop offset="52%" stop-color="#89ADEF" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#89ADEF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="champagne" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(170 280) rotate(-20) scale(440 240)">
+      <stop offset="0%" stop-color="#DEB989" stop-opacity="0.26"/>
+      <stop offset="55%" stop-color="#E6CFAF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#E6CFAF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ribbon1" x1="420" y1="10" x2="780" y2="290" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#769CEB" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#769CEB" stop-opacity="0.13"/>
+      <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="74%" stop-color="#DFC49F" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#DFC49F" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ribbon2" x1="120" y1="220" x2="1080" y2="310" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.56"/>
+      <stop offset="68%" stop-color="#7AA0EA" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#7AA0EA" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="glassCard" x1="60" y1="36" x2="1140" y2="284" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#F5F8FE" stop-opacity="0.60"/>
+    </linearGradient>
+    <linearGradient id="obsidian" x1="824" y1="86" x2="1116" y2="234" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0E121B"/>
+      <stop offset="100%" stop-color="#192133"/>
+    </linearGradient>
+    <linearGradient id="crest" x1="260" y1="18" x2="1150" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="28%" stop-color="#FFFFFF" stop-opacity="0.88"/>
+      <stop offset="72%" stop-color="#FFFFFF" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="shieldFill" x1="0" y1="0" x2="88" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EDF2FA"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-4%" y="-10%" width="108%" height="128%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#0F172A" flood-opacity="0.09"/>
+    </filter>
+    <filter id="obsShadow" x="-10%" y="-15%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#0A0E18" flood-opacity="0.34"/>
+    </filter>
+    <clipPath id="frameClip">
+      <rect width="1200" height="320" rx="22"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#frameClip)">
+    <rect width="1200" height="320" fill="url(#bg)"/>
+    <rect width="1200" height="320" fill="url(#sapphire)"/>
+    <rect width="1200" height="320" fill="url(#champagne)"/>
+
+    <!-- Sculpted Liquid-Silk Optical Folds -->
+    <path d="M180 -20 C480 95, 760 10, 1240 165 L1240 285 C740 120, 440 215, 60 80 Z" fill="url(#ribbon1)"/>
+    <path d="M-40 220 C310 125, 690 315, 1240 190 L1240 340 L-40 340 Z" fill="url(#ribbon2)"/>
+    <path d="M220 -8 C500 102, 770 22, 1220 172" stroke="url(#crest)" stroke-width="1.6"/>
+    <path d="M-20 232 C320 144, 695 322, 1220 202" stroke="url(#crest)" stroke-width="1.2" stroke-opacity="0.7"/>
+
+    <!-- Center Floating Liquid Glass Vault Plate -->
+    <g filter="url(#cardShadow)">
+      <rect x="48" y="34" width="1104" height="252" rx="24" fill="url(#glassCard)" stroke="#FFFFFF" stroke-opacity="0.92" stroke-width="1.5"/>
+      <rect x="48.75" y="34.75" width="1102.5" height="250.5" rx="23.25" stroke="#0F172A" stroke-opacity="0.06" stroke-width="1"/>
+    </g>
+
+    <!-- Left Ceramic Origami Z-Shield Mark -->
+    <g transform="translate(88, 114)">
+      <rect width="92" height="92" rx="24" fill="url(#shieldFill)" stroke="#FFFFFF" stroke-width="2"/>
+      <rect x="0.5" y="0.5" width="91" height="91" rx="23.5" stroke="#0F172A" stroke-opacity="0.09"/>
+      <path d="M46 18 L70 28.5 V48 C70 63.5 59.5 75.5 46 80 C32.5 75.5 22 63.5 22 48 V28.5 L46 18 Z" fill="#0E121B"/>
+      <path d="M46 18 L70 28.5 V48 C70 63.5 59.5 75.5 46 80 Z" fill="#1E293B" fill-opacity="0.65"/>
+      <path d="M35.5 38 H56.5 L35.5 59 H56.5" stroke="#F8FAFC" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="63" cy="24" r="3.5" fill="#34D399"/>
+    </g>
+
+    <!-- Editorial Title & Subline (generous margin before obsidian card at x=824) -->
+    <text x="206" y="138" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, system-ui, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.4" fill="#0D1117">Zeno</text>
+    <text x="366" y="135" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, system-ui, sans-serif" font-size="15.5" font-weight="500" fill="#525B6B">Zingo PC × Zcash Name Service</text>
+
+    <text x="206" y="176" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, system-ui, sans-serif" font-size="16.5" font-weight="400" fill="#334155">Private shielded Zcash wallet with fail-closed Nym Mixnet ZNS,</text>
+    <text x="206" y="201" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, system-ui, sans-serif" font-size="16.5" font-weight="400" fill="#334155">Zcash.me verification, in-app minting &amp; verifiable petitions.</text>
+
+    <!-- Borderless Swiss Telemetry Line (single text + tspans for font-metric safety across OSes) -->
+    <circle cx="211" cy="237" r="3.5" fill="#0D7A56"/>
+    <text x="223" y="241" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, system-ui, sans-serif" font-size="12.5" font-weight="600">
+      <tspan fill="#0D7A56">Nym 4.0 Fail-Closed</tspan>
+      <tspan fill="#94A3B8" font-weight="400">  ·  </tspan>
+      <tspan fill="#3B49DF">5 / 5 Challenge Ideas</tspan>
+      <tspan fill="#94A3B8" font-weight="400">  ·  </tspan>
+      <tspan fill="#525B6B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="500">2,268 tests · 0 IP leaks</tspan>
+    </text>
+
+    <!-- Right Smoked-Obsidian Cryptographic Island -->
+    <g filter="url(#obsShadow)">
+      <rect x="824" y="86" width="290" height="148" rx="18" fill="url(#obsidian)" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1"/>
+      <path d="M854 86.75 H1084" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="1.2"/>
+      <circle cx="850" cy="115" r="4.5" fill="#34D399"/>
+      <text x="865" y="119" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, system-ui, sans-serif" font-size="14" font-weight="600" fill="#F4F7FC">Mixnet ready</text>
+      <text x="850" y="139" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, system-ui, sans-serif" font-size="11.5" fill="#94A3B8">Nym 4.0.0 · Fresh exit per call</text>
+      <line x1="844" y1="154" x2="1094" y2="154" stroke="#FFFFFF" stroke-opacity="0.10"/>
+      <text x="850" y="177" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#93C5FD">POST main.zcashnames.com</text>
+      <text x="850" y="197" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#34D399">GET  zcash.me/api/lookup</text>
+      <text x="850" y="217" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#CBD5E1">ZNS:claim:1y:yoshi:u1...</text>
+    </g>
+  </g>
+</svg>

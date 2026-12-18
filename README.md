@@ -1,187 +1,152 @@
-# Zeno — Zingo PC × Zcash Name Service (ZNS) over Nym Mixnet
+<div align="center">
 
-> **Zcash Build Weekend Submission — Primary Challenge:** *Integrating Zcash Names into Zingo* (*Zingo × Zcash Name Service Challenge*)
->
-> *Looking for the original upstream Zingo PC documentation? See [`docs/UPSTREAM_README.md`](./docs/UPSTREAM_README.md).*
+<img src="docs/readme/icons/shield.svg" height="40" alt="Zeno Shield" />&nbsp;<img src="docs/readme/icons/nym.svg" height="40" alt="Nym Mixnet" />&nbsp;<img src="docs/readme/icons/zns.svg" height="40" alt="Zcash Name Service" />&nbsp;<img src="docs/readme/icons/verify.svg" height="40" alt="Zcash.me Verification" />&nbsp;<img src="docs/readme/icons/claim.svg" height="40" alt="In-App Claim" />&nbsp;<img src="docs/readme/icons/petitions.svg" height="40" alt="Verifiable Petitions" />&nbsp;<img src="docs/readme/icons/glass.svg" height="40" alt="Liquid Glass" />&nbsp;<img src="docs/readme/icons/lock.svg" height="40" alt="Fail-Closed" />
 
----
+<br/><br/>
 
-## 1. Project & Team
+<img src="docs/readme/banner.svg" width="100%" alt="Zeno — Private Zcash Names over Nym Mixnet" />
 
-- **Project Name:** Zingo PC × ZNS over Nym (*Private Zcash Names, Verified Profiles, In-App Minting & Name-Holder Petitions*)
-- **Primary Challenge:** Integrating Zcash Names into Zingo (Zingo × Zcash Name Service Challenge)
-- **Team:** **Emir (`@ToxGL`)** — Solo Developer (`https://github.com/ToxGL`) *(personal phone number and private email intentionally omitted)*
-- **License:** [MIT License](./LICENSE) (matching upstream `zingolabs/zingolib`, `zingolabs/zingo-pc`, and `zcashname-sdk`)
-- **Supported Networks:** Zcash **Mainnet** and **Testnet (TAZ)**
+<a href="#-features"><img src="https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=21&duration=3200&pause=1100&color=3B49DF&center=true&vCenter=true&width=720&lines=Fail-closed+HTTPS+POST+over+Nym+4.0+inside+ZingoLib.;Human-readable+.zcash+history+with+zero+IP+leaks.;Zcash.me+verification+%2B+hard+address-mismatch+guardrail.;In-app+ZNS+minting+%26+shielded+name-holder+petitions." alt="Fail-closed HTTPS POST over Nym 4.0 inside ZingoLib." /></a>
 
----
+![Zcash](https://img.shields.io/badge/Zcash-Mainnet_%2F_Testnet-0E121B?style=for-the-badge)
+![Nym Mixnet](https://img.shields.io/badge/Nym_Mixnet-4.0.0_Fail--Closed-0D7A56?style=for-the-badge)
+![Rust](https://img.shields.io/badge/ZingoLib-Rust_POST-3B49DF?style=for-the-badge&logo=rust&logoColor=white)
+![Electron](https://img.shields.io/badge/Electron-SES_%2B_LavaMoat-334155?style=for-the-badge&logo=electron&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-2%2C268_Passing-0D7A56?style=for-the-badge)
+![License](https://img.shields.io/badge/License-MIT-475569?style=for-the-badge)
 
-## 2. Problem & Solution
+**[Features](#-features)** &nbsp;•&nbsp; **[Quick Setup](#-quick-setup)** &nbsp;•&nbsp; **[Screenshots](#-screenshots)** &nbsp;•&nbsp; **[How It Works](#-how-it-works)** &nbsp;•&nbsp; **[Privacy & Trust](#-privacy--trust-boundaries)** &nbsp;•&nbsp; **[Verification](#-verification)** &nbsp;•&nbsp; **[FAQ](#-faq)**
 
-### Who It Is For
-Shielded Zcash users who want human-readable names, confident recipient verification, frictionless in-app name registration, and verifiable community coordination — **without leaking their IP address or social graph to clearnet name resolvers and profile directories**.
+<br/>
 
-### The Problem
-Zcash delivers strong on-chain financial privacy through Orchard and Sapling shielded pools, yet day-to-day wallet UX still exposes network metadata or creates friction at the edges:
-1. **Clearnet Metadata Leakage on ZNS Lookups:** ZNS JSON-RPC queries require HTTPS `POST` requests, whereas `zingolib`'s in-process Nym transport (`zl-netutils`) previously supported only HTTPS `GET`. Name lookups either bypassed the mixnet or could not route over Nym at all.
-2. **Opaque Payment History:** Transaction history displays raw Unified Addresses (`u1...` / `utest1...`) unless manually saved in a local address book, making recurring shielded payments hard to read and search.
-3. **Impersonation & Address Spoofing Risk:** Paying a ZNS handle or `/username` without verifying recipient identity and cross-checking directory vs. on-chain ZNS bindings exposes users to typosquatting or compromised directory profiles.
-4. **External Registration Friction:** Claiming a `.zcash` name previously required leaving the wallet, manually formatting shielded claim memos, and copying ZNS Mint treasury addresses by hand.
-5. **No Verifiable ZNS Community Coordination:** Name holders lacked a wallet-native way to create and sign verifiable petitions anchored to real shielded Zcash transactions without resorting to fake or mocked off-chain signatures.
+<img src="docs/screenshots/screenshot-dashboard.png" width="100%" alt="Zeno — Liquid Glass shielded Zcash wallet dashboard with folded-glass optical backdrop and smoked-obsidian Nym engine" />
+<sub><i>Zeno desktop wallet (Zingo PC fork powered by ZingoLib): Liquid Glass private vault, folded-glass silk caustics, borderless Swiss telemetry, and smoked-obsidian Nym 4.0 mixnet dock</i></sub>
 
-### What Works End-to-End (All 5 Challenge Integrations)
+</div>
 
-| # | Challenge Feature | End-to-End Capability Delivered |
-|---|---|---|
-| **1** | **Nym Mixnet HTTPS POST in ZingoLib + Native Bridge** | Generalized `zl-netutils` (`NetworkAccess`) into one shared `build_https_request` + `fetch` path supporting HTTPS `GET` and `POST` over fresh Nym mixnet exits (`nym-sdk = 4.0.0`, 1 MiB request cap, 4 MiB streaming response cap), exposed lock-free via `LightClient::network_access()` / `nym_http_{get,post}` and Zingo PC's Neon native addon (`mixnet_http_get` / `mixnet_http_post`). Strictly **fail-closed** (`SenderExposed`) when mixnet is unavailable. |
-| **2** | **Payment History Reverse Lookup over Nym** | Automatically resolves unique counterparty and `Reply to:` Unified Addresses in Zingo PC's History view and Transfer Drawer to ZNS names (`alice.zcash`, `+N` indicator for multi-name UAs) via batched, cached Nym-routed reverse lookups (`zns:reverse-lookup-batch`), with history search matching bare/`.zcash`/`.zec` forms and transparent privacy-route badges (`ZNS via Nym` / `ZNS via Clearnet` / `ZNS: Waiting for Nym` + Retry). |
-| **3** | **Zcash.me Profile Verification & Mismatch Guardrail** | Fetches `https://zcash.me/api/lookup/{username}` over Nym `GET` (`zcashme:lookup`) for `.zcash`/`.zec` aliases, `/username` slash handles, and `@username` handles. Shows a compact live preview in `ToAddrBox`/`NameResult` and a rich **Recipient Identity & Verification Card** in `SendConfirmModal` (verified badge, `ZNS Active`, bio, location, sanitized HTTPS-only social links via `shell.openExternal`, CSP-safe avatar proxy failing closed to initials in Mixnet Mode, privacy route indicator). Detects **ZNS vs. Zcash.me address mismatch** and enforces a prominent red `role="alert"` warning + mandatory confirmation checkbox (reset on reopen) before enabling Confirm. |
-| **4** | **In-App ZNS Registration & Wallet Naming** | Built-in 4-step `ZnsRegisterModal` accessible from `WalletSwitcher` (non-intrusive `"Claim a .zcash name"` prompt for unnamed wallets and subtle `ZNS` badge on `.zcash`/`.zec` wallets). Checks live availability over Nym (`zns:check-availability`), shows `1y`/`2y`/`5y`/`forever` USD tiers + live ZEC/TAZ estimates (Mainnet & Testnet), binds to a chosen wallet UA, supports optional 6-digit access code and `"Set <name>.zcash as this wallet's name"` wallet rename, constructs the canonical `ZNS:claim:[<accessCode>:]<term>:<name>:<ua>` memo with `bech32m` chain validation (`zns:build-claim`), and hands off to Zingo's real shielded `/send` confirmation flow. |
-| **5** | **Verifiable ZNS Name-Holder Petitions** | Dedicated `/petitions` view in Zingo PC backed by an atomic local store (`userData/zns-petitions.json`). Generates deterministic 16-hex SHA-256 petition IDs (verified bit-identical across Electron main and renderer `@noble/hashes/sha2.js`), verifies via Nym-routed `zns:resolve` (`{ fresh: true }`) + local wallet `check_my_address`/UA check that the signer controls the claimed ZNS name's UA, enforces canonical duplicate-name blocking (`Alice.ZEC` = `alice.zcash` = `alice`), signs via **real on-chain shielded memo transactions** (`ZNS:petition:sign:<petitionId>:<normalizedZnsName>`) handed off to `/send` (or auto-matched from wallet `valueTransfers`), supports live `"Re-verify all via Nym"` (forcing `mismatch` if `petitionId` was tampered on disk), and exports/imports tamper-checked `zns-petition-proof/v1` JSON bundles. |
+<br/>
 
-### Verified UI Walkthrough (Production Electron + SES + LavaMoat Build)
+## <img src="docs/readme/icons/shield.svg" width="28" align="top" alt="" /> What Is Zeno
 
-All 9 screenshots below are genuine 1279×792 full-window captures of the compiled production **Zeno** (`zingo-pc` fork) Electron app (`build/` + `build/preload.js`, SES 2.3.0 & LavaMoat Compartments active) featuring our **Liquid Glass × Swiss Private-Vault** design system (3-tier refractive frosted surfaces, smoked-obsidian cryptographic islands, and borderless Swiss horological telemetry with zero pastel status pills), bespoke zero-overlap **`LiquidMenuBar`** application menu bar, interactive cursor-reactive **`MixnetField`** silk-caustic & hexagonal optical refraction canvas, custom ceramic origami Z-shield app icon, and offline CSP-safe **`Google Sans Flex`** & **`Google Sans Code`** variable fonts (zero external font CDN requests):
+**Zeno** is a **Zcash Build Weekend** submission for the **Integrating Zcash Names into Zingo** (*Zingo × Zcash Name Service*) challenge — built by **Emir (`@ToxGL`)** under the [MIT License](./LICENSE) across both Zcash **Mainnet** and **Testnet (TAZ)**.
 
-#### 0. Zeno Liquid Glass Workspace, Optical `MixnetField` & Zero-Overlap Application Menu Bar
-![Zeno Dashboard — Liquid Glass Private Vault and Smoked Obsidian Nym Island](./docs/screenshots/screenshot-dashboard.png)
-*Zeno desktop workspace powered by ZingoLib: pearl-alabaster caustic backdrop with cursor-reactive hexagonal `MixnetField` optical refraction, floating Liquid Glass sidebar, frosted Hero Balance Vault with borderless Swiss telemetry (`Total balance · ● Synced`), hairline sync progress bar, warm-champagne seed backup strip, and smoked-obsidian `Mixnet ready` privacy engine island.*
+Zcash shielded pools (Orchard & Sapling) protect transaction amounts, addresses, and memos on-chain, yet clearnet HTTPS queries to name resolvers and profile directories still leak your IP address and social graph. Zeno closes that gap end-to-end across **all 5/5 challenge integrations** by extending [`ToxGL/zingolib`](https://github.com/ToxGL/zingolib) (`feat/nym-http-post` @ [`1d7196e91db228b631f440a175dc6c873b3c9021`](https://github.com/ToxGL/zingolib/commit/1d7196e91db228b631f440a175dc6c873b3c9021), pinned directly in `native/Cargo.toml`) with fail-closed HTTPS `POST` over Nym `4.0.0`, and building private reverse lookup, Zcash.me identity verification, in-app ZNS registration, and verifiable name-holder petitions directly into a hardened, Liquid Glass desktop wallet.
 
-![Zeno Custom Liquid Glass Application Menu Bar — Zero-Overlap Hover Switching](./docs/screenshots/screenshot-menubar-hover.png)
-*Bespoke `36px` `LiquidMenuBar` replacing the native OS menu bar on Linux/Windows via allowlisted IPC (`menu:get-model`, `menu:invoke`, `menu:updated`): strict single-open state guarantees clicking `Wallet` and sweeping onto `Settings` immediately dismisses `Wallet` and opens only the frosted `Settings` dropdown with zero menu overlap.*
+> [!NOTE]
+> **Primary submission repository:** `https://github.com/ToxGL/zingo-pc` (`feat/zns-nym-integration`), which automatically pulls our companion Rust fork [`ToxGL/zingolib`](https://github.com/ToxGL/zingolib) via `native/Cargo.toml`. Looking for original upstream docs? See [`docs/UPSTREAM_README.md`](./docs/UPSTREAM_README.md).
 
-#### Integration #2 — Payment History Reverse Lookup over Nym
-![Payment History ZNS Reverse Lookup via Nym](./docs/screenshots/screenshot-history-zns.png)
-*Counterparty UAs automatically resolve to ZNS names (`yoshi.zcash`, `alice.zcash +1`, `bob.zcash`) with borderless inline Nym telemetry, floating Liquid Glass filter toolbar, crisp unclipped table rows beside the unblurred Liquid Glass `TransferDrawer`, and searchable ZNS names.*
+<br/>
 
-#### Integration #3 — Zcash.me Profile Verification & Address-Mismatch Guardrail
-![SendConfirmModal Verified Zcash.me Profile Card](./docs/screenshots/screenshot-send-zcashme-verified.png)
-*Liquid Glass Recipient Identity & Verification Card in `SendConfirmModal`: borderless `Verified on Zcash.me · ZNS Active` telemetry, frosted `6px` HTTPS-sanitized social facets, privacy-preserving initials fallback in Mixnet Mode, smoked-obsidian primary CTA, and `Fetched via Nym Mixnet` indicator.*
+## <img src="docs/readme/icons/glass.svg" width="28" align="top" alt="" /> Features
 
-![SendConfirmModal Liquid Crimson Address Mismatch Guardrail](./docs/screenshots/screenshot-send-zcashme-mismatch.png)
-*Liquid Crimson frosted Address Mismatch Warning card comparing the on-chain ZNS address vs. the `zcash.me` directory address, disabling Confirm until the user checks the explicit acknowledgment box — fitting cleanly inside a 792px viewport with zero scrollbar clipping.*
+<table>
+<tr>
+<td width="50%" valign="top">
 
-#### Integration #4 — In-App ZNS Registration & Wallet Naming
-![ZnsRegisterModal Step 1 Availability over Nym](./docs/screenshots/screenshot-zns-register-step1.png)
-*`WalletSwitcher` ZNS entry point and `ZnsRegisterModal` Step 1 hairline progress rail + frosted crystal Zcash Name Identity Pass (`satoshi2026.zcash`, borderless `Available · Checked via Nym Mixnet` telemetry, exact USD pricing tiers, smoked-obsidian CTA).*
+<img src="docs/readme/icons/nym.svg" width="22" align="top" alt="" /> **1. Nym Mixnet HTTPS POST in ZingoLib & Lock-Free Bridge**<br/>
+<sub>Unified <code>zl-netutils</code> (<code>NetworkAccess</code>) into one shared HTTPS <code>GET</code>/<code>POST</code> pipeline over fresh Nym 4.0.0 exits (1 MiB request cap, 4 MiB streaming cap, strict fail-closed <code>SenderExposed</code>). Exposed lock-free via <code>LightClient::network_access()</code> and Neon (<code>mixnet_http_get</code> / <code>mixnet_http_post</code>) without ever holding wallet locks across network awaits.</sub>
 
-![ZnsRegisterModal Step 4 Claim Review & Send Handoff](./docs/screenshots/screenshot-zns-register-review.png)
-*Step 4 review showing the canonical `ZNS:claim:1y:...` memo in a smoked-obsidian `Google Sans Code` island, ZNS Mint Treasury address, `tabular-nums` ZEC estimate, optional wallet rename toggle, and `Back` / `Continue to Send` footer fitting cleanly inside 792px.*
+<br/>
 
-#### Integration #5 — Verifiable ZNS Name-Holder Petitions
-![ZNS Name-Holder Petitions Overview & Ownership Check](./docs/screenshots/screenshot-zns-petitions.png)
-*Dedicated `/petitions` Liquid Glass split view with single-line 16-char SHA-256 Petition ID (`c2d55376b62f6730`), clean vertical selection indicator, `+ New Petition` CTA, Nym-routed ZNS ownership check, and explicit Trust Model panel.*
+<img src="docs/readme/icons/zns.svg" width="22" align="top" alt="" /> **2. Payment History Reverse Lookup over Nym**<br/>
+<sub>Automatically resolves counterparty &amp; <code>Reply to:</code> Unified Addresses in History and <code>TransferDrawer</code> to <code>.zcash</code> names (with <code>+N</code> multi-name facets) via batched, cached Nym JSON-RPC <code>POST</code> lookups. History search matches bare, <code>.zcash</code>, and <code>.zec</code> handles directly with explicit <code>Nym</code> vs. <code>Clearnet</code> route telemetry.</sub>
 
-![ZNS Petitions Verifiable Signature Ledger](./docs/screenshots/screenshot-zns-petitions-ledger.png)
-*Verified Ownership panel (`Sign with Shielded Tx` CTA), smoked-obsidian `ZNS:petition:sign:...` memo strip, and hairline-divided Verifiable Signature Ledger with normalized duplicate prevention, live Nym re-verification, and tamper-checked JSON proof export/import.*
+<br/>
 
----
+<img src="docs/readme/icons/verify.svg" width="22" align="top" alt="" /> **3. Zcash.me Verification & Address-Mismatch Guardrail**<br/>
+<sub>Queries <code>https://zcash.me/api/lookup/{username}</code> over Nym <code>GET</code> for <code>.zcash</code>, <code>/username</code>, and <code>@username</code> recipients. Displays a full Recipient Identity Card in <code>SendConfirmModal</code> (verified status, bio, HTTPS-sanitized social links, fail-closed initials in Mixnet Mode) and locks Confirm behind a crimson alert + mandatory checkbox whenever ZNS and Zcash.me addresses disagree.</sub>
 
-## 3. Zcash Integration & Privacy Architecture
+<br/>
 
-### Why Zcash & Nym Matter Together
-On-chain shielded transactions (Orchard/Sapling) hide sender, receiver, amount, and encrypted memo contents on the Zcash blockchain — **but standard clearnet HTTPS requests to name resolvers or profile APIs still expose the user's IP address, timing, and queried counterparties**. Routing both ZNS JSON-RPC `POST` calls and Zcash.me `GET` lookups through ZingoLib's in-process **Nym mixnet client (`nym-sdk = 4.0.0`)** with a fresh exit node per request closes the network-layer metadata gap while preserving native Zcash shielded cryptography for payments, name claims, and petition commitments.
+<img src="docs/readme/icons/claim.svg" width="22" align="top" alt="" /> **4. In-App ZNS Registration & Wallet Naming**<br/>
+<sub>4-step <code>ZnsRegisterModal</code> right from the Wallet Switcher: live availability over Nym, <code>1y</code> / <code>2y</code> / <code>5y</code> / <code>forever</code> USD tiers + live ZEC/TAZ estimates, Unified Address selector, optional <code>&lt;name&gt;.zcash</code> wallet rename, and canonical <code>bech32m</code>-validated <code>ZNS:claim:...</code> memo handoff straight into Zeno's real shielded <code>/send</code> flow.</sub>
 
-### Architecture Overview
+</td>
+<td width="50%" valign="top">
 
-```mermaid
-flowchart TD
-    subgraph Renderer["Zingo PC Renderer (React 18 + SES 2.3.0 + LavaMoat)"]
-        H["History & Reverse Lookup"]
-        S["Send Flow & SendConfirmModal"]
-        R["WalletSwitcher & ZnsRegisterModal"]
-        P["Petitions View (/petitions)"]
-    end
+<img src="docs/readme/icons/petitions.svg" width="22" align="top" alt="" /> **5. Verifiable ZNS Name-Holder Petitions**<br/>
+<sub>Dedicated <code>/petitions</code> workspace backed by an atomic local store and deterministic 16-hex SHA-256 IDs. Verifies live over Nym + local <code>check_my_address</code> that this wallet controls the signer's ZNS UA, blocks canonical duplicates (<code>Alice.ZEC</code> = <code>alice.zcash</code>), signs via real on-chain shielded memo transactions (<code>ZNS:petition:sign:&lt;id&gt;:&lt;name&gt;</code>), and supports live Nym re-verification + tamper-checked JSON proof export/import.</sub>
 
-    subgraph ElectronMain["Electron Main Process & Preload IPC (guardIpcHandle + ALLOWED_INVOKE)"]
-        IPC["Preload ContextBridge (electron-api)"]
-        ZNS["znsNymTransport.js\n(TTL cache, dedupe, failover, fail-closed)"]
-        ZME["zcashMeClient.js\n(TTL cache, HTTPS sanitizer, SSRF-hardened avatar)"]
-        PET["znsPetitionsStore.js\n(atomic userData store, SHA-256 IDs, dedupe)"]
-    end
+<br/>
 
-    subgraph RustStack["Native Rust Stack (Neon -> zingolib -> zl-netutils)"]
-        NEON["zingo-pc/native (Neon Bridge)\nmixnet_http_get / mixnet_http_post\n(zero lock held across await)"]
-        LC["zingolib LightClient\nnetwork_access() + Orchard/Sapling Shielded Tx"]
-        NET["zl-netutils NetworkAccess\nUnified HTTPS GET/POST over Nym\n(1 MiB req / 4 MiB resp / Fail-closed SenderExposed)"]
-    end
+<img src="docs/readme/icons/glass.svg" width="22" align="top" alt="" /> **Liquid Glass × Swiss Private-Vault Design System**<br/>
+<sub>3-tier optical Liquid Glass over a sculpted folded-glass liquid-silk canvas (<code>MixnetField</code>) with anti-banding micro-grain, smoked-obsidian cryptographic islands, zero rounded-full pastel pills, and offline bundled <code>Google Sans Flex</code> &amp; <code>Google Sans Code</code> variable fonts (<code>DESIGN.md</code> ↔ <code>tokens.css</code> 1:1 tested).</sub>
 
-    subgraph Networks["External Networks & Protocols"]
-        NYM["Nym Mixnet (nym-sdk = 4.0.0)\nFresh exit per request + rustls/aws-lc-rs"]
-        ZNSRPC["ZNS JSON-RPC Resolvers\n(Mainnet & Testnet endpoints)"]
-        ZMEAPI["Zcash.me Wallet API\n(https://zcash.me/api/lookup/{user})"]
-        ZCASH["Zcash Network (Mainnet / Testnet TAZ)\nLightwalletd + ZNS Mint Treasury"]
-    end
+<br/>
 
-    H & S & R & P --> IPC
-    IPC --> ZNS & ZME & PET
-    ZNS & ZME -->|"Mixnet ON (Fail-Closed, 0 clearnet calls)"| NEON
-    ZNS & ZME -.->|"Only if user explicitly turns Mixnet OFF\n(Tagged transport: clearnet)"| ZNSRPC & ZMEAPI
-    NEON --> LC --> NET --> NYM
-    NYM -->|"HTTPS POST (JSON-RPC)"| ZNSRPC
-    NYM -->|"HTTPS GET"| ZMEAPI
-    S -->|"Real Shielded Tx (Payments / Claims / Petitions)"| LC --> ZCASH
+<img src="docs/readme/icons/menu.svg" width="22" align="top" alt="" /> **Zero-Overlap LiquidMenuBar & EN/RU Localization**<br/>
+<sub>Custom 36px frosted application menu bar replacing the buggy native GTK bar on Linux/Windows via allowlisted IPC (<code>menu:get-model</code> / <code>menu:invoke</code>), featuring exclusive single-open hover switching, full APG roving-tabindex keyboard support, and 304/304 verified English &amp; Russian i18n keys.</sub>
+
+<br/>
+
+<img src="docs/readme/icons/bolt.svg" width="22" align="top" alt="" /> **Hardened Security & Zero-Idle-CPU Rendering**<br/>
+<sub>SES 2.3.0 lockdown + LavaMoat compartments, strict <code>'self'</code> CSP (0 external font/image URLs), SSRF-hardened avatar proxy, demand-driven canvas RAF (0% CPU when idle, offscreen-cached caustics, 15 top-level blur layers instead of nested blur stacks), and CSS reflow containment.</sub>
+
+</td>
+</tr>
+</table>
+
+<br/>
+
+## <img src="docs/readme/icons/terminal.svg" width="28" align="top" alt="" /> Quick Setup
+
+> [!TIP]
+> Requires **Linux / WSL2 Ubuntu** or **macOS**, **Rust** (`1.99.0` pinned in `zingolib` via `rust-toolchain.toml`), **Node.js `>= 18`** (tested on `v22.24.0`), **Yarn `1.22.x`**, and `cmake` / `libsecret-1-dev` (Linux). **Zero API keys or secrets are required.**
+
+**1.** Clone and install dependencies (Cargo automatically fetches our pinned [`ToxGL/zingolib`](https://github.com/ToxGL/zingolib) commit `1d7196e91db228b631f440a175dc6c873b3c9021`):
+
+```bash
+git clone https://github.com/ToxGL/zingo-pc.git
+cd zingo-pc
+git checkout feat/zns-nym-integration
+yarn setup
 ```
 
-### Tools, Libraries & Protocols
-- **`zingolib` + `zl-netutils`** (Rust, MIT): Zcash shielded wallet engine and network uplink layer with in-process **`nym-sdk = 4.0.0`** (`nym-ordered-buffer`, `nym-http-api-client`, `nym-validator-client`, `rustls` with `aws-lc-rs` TLS verification).
-- **`zingo-pc`** (Electron + React 18 + TypeScript + Neon Rust native addon, MIT): Hardened desktop wallet running under **SES (`ses 2.3.0`)** lockdown and **LavaMoat** webpack compartments, localized in **English & Russian** (304 new i18n keys with verified placeholder parity).
-- **ZNS v0.19 Protocol (`zns-resolver` / `zcashname-sdk`, MIT)**: Because upstream `zingo-pc` pins `zcashname-sdk@0.12.0` (predating `ZNS_NETWORKS` / `buildClaimMemo` / pricing tiers), `public/znsNymTransport.js` implements exact v0.19 JSON-RPC (`resolve_name`, `reverse_lookup`, `status`), `ZNS_NETWORKS` treasury addresses & failover URLs, USD pricing tiers, and `bech32m` chain-validated canonical `ZNS:claim:[<accessCode>:]<term>:<name>:<ua>` memos matching `zcashme/zns-resolver` (`b5a1ccb`).
-- **ZNS JSON-RPC Endpoints**: Mainnet (`https://main.zcashnames.com` with `https://light.zcash.me/zns-mainnet` failover) and Testnet (`https://light.zcash.me/zns-testnet`).
-- **Zcash.me Wallet API**: Read-only HTTPS `GET` profile lookups (`https://zcash.me/api/lookup/{username}`).
-- **Zcash Shielded Memos**: 512-byte encrypted Orchard/Sapling memos carrying canonical ZNS claim instructions (`ZNS:claim:[<accessCode>:]<term>:<name>:<ua>`) and verifiable petition commitments (`ZNS:petition:sign:<petitionId>:<normalizedZnsName>`).
+**2.** Compile the Rust Neon native addon and hardened production bundle (SES 2.3.0 + LavaMoat):
 
-### Explicit Trust & Privacy Boundaries
+```bash
+yarn neon
+yarn script:build
+```
 
-#### 1. What Zcash Guarantees
-- **Financial & Memo Confidentiality:** Shielded transactions hide sender, recipient, value, and encrypted memo payloads (claim instructions and petition commitments) from public blockchain observers.
-- **On-Chain Integrity:** Once confirmed on Mainnet or Testnet, shielded transactions and their decrypted memos (for holders of the viewing key, such as the ZNS Mint or petition recipient) are tamper-evident and anchored to a specific block height and `txid`.
-- **On-Chain ZNS Bindings:** ZNS name registrations and updates are derived deterministically from on-chain Zcash transactions rather than arbitrary mutable database edits.
+**3.** Launch **Zeno** or run the standalone **live Nym Mixnet E2E** verification:
 
-#### 2. What Nym Mixnet Guarantees
-- **Network-Layer Unlinkability:** Each `NetworkAccess::get` and `NetworkAccess::post` dials through a **fresh Nym exit node** inside `zl-netutils`, preventing the ZNS resolver or `zcash.me` from observing the user's real IP address or correlating separate queries by source IP.
-- **End-to-End TLS Confidentiality:** HTTPS (`rustls` + `aws-lc-rs`) runs end-to-end inside the Nym stream; exit nodes see the destination host/port (`SNI`) and ciphertext size only — never HTTP paths, JSON-RPC bodies, queried usernames, or response data.
-- **Fail-Closed Guarantee:** Calling `NetworkAccess::get` / `post` when the mixnet is off, offline, or compiled without `--features nym` returns `HttpError::SenderExposed` — it **never** silently dials clearnet.
+```bash
+# Launch desktop app (production bundle)
+yarn start:prod
 
-#### 3. What the Application Enforces
-- **Strict Fail-Closed IPC Routing (Verified 0 Clearnet Calls):** While Zingo PC's Mixnet Mode is ON (`mixnet.intent === "on"`), `znsNymTransport.js` and `zcashMeClient.js` route exclusively through `native.mixnet_http_post` / `native.mixnet_http_get`. If Nym is still starting or unreachable, the app returns `mixnet-not-ready` / `mixnet-error` rather than falling back to clearnet. Clearnet HTTPS is permitted **only** when the user explicitly turns Mixnet Mode OFF, caches are isolated by transport, and every UI surface transparently labels `Nym` vs. `Clearnet`.
-- **Lock-Free Native Concurrency & Narrow IPC Surface:** `zingolib` exposes `LightClient::network_access(&self)` (`Arc` clone) so `zingo-pc/native` drops the `LIGHTCLIENT` read guard in microseconds before awaiting Nym HTTP I/O, preventing wallet sync stalls. Furthermore, `mixnet_http_get` and `mixnet_http_post` remain strictly inside the Electron main process (never exposed as raw arbitrary-URL IPC channels in `public/preload.js`).
-- **Recipient Identity Mismatch Guardrail:** If a ZNS alias resolves to address `A` while `zcash.me` lists address `B` (`A !== B`), `SendConfirmModal` blocks immediate confirmation with a prominent red `role="alert"` warning distinguishing both addresses and requiring explicit checkbox acknowledgment (reset on reopen).
-- **CSP, Avatar, SSRF & Link XSS Protection:** Zingo PC's strict Content Security Policy (`img-src 'self' data:`, `connect-src 'self'`) is preserved intact without widening — the renderer never performs direct clearnet fetches for remote `zcash.me` avatars. In Mixnet Mode, `zcashme:avatar` fails closed (`null`) rather than leaking the user's IP to image hosts, rendering a clean initials fallback; in explicit Clearnet mode, avatars are streamed with a hard byte cap (`<= 256 KiB`), non-SVG MIME enforcement, `redirect: "error"`, SSRF host blocking (rejecting `localhost`, `*.local`, `*.internal`, IPv4/IPv6/numeric literals), and a bounded allowlist (`MAX_ALLOWED_AVATARS = 256`). Profile strings strip control characters globally and render as plain React text (zero `dangerouslySetInnerHTML`), and `shell:openExternal` enforces `sanitizeHttpsUrl` (rejecting `http:`, `javascript:`, `data:`, `file:`, credentials, and control chars) at the IPC boundary.
-- **Petition Ownership, Deduplication & Tamper Rejection:** Signing requires (a) live Nym-routed `zns:resolve` (`{ fresh: true }`) matching a Unified Address actually controlled by the local wallet (`native.check_my_address` + `addressesUnified`), (b) canonical name normalization blocking duplicate signers (`Alice.ZEC` == `alice.zcash` == `alice`), and (c) handoff to Zingo's real shielded Send confirmation modal (zero mocked sends). `znsPetitionsStore.verify` checks the deterministic SHA-256 `petitionId` first and forces `status: "mismatch"` (`verifiedCount = 0`) if a petition file was tampered on disk.
-- **Hardened Renderer Execution & Offline Typography:** SES `2.3.0` lockdown + LavaMoat webpack compartments protect the renderer process without any policy relaxation. All UI fonts (`Google Sans Flex` & `Google Sans Code`, 4 local `.woff2` variable fonts, 268 KB total) are bundled locally under `src/assets/fonts/` and emitted to `build/static/media/*.woff2` — strictly obeying `default-src 'self'; font-src 'self'` with **0 external font CDN URLs** and **0 CSP relaxations**.
+# Or run the reproducible live Nym Mixnet E2E check (no GUI needed, 0 clearnet calls)
+node scripts/verify-nym-zns-e2e.js
+```
 
-#### 4. What Depends on Third Parties
-- **`zcash.me` Directory Server:** Provides off-chain profile metadata (display name, bio, social handles, `addressVerified` flag). Compromise of `zcash.me` could serve wrong profile metadata, which is why Zingo cross-checks `profile.address` against the on-chain ZNS-resolved address and warns loudly on any mismatch.
-- **ZNS Resolver Endpoints (`https://main.zcashnames.com`, `https://light.zcash.me/zns-mainnet`, `https://light.zcash.me/zns-testnet`):** Serve indexed ZNS state over JSON-RPC. Automatic failover mitigates single-endpoint downtime, though full trustlessness requires client-side proof verification or self-hosting `zns-resolver`.
-- **ZNS Mint Treasury:** Monitors incoming shielded claim memos and mints on-chain registrations according to current ZNS pricing rules.
-- **Nym Network Infrastructure:** Mixnet gateways and public exit nodes are operated by third-party validators/node operators; network availability depends on healthy Nym exits.
+<details>
+<summary><b>Fast WSL2/WSLg Launch, Standalone ZingoLib Verification & Full Test Commands</b></summary>
 
-#### 5. What Remains Private & Who Can See What
+<br/>
 
-| Observer / Party | Can See | Cannot See |
-|---|---|---|
-| **Local ISP / Wi-Fi / LAN** | Encrypted traffic to Nym entry gateway (when Mixnet ON) | Destination (`zcashnames.com` / `zcash.me`), queried ZNS names, payment counterparties, Zcash amounts or memos |
-| **Nym Exit Node** | Destination TLS host/port (`main.zcashnames.com:443`, `zcash.me:443`) & ciphertext size | User's real IP address, queried username/address, HTTP headers, JSON-RPC payload, response body |
-| **ZNS Resolver Operator** | Queried ZNS name or UA in JSON-RPC request (arriving from rotating Nym exit IPs) | User's real IP address, wallet balance, private keys, linkability between distinct exit-routed queries |
-| **Zcash.me API Operator** | Queried username (`/api/lookup/{username}`) from a Nym exit IP | User's real IP address, whether the user actually sends a payment, payment amount |
-| **Public Zcash Blockchain Observer** | Shielded transaction commitment & nullifier on Mainnet/Testnet | Sender UA, recipient UA, ZEC amount, encrypted ZNS claim memo or petition commitment memo |
-| **Payment / Petition Recipient (with Viewing Key)** | Incoming shielded amount & decrypted memo (e.g. `ZNS:claim:...` or `ZNS:petition:sign:...`) | User's other wallet transactions, user's IP address |
+Fast relaunch of an already-built bundle inside WSL2/WSLg from Windows PowerShell (`--no-sandbox` for root WSL2):
 
----
+```powershell
+wsl -d zcash-build -- bash -lc 'cd /root/work/zingo-pc; python3 -m http.server 3000 --directory build --bind 127.0.0.1 >/dev/null 2>&1 & PID=$!; sleep 1; ELECTRON_DISABLE_SANDBOX=1 ./node_modules/.bin/electron --no-sandbox .; kill $PID 2>/dev/null'
+```
 
-## 4. Installation & Running
+Full frontend, IPC, TypeScript, lint, and native bridge verification:
 
-### Prerequisites
-- **OS:** Linux (or Windows with WSL2 Ubuntu) / macOS
-- **Rust:** Stable toolchain (`zingolib` pins `1.99.0` via `rust-toolchain.toml`, with `clippy` and `rustfmt`)
-- **Node.js:** `>= 18.0.0` (tested on `v22.24.0`, recommended `v22.x`)
-- **Yarn:** `1.22.x`
-- **Build tools:** `cmake`, C/C++ toolchain (`build-essential`, `pkg-config`, `libsecret-1-dev` on Linux)
+```bash
+# Lint & typecheck (0 errors, 0 warnings)
+yarn lint:main
+npx tsc --noEmit
+NODE_ENV=production npx eslint --max-warnings=0 . --ext .js,.jsx,.ts,.tsx
 
-### Step 1 — Clone & Verify `zingolib` (Optional Standalone Verification)
+# Full flag-free Jest suite (184 suites, 2,268 tests)
+CI=true node scripts/test.js --watchAll=false
 
-`zingo-pc/native/Cargo.toml` already pins `zingolib`, `pepper-sync`, and `zl-netutils` directly to our published public GitHub commit (`https://github.com/ToxGL/zingolib`, rev `1d7196e91db228b631f440a175dc6c873b3c9021`), so Cargo fetches it automatically. To inspect or test `zingolib` standalone:
+# Native Rust Neon bridge lock-discipline & fail-closed tests (36 tests)
+cargo clippy --manifest-path native/Cargo.toml --all-targets
+cargo test --manifest-path native/Cargo.toml --lib
+```
+
+Standalone [`ToxGL/zingolib`](https://github.com/ToxGL/zingolib) Rust verification (including live Nym mainnet `POST` to `https://main.zcashnames.com`):
 
 ```bash
 git clone https://github.com/ToxGL/zingolib.git
@@ -193,169 +158,247 @@ cargo clippy -p zl-netutils --no-default-features --all-targets -- -D warnings
 cargo clippy -p zingolib --no-default-features --lib -- -D warnings
 cargo clippy -p zl-netutils -p zingolib --features nym --all-targets -- -D warnings
 cargo clippy -p zingolib --features nym,perspective --lib -- -D warnings
-cargo test -p zl-netutils --features nym --lib
-```
-
-### Step 2 — Clone, Build & Run `zingo-pc`
-
-```bash
-git clone https://github.com/ToxGL/zingo-pc.git
-cd zingo-pc
-git checkout feat/zns-nym-integration
-
-# Install JS dependencies with LavaMoat allow-scripts
-yarn setup
-
-# Build the Rust Neon native addon (src/native.node) from pinned ToxGL/zingolib
-yarn neon
-
-# Build the production frontend bundle (SES 2.3.0 + LavaMoat Compartments)
-yarn script:build
-
-# Build once & launch Zeno (production bundle; on Linux/WSL2 root pass --no-sandbox)
-yarn start:prod
-# Fast relaunch of an already-built bundle inside WSL2/WSLg (PowerShell):
-# wsl -d zcash-build -- bash -lc 'cd /root/work/zingo-pc; python3 -m http.server 3000 --directory build --bind 127.0.0.1 >/dev/null 2>&1 & PID=$!; sleep 1; ELECTRON_DISABLE_SANDBOX=1 ./node_modules/.bin/electron --no-sandbox .; kill $PID 2>/dev/null'
-# or: yarn start
-```
-
-> **Configuration & Secrets Note:** Zero API keys, private keys, or seed phrases are required or committed in either repository. Never commit wallet files (`zingo-wallet.dat`) or seed phrases.
-
----
-
-## 5. Testing & Verification
-
-### 5.1 Rust Unit, Lock-Discipline & Live Nym POST Tests (`zingolib` & `zingo-pc/native`)
-
-```bash
-# 1. zingolib formatting, strict clippy, unit tests & live Nym mainnet POST test
-cd /path/to/zingolib
-cargo fmt --all -- --check
-cargo clippy -p zl-netutils --no-default-features --all-targets -- -D warnings
-cargo clippy -p zingolib --no-default-features --lib -- -D warnings
-cargo clippy -p zl-netutils -p zingolib --features nym --all-targets -- -D warnings
-cargo clippy -p zingolib --features nym,perspective --lib -- -D warnings
 cargo test -p zl-netutils --no-default-features --lib uplink::tests
 cargo test -p zl-netutils --features nym --lib
-cargo test -p zingolib --no-default-features --lib nym_http_contract
 cargo test -p zingolib --features nym --lib nym_http_contract
-
-# 2. Zingo PC Neon native bridge clippy, lock-discipline tests & release build
-cd /path/to/zingo-pc
-cargo clippy --manifest-path native/Cargo.toml --all-targets
-cargo test --manifest-path native/Cargo.toml --lib
-yarn neon
 ```
 
-**Independently Verified Rust Results:**
-- `cargo fmt --all -- --check`: **PASS**
-- `cargo clippy ... -D warnings` (all 4 `zingolib`/`zl-netutils` feature combinations): **0 warnings**
-- `zl-netutils` (`--no-default-features --lib uplink::tests`): **14 passed, 0 failed** (HTTPS-only `NotHttps`, `ZeroDeadline`, 1 MiB request cap, Content-Type validation, `SenderExposed` fail-closed)
-- `zl-netutils` (`--features nym --lib`): **60 passed, 0 failed, 2 ignored** — includes live Nym mainnet POST test **`uplink::tests::live_nym_post_queries_zns_resolver_status`** (`POST https://main.zcashnames.com` JSON-RPC `status` over a fresh Nym exit -> HTTP 200 JSON)
-- `zingolib` (`nym_http_contract`, both `--no-default-features` and `--features nym`): **1 passed, 0 failed each**
-- `zingo-pc/native` (`cargo test --manifest-path native/Cargo.toml --lib`): **36 passed, 0 failed** (includes 8 new lock-discipline & fail-closed tests proving `mixnet_http_get`/`mixnet_http_post` execute lock-free under held `LIGHTCLIENT.read()` and `LIGHTCLIENT.write()` guards)
-- `yarn neon`: Clean release build of `src/native.node` from pinned `ToxGL/zingolib@1d7196e91db228b631f440a175dc6c873b3c9021` (0 Rust warnings) + Node.js addon smoke checks (**19/19 author checks + 23/23 independent verifier assertions passed**)
+</details>
 
-### 5.2 Zingo PC Frontend, IPC, i18n & SES/LavaMoat Test Suite
+<br/>
 
-```bash
-cd /path/to/zingo-pc
+## <img src="docs/readme/icons/gallery.svg" width="28" align="top" alt="" /> Screenshots
 
-# Electron main-process lint, TypeScript & ESLint checks
-yarn lint:main
-npx tsc --noEmit
+<div align="center">
 
-# Full Jest suite (all 184 suites / 2,268 tests)
-CI=true node scripts/test.js --watchAll=false
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/screenshot-menubar-hover.png" alt="Zero-overlap LiquidMenuBar hovering from Wallet to Settings" /><p align="center"><sub><b>Custom <code>LiquidMenuBar</code> · Zero-Overlap Hover Switching</b></sub></p></td>
+<td width="50%"><img src="docs/screenshots/screenshot-history-zns.png" alt="History ZNS reverse lookup over Nym beside TransferDrawer" /><p align="center"><sub><b>History Reverse Lookup via Nym + Unblurred Drawer</b></sub></p></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/screenshot-send-zcashme-verified.png" alt="SendConfirmModal verified Zcash.me profile card" /><p align="center"><sub><b>Send Verification · Verified Zcash.me Profile Card</b></sub></p></td>
+<td width="50%"><img src="docs/screenshots/screenshot-send-zcashme-mismatch.png" alt="SendConfirmModal Liquid Crimson Address Mismatch Guardrail" /><p align="center"><sub><b>Address-Mismatch Guardrail · Locked Confirm Until Checked</b></sub></p></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/screenshot-zns-register-step1.png" alt="ZnsRegisterModal Step 1 live Nym availability check" /><p align="center"><sub><b>In-App ZNS Registration · Live Nym Availability</b></sub></p></td>
+<td width="50%"><img src="docs/screenshots/screenshot-zns-register-review.png" alt="ZnsRegisterModal Step 4 smoked-obsidian claim memo review" /><p align="center"><sub><b>Canonical <code>ZNS:claim</code> Memo · Real Shielded Send Handoff</b></sub></p></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/screenshot-zns-petitions.png" alt="ZNS Petitions split workspace and single-line SHA-256 Petition ID" /><p align="center"><sub><b>Name-Holder Petitions · Deterministic SHA-256 ID</b></sub></p></td>
+<td width="50%"><img src="docs/screenshots/screenshot-zns-petitions-ledger.png" alt="ZNS Petitions sticky list, verified ownership, and signature ledger" /><p align="center"><sub><b>Sticky Petition List · Ownership Check &amp; Signature Ledger</b></sub></p></td>
+</tr>
+</table>
 
-# Production SES 2.3.0 / LavaMoat build check
-yarn script:build
+<sub><i>All 9 full-window 1279×792 captures come directly from the compiled production Electron app (SES 2.3.0 + LavaMoat active, offline Google Sans Flex &amp; Code fonts).</i></sub>
+
+</div>
+
+<br/>
+
+## <img src="docs/readme/icons/compass.svg" width="28" align="top" alt="" /> How It Works
+
+<div align="center">
+
+<table>
+<tr>
+<td align="center" width="25%"><img src="docs/readme/icons/nym.svg" width="46" alt="" /><br/><b>1. Route via Nym</b><br/><sub>Fresh Nym 4.0 exit per HTTPS <code>POST</code> / <code>GET</code> — fail-closed <code>SenderExposed</code></sub></td>
+<td align="center" width="25%"><img src="docs/readme/icons/verify.svg" width="46" alt="" /><br/><b>2. Cross-Check Identity</b><br/><sub>Compare on-chain ZNS binding against <code>zcash.me</code> directory profile</sub></td>
+<td align="center" width="25%"><img src="docs/readme/icons/claim.svg" width="46" alt="" /><br/><b>3. Build Canonical Memo</b><br/><sub>Format <code>ZNS:claim:...</code> or <code>ZNS:petition:sign:...</code> with ownership check</sub></td>
+<td align="center" width="25%"><img src="docs/readme/icons/shield.svg" width="46" alt="" /><br/><b>4. Settle Shielded</b><br/><sub>Sign real Orchard/Sapling transaction in Zeno's native <code>/send</code> modal</sub></td>
+</tr>
+</table>
+
+</div>
+
+<details>
+<summary><b>Full End-to-End Architecture Diagram (Renderer → Electron IPC → Neon → ZingoLib → Nym → Zcash)</b></summary>
+
+<br/>
+
+```mermaid
+flowchart TD
+    subgraph Renderer["Zeno Renderer (React 18 + SES 2.3.0 + LavaMoat)"]
+        H["History & Reverse Lookup"]
+        S["Send Flow & SendConfirmModal"]
+        R["WalletSwitcher & ZnsRegisterModal"]
+        P["Petitions View (/petitions)"]
+    end
+
+    subgraph ElectronMain["Electron Main Process & Preload IPC (guardIpcHandle + ALLOWED_INVOKE)"]
+        IPC["Preload ContextBridge (electron-api)"]
+        ZNS["znsNymTransport.js
+(TTL cache, dedupe, failover, fail-closed)"]
+        ZME["zcashMeClient.js
+(TTL cache, HTTPS sanitizer, SSRF-hardened avatar)"]
+        PET["znsPetitionsStore.js
+(atomic userData store, SHA-256 IDs, dedupe)"]
+    end
+
+    subgraph RustStack["Native Rust Stack (Neon -> zingolib -> zl-netutils)"]
+        NEON["zingo-pc/native (Neon Bridge)
+mixnet_http_get / mixnet_http_post
+(zero lock held across await)"]
+        LC["zingolib LightClient
+network_access() + Orchard/Sapling Shielded Tx"]
+        NET["zl-netutils NetworkAccess
+Unified HTTPS GET/POST over Nym
+(1 MiB req / 4 MiB resp / Fail-closed SenderExposed)"]
+    end
+
+    subgraph Networks["External Networks & Protocols"]
+        NYM["Nym Mixnet (nym-sdk = 4.0.0)
+Fresh exit per request + rustls/aws-lc-rs"]
+        ZNSRPC["ZNS JSON-RPC Resolvers
+(Mainnet & Testnet endpoints)"]
+        ZMEAPI["Zcash.me Wallet API
+(https://zcash.me/api/lookup/{user})"]
+        ZCASH["Zcash Network (Mainnet / Testnet TAZ)
+Lightwalletd + ZNS Mint Treasury"]
+    end
+
+    H & S & R & P --> IPC
+    IPC --> ZNS & ZME & PET
+    ZNS & ZME -->|"Mixnet ON (Fail-Closed, 0 clearnet calls)"| NEON
+    ZNS & ZME -.->|"Only if user explicitly turns Mixnet OFF
+(Tagged transport: clearnet)"| ZNSRPC & ZMEAPI
+    NEON --> LC --> NET --> NYM
+    NYM -->|"HTTPS POST (JSON-RPC)"| ZNSRPC
+    NYM -->|"HTTPS GET"| ZMEAPI
+    S -->|"Real Shielded Tx (Payments / Claims / Petitions)"| LC --> ZCASH
 ```
 
-**Independently Verified JS/TS Results:**
-- **Full Jest suite:** **184/184 suites passed, 2,268/2,268 tests passed** (flag-free `CI=true node scripts/test.js --watchAll=false --maxWorkers=50%`, including IPC security/transport 44/44, ZNS & Payment History reverse lookup 179/179, Zcash.me & Send flow 210/210, ZNS Registration & WalletSwitcher 37/37, Petitions 25/25, `LiquidMenuBar.test.tsx` zero-overlap & keyboard/modality focus tests, Sidebar & I18n regression tests, `src/theme/tokens.test.ts` verifying 1:1 `tokens.css` <-> `DESIGN.md` parity, and `src/utils/uris.test.js` loading final `src/native.node`)
-- **`yarn lint:main`:** **0 errors**
-- **`NODE_ENV=production npx eslint --max-warnings=0 . --ext .js,.jsx,.ts,.tsx`:** **0 errors, 0 warnings**
-- **`npx tsc --noEmit`:** **0 errors**
-- **i18n parity:** **304/304** new English & Russian keys verified (0 missing, 0 placeholder mismatches)
-- **Production build (`yarn script:build`) & CSP verification:** Compiled cleanly with SES 2.3.0 + LavaMoat Compartments active; all 4 offline `.woff2` variable fonts bundled locally under `build/static/media/` (**0 external font CDN URLs**, **0 CSP changes**); `cmp src/native.node build/native.node` verified byte-for-byte identical; untouched `build/electron.js` boot smoke test under `xvfb-run` verified `hasMainBundle: true, hasSes: true, hasRendererError: false` with `Google Sans Flex` and `Google Sans Code` loaded in `document.fonts`.
+</details>
 
-### 5.3 Reproducible Live Nym Mixnet End-to-End Verification Script
+<br/>
 
-Run the standalone, zero-secrets live Nym Mixnet E2E verification script (runs under SES `lockdown({ overrideTaming: "severe" })`, creates an ephemeral `os.tmpdir()` testnet wallet cleaned up in `finally`, and installs a throwing clearnet `fetch` spy asserting **0 clearnet calls** throughout):
+## <img src="docs/readme/icons/lock.svg" width="28" align="top" alt="" /> Privacy & Trust Boundaries
 
-```bash
-cd /path/to/zingo-pc
-node scripts/verify-nym-zns-e2e.js
-```
+| Observer / Party | Can See | Cannot See |
+|---|---|---|
+| **Local ISP / Wi-Fi / LAN** | Encrypted traffic to Nym entry gateway (when Mixnet ON) | Destination (`zcashnames.com` / `zcash.me`), queried ZNS names, counterparties, ZEC amounts or memos |
+| **Nym Exit Node** | Destination TLS host/port (`main.zcashnames.com:443`, `zcash.me:443`) & ciphertext size | User's real IP address, queried username/address, HTTP headers, JSON-RPC body, response payload |
+| **ZNS Resolver Operator** | Queried ZNS name or UA in JSON-RPC request (from rotating Nym exit IPs) | User's real IP address, wallet balance, private keys, correlation across separate queries |
+| **Zcash.me API Operator** | Queried username (`/api/lookup/{username}`) from a Nym exit IP | User's real IP address, whether a payment is sent, payment amount |
+| **Public Zcash Observer** | Shielded transaction commitment & nullifier on Mainnet/Testnet | Sender UA, recipient UA, ZEC amount, encrypted `ZNS:claim` or `ZNS:petition:sign` memo |
+| **Recipient (Viewing Key)** | Incoming shielded amount & decrypted memo | User's other wallet transactions, user's IP address |
 
-**Verified Live Nym E2E Checks (`node scripts/verify-nym-zns-e2e.js` — 6/6 checks passed, exit code 0):**
-1. **Pre-init fail-closed check** -> `mixnet-not-ready` (**0 clearnet calls**)
-2. **Ephemeral testnet wallet init & Nym bootstrap** -> `https://testnet.zec.rocks:443`, in-process Nym client transitions to `ready`
-3. **Live Nym `POST` Mainnet status & Testnet availability** -> `verifyRegistry("main")` against `https://main.zcashnames.com` (`transport: "nym"`) + `checkAvailability("zingonymverify987654", "test")` (`available: true`, `$18/yr`, `transport: "nym"`)
-4. **Live Nym `POST` forward & reverse ZNS lookup** -> `resolveName("almatymeetup", "test")` against `https://light.zcash.me/zns-testnet` + `reverseLookup(addr, "test")` returning `["almatymeetup", "almatyvoter"]` (`transport: "nym"`)
-5. **Live Nym `GET` Zcash.me lookup & avatar fail-closed** -> `zcashMe.lookup("yoshi")` against `https://zcash.me/api/lookup/yoshi` (`addressVerified: true`, HTTPS links only, `transport: "nym"`) + `fetchAvatar` returns `null` fail-closed (**0 clearnet calls**)
-6. **Post-`set_mixnet(false)` fail-closed check** -> while Mixnet intent remains ON, lookup refuses with `mixnet-not-ready` (**0 clearnet calls**)
+<details>
+<summary><b>Detailed Security Guarantees, Third-Party Dependencies & Honest Limitations</b></summary>
+
+<br/>
+
+- **What Zcash Guarantees:** Orchard/Sapling shielded pools conceal sender, recipient, value, and 512-byte encrypted memo payloads on-chain while anchoring confirmed claims and petition commitments to immutable block heights and `txid`s.
+- **What Nym Mixnet Guarantees:** Each `NetworkAccess::get` / `post` call dials a **fresh Nym exit node** with end-to-end `rustls` (`aws-lc-rs`) TLS inside the tunnel, failing closed with `HttpError::SenderExposed` whenever mixnet is off or unavailable.
+- **What Zeno Enforces:**
+  - **Zero clearnet leaks while Mixnet Mode is ON:** Returns `mixnet-not-ready` / `mixnet-error` rather than falling back to clearnet; transport-isolated caches; clearnet allowed only when the user explicitly toggles Mixnet OFF.
+  - **Narrow IPC & lock-free concurrency:** `mixnet_http_get`/`post` stay inside the Electron main process (never exposed as arbitrary-URL renderer channels), and `zingo-pc/native` drops `LIGHTCLIENT` read guards before network `.await`.
+  - **Recipient safety & strict CSP:** `SendConfirmModal` blocks confirmation on ZNS ≠ Zcash.me mismatch until acknowledged; `zcashme:avatar` fails closed (`null` → initials) in Mixnet Mode and enforces a 256 KiB cap, non-SVG MIME check, `redirect: "error"`, and SSRF IP/localhost blocks in Clearnet Mode; `shell:openExternal` enforces strict `sanitizeHttpsUrl`; local bundled `.woff2` fonts preserve `default-src 'self'; font-src 'self'`.
+  - **Petition integrity:** Live Nym `zns:resolve` (`{ fresh: true }`) + local `check_my_address` UA ownership verification, canonical duplicate blocking, real shielded `/send` handoff, and SHA-256 `petitionId` tamper detection forcing `mismatch` on disk tampering.
+- **Third-Party Dependencies:** `zcash.me` (off-chain directory — never trusted blindly for payment routing), ZNS JSON-RPC resolvers (`https://main.zcashnames.com`, failover `https://light.zcash.me/zns-mainnet`, Testnet `https://light.zcash.me/zns-testnet`), ZNS Mint treasury, and public Nym gateways/exits.
+- **Honest Engineering Limitations:**
+  1. **No native arbitrary-message signing on Zcash UAs:** Rather than faking off-chain signatures, Petitions anchor signatures to real shielded memo transactions (`ZNS:petition:sign:<petitionId>:<normalizedZnsName>`) paired with live Nym ownership checks and auditable `zns-petition-proof/v1` JSON bundles.
+  2. **Nym cold-start latency:** Mitigated via 5-minute TTL caching, in-flight deduplication, batched reverse lookups, and explicit `Waiting for Nym` UI states.
+  3. **Local petition persistence:** Stored atomically in Electron `userData/zns-petitions.json` and exchanged via tamper-checked JSON export/import (decentralized relay is future work).
+  4. **ZNS SDK protocol parity:** Upstream `zingo-pc` pins `zcashname-sdk@0.12.0`, so `public/znsNymTransport.js` implements exact v0.19 (`zcashme/zns-resolver@b5a1ccb`) JSON-RPC, failover endpoints, USD tiers, and `bech32m`-validated claim memos.
+
+</details>
+
+<br/>
+
+## <img src="docs/readme/icons/bolt.svg" width="28" align="top" alt="" /> Verification
+
+| Suite / Gate | Scope | Verified Result |
+|---|---|---|
+| **Live Nym Mixnet E2E** (`node scripts/verify-nym-zns-e2e.js`) | Real `src/native.node` under SES lockdown, Mainnet ZNS `POST`, Testnet ZNS forward + reverse `POST` (`almatymeetup` → `["almatymeetup","almatyvoter"]`), live `zcash.me` `GET` (`yoshi`), pre-init & post-disable fail-closed | **6 / 6 PASS** · **0 clearnet calls** |
+| **ZingoLib Rust (`zl-netutils` & `zingolib`)** | `cargo fmt`, strict `clippy -D warnings` (all 4 feature combos), unit tests + live Nym mainnet `POST` (`live_nym_post_queries_zns_resolver_status`) | **60 / 60 PASS** · **0 warnings** |
+| **Neon Native Bridge (`zingo-pc/native`)** | Lock-discipline tests under held `LIGHTCLIENT` read/write guards + release `yarn neon` + Node smoke tests | **36 / 36 PASS** · **0 warnings** |
+| **Zeno Frontend & Electron IPC (Jest)** | Flag-free `CI=true node scripts/test.js --watchAll=false` (IPC, History ZNS, Zcash.me, ZNS Register, Petitions, `LiquidMenuBar`, `tokens.test.ts` ↔ `DESIGN.md`, EN/RU 304 keys) | **184 / 184 suites · 2,268 / 2,268 PASS** |
+| **Production Build & Static Gates** | `tsc --noEmit`, `yarn lint:main`, `eslint --max-warnings=0`, `yarn script:build` (SES 2.3.0 + LavaMoat, `native.node` parity, 0 external CDN URLs, `xvfb-run` boot smoke) | **0 errors · 0 warnings** |
+
+<br/>
+
+## <img src="docs/readme/icons/question.svg" width="28" align="top" alt="" /> FAQ
+
+<details>
+<summary><b>Which repository should judges evaluate, and how does it link to ZingoLib?</b></summary>
+<br/>
+Evaluate <code>https://github.com/ToxGL/zingo-pc</code> (default branch <code>feat/zns-nym-integration</code>) as the primary umbrella project. Its <code>native/Cargo.toml</code> pins <code>zingolib</code>, <code>pepper-sync</code>, and <code>zl-netutils</code> directly to our public companion fork <code>https://github.com/ToxGL/zingolib</code> (branch <code>feat/nym-http-post</code>, commit <code>1d7196e91db228b631f440a175dc6c873b3c9021</code>) with zero local filesystem paths.
+</details>
+
+<details>
+<summary><b>Can Zeno ever leak my IP address to ZNS or Zcash.me while Mixnet Mode is ON?</b></summary>
+<br/>
+No. Both the Rust transport (<code>zl-netutils</code> returning <code>HttpError::SenderExposed</code>) and Electron IPC (<code>znsNymTransport.js</code> / <code>zcashMeClient.js</code> returning <code>mixnet-not-ready</code>) fail closed whenever Mixnet Mode is enabled. Our reproducible <code>node scripts/verify-nym-zns-e2e.js</code> script installs a throwing global <code>fetch</code> spy and verifies <b>0 clearnet calls</b> across all 6 live end-to-end scenarios.
+</details>
+
+<details>
+<summary><b>Why do ZNS Petitions use shielded Zcash memo transactions instead of off-chain wallet signatures?</b></summary>
+<br/>
+Zcash Unified Addresses (Orchard/Sapling) do not yet have a standardized arbitrary-message signing primitive in <code>zingolib</code>. Rather than inventing weak or mocked signatures, Zeno checks live over Nym that the signer's <code>.zcash</code> name resolves to a UA controlled by the local wallet (<code>check_my_address</code>), blocks canonical duplicates, and commits each signature via a real shielded memo transaction (<code>ZNS:petition:sign:&lt;petitionId&gt;:&lt;name&gt;</code>) handed straight to <code>/send</code>.
+</details>
+
+<details>
+<summary><b>How are Liquid Glass visuals kept fast and responsive in Electron?</b></summary>
+<br/>
+The folded-glass silk backdrop and anti-banding micro-grain are baked once per resize onto an offscreen canvas (capped at <code>1.25×</code> DPR), and the pointer-reactive sheen automatically stops <code>requestAnimationFrame</code> once idle for <b>0% idle CPU</b>. Redundant nested <code>backdrop-filter</code> passes were stripped down to 15 top-level floating glass surfaces with calibrated <code>14px–24px</code> blur radii and <code>contain: layout style</code> reflow isolation.
+</details>
+
+<details>
+<summary><b>Upstream Attribution, Exact Contributions &amp; AI Assistance Disclosure</b></summary>
+<br/>
+<table>
+<tr><th>Upstream Component</th><th>Repository</th><th>Base</th><th>License</th></tr>
+<tr><td><b>ZingoLib</b></td><td><code>zingolabs/zingolib</code></td><td><code>dev</code> (<code>7d2ac47c</code>)</td><td>MIT</td></tr>
+<tr><td><b>Zingo PC</b></td><td><code>zingolabs/zingo-pc</code></td><td><code>feat/nym-4-in-process</code> (<code>aa1fa3ad</code>)</td><td>MIT</td></tr>
+<tr><td><b>ZNS Protocol / SDK</b></td><td><code>zcashme/zns-resolver</code></td><td><code>0.12.0</code> pkg / <code>0.19.0</code> ref (<code>b5a1ccb7</code>)</td><td>MIT</td></tr>
+<tr><td><b>Nym SDK</b></td><td><code>nymtech/nym</code></td><td><code>4.0.0</code></td><td>Apache-2.0</td></tr>
+<tr><td><b>Offline Variable Fonts</b></td><td><code>Google Sans Flex</code> &amp; <code>Code</code></td><td>Bundled local <code>.woff2</code> (268 KB)</td><td>SIL OFL 1.1</td></tr>
+</table>
+<br/>
+<ul>
+<li><b><code>ToxGL/zingolib</code> (<code>feat/nym-http-post</code> @ <code>1d7196e91db228b631f440a175dc6c873b3c9021</code>):</b> Unified HTTPS <code>GET</code>/<code>POST</code> over Nym in <code>crates/netutils</code> + lock-safe <code>LightClient::network_access()</code> / <code>nym_http_{get,post}</code> in <code>crates/zingolib</code> (+774/-28 lines, 9 files).</li>
+<li><b><code>ToxGL/zingo-pc</code> (<code>feat/zns-nym-integration</code>):</b> Lock-free Neon bindings (<code>native/src/lib.rs</code>, <code>lock_discipline_tests.rs</code>), fail-closed Electron IPC (<code>public/{znsNymTransport,zcashMeClient,znsPetitionsStore}.js</code>), live Nym E2E harness (<code>scripts/verify-nym-zns-e2e.js</code>), History reverse lookup, Zcash.me verification &amp; mismatch guardrail, 4-step ZNS registration &amp; wallet naming, Verifiable Petitions, custom zero-overlap <code>LiquidMenuBar</code>, 3-tier Liquid Glass design system + <code>MixnetField</code>, offline fonts, and 304 EN/RU i18n keys.</li>
+<li><b>AI Assistance Disclosure:</b> Models in <b>Antigravity</b> assisted with architecture, Rust/TypeScript implementation, UI design, tests, and documentation. Emir (<code>@ToxGL</code>) directed requirements, reviewed all work, verified builds, and maintains the submitted repositories.</li>
+<li><b>Demo Video:</b> Submitted via the Zcash Build Weekend portal (live screen capture of the working application).</li>
+</ul>
+</details>
+
+<br/>
+
+<div align="center">
+
+<table>
+<tr>
+<td><img src="docs/readme/icons/shield.svg" width="34" alt="" /></td>
+<td><img src="docs/readme/icons/nym.svg" width="34" alt="" /></td>
+<td><img src="docs/readme/icons/zns.svg" width="34" alt="" /></td>
+<td><img src="docs/readme/icons/verify.svg" width="34" alt="" /></td>
+<td><img src="docs/readme/icons/claim.svg" width="34" alt="" /></td>
+<td><img src="docs/readme/icons/petitions.svg" width="34" alt="" /></td>
+<td><img src="docs/readme/icons/glass.svg" width="34" alt="" /></td>
+<td><img src="docs/readme/icons/lock.svg" width="34" alt="" /></td>
+</tr>
+</table>
+
+<i>“Shielded value deserves shielded metadata.”</i><br/>
+<sub>Built for the <b>Zcash Build Weekend</b> — Integrating Zcash Names into Zingo Challenge</sub>
+
+</div>
+
+<br/>
 
 ---
 
-## 6. Limitations & Honest Engineering Notes
+<div align="center">
 
-1. **No Native Arbitrary-Message Signing for Zcash Unified Addresses:**
-   Zcash does **not** currently provide a standardized off-chain arbitrary-message signing primitive for Unified Addresses (Orchard/Sapling spend keys cannot natively sign arbitrary payloads in `zingolib`). Rather than faking cryptographic signatures or misrepresenting weak off-chain checks, our **Petitions** feature uses **real on-chain shielded Zcash memo commitments** (`ZNS:petition:sign:<petitionId>:<normalizedZnsName>`) paired with live Nym-routed ZNS ownership verification and local wallet `check_my_address`/UA verification. Any verifier with the petition address's viewing key (or the exported `zns-petition-proof/v1` JSON bundle + live Nym ZNS resolution) can independently audit every signer honestly within this exact trust model.
-2. **Nym Mixnet Latency & Cold-Start Bootstrap:**
-   Bootstrapping an in-process Nym client and dialing a fresh exit per request adds noticeable latency compared to clearnet HTTPS (typically a few seconds on cold start). We mitigate UX friction with 5-minute TTL caching, in-flight request deduplication, bounded batch reverse lookups, and honest `Waiting for Nym` indicators while remaining strictly fail-closed.
-3. **Avatar Fetching in Mixnet Mode:**
-   Because `mixnet_http_get` returns UTF-8 text and Zingo PC strictly forbids direct clearnet image fetches from the renderer (`img-src 'self' data:`), `zcashme:avatar` intentionally fails closed (`null`) when Mixnet Mode is ON and displays clean initials instead of leaking the user's IP to third-party image CDNs.
-4. **Directory Trust & Resolver Indexing:**
-   `zcash.me` is an off-chain directory; Zingo never trusts it blindly for routing and enforces an explicit confirmation checkbox whenever its address disagrees with ZNS. Future work can add client-side ZNS Merkle proof verification against verified lightclient block headers.
-5. **Local Petition Ledger & ZNS Mint Quote Timing:**
-   Petitions persist locally in Electron `userData/zns-petitions.json` and travel via verifiable JSON proof export/import (a shared decentralized petition relay is left for future work). In-app ZNS registration computes live ZEC estimates from Zingo's ZEC/USD feed, while the ZNS Mint treasury calculates the authoritative ZEC price upon confirmation.
+<img src="docs/readme/icons/shield.svg" height="38" alt="Zeno" />
 
----
+<sub>Built for calm private finance, fail-closed Nym routing, and zero compromise.</sub><br/>
+<sub><i>Rust · ZingoLib · Nym 4.0.0 · Electron · React 18 · SES / LavaMoat · Liquid Glass &nbsp;·&nbsp; <a href="DESIGN.md">design system</a> &nbsp;·&nbsp; <a href="https://github.com/ToxGL/zingolib">zingolib fork</a></i></sub>
 
-## 7. Existing Work & AI Assistance Disclosure
+<br/><br/>
 
-> Provided transparently in full compliance with **Hackathon Guide Section 11** and **`zingolib/AI_POLICY.md`**.
+<img src="docs/readme/zeno-flow.svg" width="100%" alt="Zeno end-to-end privacy flow: Zeno Desktop to Neon Bridge and ZingoLib to Nym Mixnet 4.0.0 to Zcash, ZNS, and Zcash.me" />
 
-### Upstream Projects & Licenses
-
-| Upstream Component | Repository / Source | Base Branch / Version | Base Commit | License |
-|---|---|---|---|---|
-| **ZingoLib** | `https://github.com/zingolabs/zingolib` | `dev` | `7d2ac47ccacf572a1d542bc2eb00afdc5c3ca3ca` | MIT |
-| **Zingo PC** | `https://github.com/zingolabs/zingo-pc` | `feat/nym-4-in-process` (`v3.1.1`) | `aa1fa3ad3fae6a49f9e067193b63dcdf65a5908a` | MIT |
-| **ZNS Protocol / SDK** | `zcashname-sdk` / `github.com/zcashme/zns-resolver` | `0.12.0` installed / `0.19.0` protocol ref | `b5a1ccb78eafe4c3b360f98611906d128496bc08` *(ref)* | MIT |
-| **Nym SDK** | `nym-sdk` (`nymtech/nym`) | `=4.0.0` (via upstream `zl-netutils`) | crates.io `4.0.0` | Apache-2.0 |
-| **Offline Variable Fonts** | `Google Sans Flex` & `Google Sans Code` | Bundled local `.woff2` (`src/assets/fonts/`) | Static `.woff2` (268 KB) | SIL OFL 1.1 |
-
-### Exact New Contributions Created for This Hackathon
-
-#### 1. `zingolib` (`feat/nym-http-post`, commit `1d7196e91db228b631f440a175dc6c873b3c9021` — 9 files, +774/-28 lines)
-- `crates/netutils/src/{lib.rs,uplink.rs,uplink/access.rs,uplink/tests.rs}` & `CHANGELOG.md`: Unified `build_https_request` + `fetch` helper for HTTPS `GET`/`POST`, `HTTP_REQUEST_BODY_LIMIT` (1 MiB), `HTTP_RESPONSE_BODY_LIMIT` (4 MiB streaming), typed `HttpError` (backwards-compatible `HttpGetError` alias), fresh Nym exit per call, fail-closed `SenderExposed`, unit tests + live Nym mainnet POST test (`live_nym_post_queries_zns_resolver_status`).
-- `crates/zingolib/src/{lightclient.rs,lightclient/error.rs,netutils.rs}` & `CHANGELOG.md`: Lock-safe `LightClient::network_access()`, `nym_http_get()`, `nym_http_post()`, `LightClientError::HttpError`, re-exports.
-
-#### 2. `zingo-pc` (`feat/zns-nym-integration`)
-- **Native Bridge (`native/` & `src/native.node.d.ts`):** `native/Cargo.toml` (pinned to `ToxGL/zingolib@1d7196e91db228b631f440a175dc6c873b3c9021`), `native/Cargo.lock`, `native/src/lib.rs`, `native/src/lock_discipline_tests.rs`, `src/native.node.d.ts`.
-- **Electron Main, Preload IPC & Live E2E Script (`public/`, `scripts/`, `src/electron-api.d.ts`):** Added `public/znsNymTransport.js`, `public/zcashMeClient.js`, `public/znsPetitionsStore.js`, `scripts/verify-nym-zns-e2e.js`, and tests `src/utils/{znsNymTransport,zcashMeClient,znsPetitionsStore}.test.js`; updated `public/electron.js`, `public/preload.js`, `src/electron-api.d.ts`.
-- **Payment History Reverse Lookup (`src/utils/` & `src/components/history/`):** Added `src/utils/znsReverse.{ts,test.ts}`, `src/components/history/znsRouteMeta.ts`; updated `src/utils/zns.{ts,test.ts}`, `historySearchText.{ts,test.ts}`, `TransferRow.{tsx,test.tsx}`, `TransferTable.module.css`, `TransferDrawer.{tsx,test.tsx}`, `History.{tsx,module.css,test.tsx}`.
-- **Zcash.me Profile Verification & Send Flow (`src/utils/` & `src/components/send/`):** Added `src/utils/zcashMe.{ts,test.ts}`; updated `NameResult.tsx`, `ToAddrBox.{tsx,test.tsx}`, `SendConfirmModal.{tsx,module.css,test.tsx}`, `Send.{tsx,module.css,test.tsx}`, `src/components/send/index.ts`.
-- **In-App ZNS Registration & Wallet Naming (`src/components/znsRegister/` & `src/components/walletBar/`):** Added `ZnsRegisterModal.{tsx,module.css,test.tsx}`, `index.ts`; updated `WalletSwitcher.{tsx,module.css,test.tsx}`, `RenameWalletModal.tsx`.
-- **Verifiable ZNS Name-Holder Petitions (`src/components/petitions/`):** Added `petitionLogic.ts`, `Petitions.{tsx,module.css,test.tsx}`, `index.ts`.
-- **App Integration, Zeno Liquid Glass Design System, Zero-Overlap `LiquidMenuBar`, `MixnetField`, App Icon, i18n & Documentation:** Updated `DESIGN.md`, `src/theme/tokens.css`, `src/theme/tokens.test.ts`, `src/index.{css,tsx}`, `src/App.css`, `public/index.html`, `public/{electron,preload}.js`, `src/electron-api.d.ts`, `src/components/ui/{Badge.tsx,Progress.tsx,Surfaces.test.tsx,Button.module.css,Field.module.css,Overlay.module.css,Snackbar.module.css,Surface.module.css}`, `src/components/{dashboard,receive,settings,sideBar,walletBar}/*`, `src/constants/routes.json`, `src/root/Routes.{tsx,module.css}`, `src/i18n/{translations/en.json,translations/ru.json,I18nProvider.test.tsx}`, `package.json`, `.gitattributes`, `README.md`; added `src/theme/liquid-glass.css` (3-tier Liquid Glass utilities + borderless Swiss telemetry), `src/components/menuBar/LiquidMenuBar.{tsx,module.css,test.tsx}` (custom zero-overlap application menu bar), `src/components/ui/MixnetField.{tsx,module.css}` (cursor-reactive folded-glass liquid-silk optical refraction canvas), `src/assets/img/zeno-icon.png` (and updated `src/assets/img/logobig.png` & `resources/icon.png`), `src/theme/fonts.css`, `src/assets/fonts/{GoogleSansFlex,GoogleSansCode}-{latin,latin-ext}.woff2`, `docs/UPSTREAM_README.md`, and 9 verified screenshots in `docs/screenshots/`.
-
-### AI Assistance Disclosure
-- **AI Tools Used:** Models in **Antigravity** assisted with architecture, Rust/TypeScript implementation, UI design, tests, and documentation.
-- **Human-in-the-Loop Ownership:** Emir (`@ToxGL`) directed all requirements, reviewed the work and verified builds, and maintains the submitted repositories.
-- **Screenshots & Demo:** All 9 screenshots in `docs/screenshots/` and the demo video capture the live compiled application (`ToxGL/zingolib` contains no media assets).
-
----
-
-## 8. Submitted Version & Demo
-
-- **ZingoLib Fork Repository:** [https://github.com/ToxGL/zingolib](https://github.com/ToxGL/zingolib)
-  - **Branch:** `feat/nym-http-post`
-  - **Verified Commit SHA:** [`1d7196e91db228b631f440a175dc6c873b3c9021`](https://github.com/ToxGL/zingolib/commit/1d7196e91db228b631f440a175dc6c873b3c9021)
-- **Zingo PC Fork Repository:** [https://github.com/ToxGL/zingo-pc](https://github.com/ToxGL/zingo-pc)
-  - **Branch (Default):** `feat/zns-nym-integration`
-  - **Submitted Tree:** [`feat/zns-nym-integration`](https://github.com/ToxGL/zingo-pc/tree/feat/zns-nym-integration)
-- **3-Minute Demo Video:** Submitted via the hackathon portal *(live screen capture of the working application)*
+</div>

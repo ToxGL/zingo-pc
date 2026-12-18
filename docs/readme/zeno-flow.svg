@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 184" width="1200" height="184" fill="none">
+  <defs>
+    <linearGradient id="fbg" x1="0" y1="0" x2="1200" y2="184" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EAF0F9"/>
+      <stop offset="50%" stop-color="#F6F8FD"/>
+      <stop offset="100%" stop-color="#E7EEF8"/>
+    </linearGradient>
+    <linearGradient id="fobs" x1="0" y1="0" x2="260" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0E121B"/>
+      <stop offset="100%" stop-color="#1A2234"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="184" rx="18" fill="url(#fbg)" stroke="#CBD5E1" stroke-opacity="0.65"/>
+
+  <!-- Node 1: Zeno Renderer -->
+  <rect x="24" y="34" width="262" height="116" rx="14" fill="#FFFFFF" fill-opacity="0.88" stroke="#CBD5E1"/>
+  <text x="42" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="14.5" font-weight="600" fill="#0D1117">Zeno Desktop (Electron)</text>
+  <text x="42" y="86" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12" fill="#525B6B">History · Send · Claim · Petitions</text>
+  <text x="42" y="109" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2" fill="#3B49DF">SES 2.3.0 · LavaMoat · CSP 'self'</text>
+  <text x="42" y="129" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2" fill="#0D7A56">0 clearnet leaks in Mixnet Mode</text>
+
+  <!-- Arrow 1 -->
+  <path d="M294 92 H324" stroke="#64748B" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M318 86 L325 92 L318 98" stroke="#64748B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Node 2: Native Bridge + ZingoLib -->
+  <rect x="332" y="34" width="266" height="116" rx="14" fill="#FFFFFF" fill-opacity="0.88" stroke="#CBD5E1"/>
+  <text x="350" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="14.5" font-weight="600" fill="#0D1117">Neon Bridge → ZingoLib</text>
+  <text x="350" y="86" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12" fill="#525B6B">Lock-free Arc&lt;NetworkAccess&gt;</text>
+  <text x="350" y="109" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2" fill="#3B49DF">mixnet_http_post / mixnet_http_get</text>
+  <text x="350" y="129" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2" fill="#0D7A56">zl-netutils · SenderExposed guard</text>
+
+  <!-- Arrow 2 -->
+  <path d="M606 92 H636" stroke="#64748B" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M630 86 L637 92 L630 98" stroke="#64748B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Node 3: Nym Mixnet -->
+  <rect x="644" y="34" width="252" height="116" rx="14" fill="url(#fobs)" stroke="#334155"/>
+  <circle cx="664" cy="59" r="4" fill="#34D399"/>
+  <text x="676" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="14.5" font-weight="600" fill="#F8FAFC">Nym Mixnet 4.0.0</text>
+  <text x="662" y="86" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12" fill="#94A3B8">Fresh exit per HTTPS call</text>
+  <text x="662" y="109" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2" fill="#93C5FD">End-to-end rustls / aws-lc-rs</text>
+  <text x="662" y="129" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2" fill="#34D399">IP &amp; counterparty unlinkable</text>
+
+  <!-- Arrow 3 -->
+  <path d="M904 92 H934" stroke="#64748B" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M928 86 L935 92 L928 98" stroke="#64748B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Node 4: Zcash & ZNS Ecosystem -->
+  <rect x="942" y="34" width="234" height="116" rx="14" fill="#FFFFFF" fill-opacity="0.88" stroke="#CBD5E1"/>
+  <text x="960" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="14.5" font-weight="600" fill="#0D1117">Zcash · ZNS · Zcash.me</text>
+  <text x="960" y="86" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12" fill="#525B6B">Mainnet &amp; Testnet (TAZ)</text>
+  <text x="960" y="109" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2" fill="#3B49DF">Orchard / Sapling Shielded Tx</text>
+  <text x="960" y="129" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2" fill="#0D7A56">ZNS Mint · Encrypted Memos</text>
+</svg>
