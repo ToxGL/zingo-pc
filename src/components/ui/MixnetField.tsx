@@ -9,7 +9,7 @@ export interface MixnetFocalPoint {
 }
 
 export interface MixnetFieldProps {
-  /** "light" for the luminous pearl-alabaster architectural backdrop; "obsidian" for dark Nym / shielded islands. */
+  /** "light" for the luminous pearl-alabaster liquid-silk backdrop; "obsidian" for dark Nym / shielded islands. */
   variant?: "light" | "obsidian";
   /** "full" spans the full application window; "compact" fits inside dark cryptographic strips & docks. */
   density?: "full" | "compact";
@@ -20,17 +20,7 @@ export interface MixnetFieldProps {
   className?: string;
 }
 
-interface ObsidianPinpoint {
-  /** Normalized coordinates [0..1], biased toward perimeter & far-right away from text. */
-  nx: number;
-  ny: number;
-  radius: number;
-  phase: number;
-  baseAlpha: number;
-  hueIndex: 0 | 1 | 2;
-}
-
-/** Deterministic PRNG (mulberry32) so optical micro-pinpoints are calm and reproducible across frames & tests. */
+/** Deterministic PRNG (mulberry32) for seamless zero-banding micro-grain generation. */
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -41,78 +31,329 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-/**
- * Generates ultra-subtle crystalline micro-pinpoints for compact smoked-obsidian
- * strips (`Mixnet ready`, canonical memo blocks). Strictly tucked into the far-right
- * decorative optical zone and top/bottom hairline margins so text stays 100% crisp.
- */
-function buildObsidianPinpoints(count: number, seed: number): ObsidianPinpoint[] {
+/** Builds a tiny seamless 128x128 optical micro-grain tile once to eradicate 8-bit gradient banding. */
+function createGrainCanvas(seed: number, amplitude: number): HTMLCanvasElement | null {
+  const size = 128;
+  const tile = document.createElement("canvas");
+  tile.width = size;
+  tile.height = size;
+  const gctx = tile.getContext("2d");
+  if (!gctx) return null;
+
+  const img = gctx.createImageData(size, size);
+  const data = img.data;
   const rand = mulberry32(seed);
-  const pts: ObsidianPinpoint[] = [];
-  for (let i = 0; i < count; i++) {
-    const farRight = rand() < 0.72;
-    const nx = farRight ? 0.64 + rand() * 0.34 : 0.04 + rand() * 0.92;
-    const ny = farRight
-      ? 0.12 + rand() * 0.76
-      : rand() < 0.5
-        ? 0.06 + rand() * 0.12
-        : 0.82 + rand() * 0.12;
-    const hueRoll = rand();
-    const hueIndex: 0 | 1 | 2 = hueRoll < 0.58 ? 0 : hueRoll < 0.86 ? 1 : 2;
-    pts.push({
-      nx,
-      ny,
-      radius: 0.7 + rand() * 0.38,
-      phase: rand() * Math.PI * 2,
-      baseAlpha: 0.10 + rand() * 0.10,
-      hueIndex,
-    });
+  for (let i = 0; i < data.length; i += 4) {
+    const shade = rand() > 0.5 ? 255 : 18;
+    const alpha = Math.round(rand() * amplitude);
+    data[i] = shade;
+    data[i + 1] = shade;
+    data[i + 2] = shade;
+    data[i + 3] = alpha;
   }
-  return pts;
+  gctx.putImageData(img, 0, 0);
+  return tile;
 }
 
-/** Machined Swiss-vault palette for the light pearl-alabaster harmonic lattice. */
-const LIGHT_PALETTE: readonly [number, number, number][] = [
-  [48, 80, 168],  // Architectural sapphire-slate
-  [74, 90, 122],  // Cool brushed platinum-slate
-  [168, 132, 74], // Brushed champagne-bronze
-];
+/**
+ * Draws a smooth folded-glass caustic ribbon bounded by two cubic Bezier edges
+ * and filled with a luminous perpendicular gradient — zero harsh outlines, zero
+ * mechanical dashes or banding.
+ */
+function drawSilkRibbon(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  topCurve: readonly [number, number, number, number, number, number, number, number],
+  bottomCurve: readonly [number, number, number, number, number, number, number, number],
+  gradCoords: readonly [number, number, number, number],
+  stops: readonly [number, string][],
+) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(topCurve[0] * w, topCurve[1] * h);
+  ctx.bezierCurveTo(
+    topCurve[2] * w,
+    topCurve[3] * h,
+    topCurve[4] * w,
+    topCurve[5] * h,
+    topCurve[6] * w,
+    topCurve[7] * h,
+  );
+  ctx.lineTo(bottomCurve[6] * w, bottomCurve[7] * h);
+  ctx.bezierCurveTo(
+    bottomCurve[4] * w,
+    bottomCurve[5] * h,
+    bottomCurve[2] * w,
+    bottomCurve[3] * h,
+    bottomCurve[0] * w,
+    bottomCurve[1] * h,
+  );
+  ctx.closePath();
 
-/** Restrained sapphire-crystal micro-pinpoint palette for compact obsidian islands. */
-const OBSIDIAN_PALETTE: readonly [number, number, number][] = [
-  [226, 236, 252], // Alabaster platinum
-  [52, 211, 153],  // Nym prism emerald
-  [136, 178, 250], // Glacial sapphire glint
-];
+  const grad = ctx.createLinearGradient(
+    gradCoords[0] * w,
+    gradCoords[1] * h,
+    gradCoords[2] * w,
+    gradCoords[3] * h,
+  );
+  for (let i = 0; i < stops.length; i++) {
+    grad.addColorStop(stops[i][0], stops[i][1]);
+  }
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.restore();
+}
 
-const DEFAULT_FOCAL: MixnetFocalPoint = { x: 0.74, y: 0.34 };
+/** Draws a whisper-thin tapered specular light filament along a single cubic crest. */
+function drawSpecularCrest(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  curve: readonly [number, number, number, number, number, number, number, number],
+  widthPx: number,
+  peakColor: string,
+  edgeColor: string,
+) {
+  ctx.save();
+  const grad = ctx.createLinearGradient(curve[0] * w, curve[1] * h, curve[6] * w, curve[7] * h);
+  grad.addColorStop(0, edgeColor);
+  grad.addColorStop(0.24, peakColor);
+  grad.addColorStop(0.68, peakColor);
+  grad.addColorStop(1, edgeColor);
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = widthPx;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(curve[0] * w, curve[1] * h);
+  ctx.bezierCurveTo(
+    curve[2] * w,
+    curve[3] * h,
+    curve[4] * w,
+    curve[5] * h,
+    curve[6] * w,
+    curve[7] * h,
+  );
+  ctx.stroke();
+  ctx.restore();
+}
 
 /**
- * Museum-grade interactive optical refraction field.
+ * Bakes the static architectural liquid-silk light study once per resize onto an
+ * offscreen canvas. Running this once eliminates per-frame gradient overdraw and
+ * guarantees silky zero-banding glass refraction across every view.
+ */
+function bakeLightBackdrop(target: HTMLCanvasElement, w: number, h: number, grainTile: HTMLCanvasElement | null) {
+  const ctx = target.getContext("2d");
+  if (!ctx) return;
+
+  ctx.clearRect(0, 0, w, h);
+  const maxDim = Math.max(w, h);
+
+  // 1. Broad sculptural studio pools (asymmetric, organic — zero concentric bullseye rings)
+  const pools: readonly [number, number, number, readonly [number, string][]][] = [
+    [
+      0.86,
+      0.10,
+      0.66,
+      [
+        [0, "rgba(104, 144, 232, 0.24)"],
+        [0.42, "rgba(136, 168, 238, 0.12)"],
+        [0.78, "rgba(176, 198, 246, 0.03)"],
+        [1, "rgba(176, 198, 246, 0)"],
+      ],
+    ],
+    [
+      0.12,
+      0.88,
+      0.62,
+      [
+        [0, "rgba(224, 194, 152, 0.23)"],
+        [0.45, "rgba(232, 210, 178, 0.10)"],
+        [0.80, "rgba(240, 228, 210, 0.025)"],
+        [1, "rgba(240, 228, 210, 0)"],
+      ],
+    ],
+    [
+      0.62,
+      0.78,
+      0.52,
+      [
+        [0, "rgba(156, 152, 226, 0.13)"],
+        [0.50, "rgba(176, 182, 234, 0.05)"],
+        [1, "rgba(176, 182, 234, 0)"],
+      ],
+    ],
+    [
+      0.22,
+      0.14,
+      0.54,
+      [
+        [0, "rgba(255, 255, 255, 0.88)"],
+        [0.55, "rgba(248, 251, 255, 0.34)"],
+        [1, "rgba(255, 255, 255, 0)"],
+      ],
+    ],
+  ];
+
+  for (let i = 0; i < pools.length; i++) {
+    const [nx, ny, nr, stops] = pools[i];
+    const g = ctx.createRadialGradient(nx * w, ny * h, 0, nx * w, ny * h, nr * maxDim);
+    for (let s = 0; s < stops.length; s++) {
+      g.addColorStop(stops[s][0], stops[s][1]);
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  // 2. Primary sculpted silk-glass fold sweeping gracefully across the upper-right glass zone
+  drawSilkRibbon(
+    ctx,
+    w,
+    h,
+    [0.18, -0.06, 0.44, 0.24, 0.72, 0.04, 1.08, 0.44],
+    [0.06, 0.18, 0.36, 0.56, 0.68, 0.36, 1.08, 0.82],
+    [0.58, 0.06, 0.44, 0.64],
+    [
+      [0, "rgba(120, 156, 236, 0)"],
+      [0.26, "rgba(116, 152, 232, 0.10)"],
+      [0.48, "rgba(255, 255, 255, 0.52)"],
+      [0.64, "rgba(222, 198, 166, 0.095)"],
+      [0.84, "rgba(148, 174, 228, 0.055)"],
+      [1, "rgba(148, 174, 228, 0)"],
+    ],
+  );
+
+  // 3. Secondary counter-sweeping pearl-opal fold behind the lower workspace & sidebar edge
+  drawSilkRibbon(
+    ctx,
+    w,
+    h,
+    [-0.08, 0.64, 0.24, 0.38, 0.58, 0.94, 1.06, 0.56],
+    [-0.08, 0.98, 0.30, 0.78, 0.64, 1.18, 1.06, 0.96],
+    [0.42, 0.56, 0.58, 1.02],
+    [
+      [0, "rgba(255, 255, 255, 0)"],
+      [0.30, "rgba(255, 255, 255, 0.44)"],
+      [0.52, "rgba(136, 166, 232, 0.09)"],
+      [0.78, "rgba(218, 196, 166, 0.085)"],
+      [1, "rgba(218, 196, 166, 0)"],
+    ],
+  );
+
+  // 4. Feather-soft specular glass ridges (subtle optical refraction edge, zero noise behind text)
+  drawSpecularCrest(
+    ctx,
+    w,
+    h,
+    [0.24, -0.02, 0.48, 0.26, 0.74, 0.08, 1.04, 0.46],
+    1.5,
+    "rgba(255, 255, 255, 0.68)",
+    "rgba(255, 255, 255, 0)",
+  );
+  drawSpecularCrest(
+    ctx,
+    w,
+    h,
+    [0.26, 0.01, 0.50, 0.29, 0.76, 0.11, 1.05, 0.49],
+    1.0,
+    "rgba(104, 140, 224, 0.18)",
+    "rgba(104, 140, 224, 0)",
+  );
+  drawSpecularCrest(
+    ctx,
+    w,
+    h,
+    [-0.04, 0.72, 0.26, 0.48, 0.60, 0.98, 1.04, 0.66],
+    1.25,
+    "rgba(255, 255, 255, 0.58)",
+    "rgba(255, 255, 255, 0)",
+  );
+
+  // 5. Fine deterministic optical grain to eliminate 8-bit gradient banding completely
+  if (grainTile) {
+    const pattern = ctx.createPattern(grainTile, "repeat");
+    if (pattern) {
+      ctx.fillStyle = pattern;
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
+}
+
+/**
+ * Paints a calm, museum-grade smoked-obsidian watch-crystal sheen ONCE per resize
+ * (zero animation loop, zero dusty speckles, zero interference behind monospace memos).
+ */
+function drawObsidianCrystal(ctx: CanvasRenderingContext2D, w: number, h: number, grainTile: HTMLCanvasElement | null) {
+  ctx.clearRect(0, 0, w, h);
+
+  // Diagonal smoked sapphire-to-emerald internal crystal reflection
+  const diag = ctx.createLinearGradient(0, 0, w, h);
+  diag.addColorStop(0, "rgba(255, 255, 255, 0.065)");
+  diag.addColorStop(0.36, "rgba(92, 138, 232, 0.045)");
+  diag.addColorStop(0.76, "rgba(52, 211, 153, 0.07)");
+  diag.addColorStop(1, "rgba(14, 17, 24, 0)");
+  ctx.fillStyle = diag;
+  ctx.fillRect(0, 0, w, h);
+
+  // Soft curved glass bevel highlight sweeping cleanly along upper-right corner
+  drawSilkRibbon(
+    ctx,
+    w,
+    h,
+    [0.34, -0.35, 0.58, 0.08, 0.80, 0.14, 1.12, 0.06],
+    [0.48, -0.10, 0.68, 0.30, 0.88, 0.38, 1.12, 0.34],
+    [0.62, 0.0, 0.78, 0.42],
+    [
+      [0, "rgba(255, 255, 255, 0)"],
+      [0.44, "rgba(255, 255, 255, 0.085)"],
+      [0.72, "rgba(136, 178, 250, 0.04)"],
+      [1, "rgba(136, 178, 250, 0)"],
+    ],
+  );
+
+  // Subtle emerald prism kiss in the far-right lower edge (away from left-aligned copy)
+  const prism = ctx.createRadialGradient(w * 0.94, h * 0.78, 0, w * 0.94, h * 0.78, Math.max(60, w * 0.55));
+  prism.addColorStop(0, "rgba(52, 211, 153, 0.10)");
+  prism.addColorStop(0.55, "rgba(88, 142, 240, 0.035)");
+  prism.addColorStop(1, "rgba(14, 17, 24, 0)");
+  ctx.fillStyle = prism;
+  ctx.fillRect(0, 0, w, h);
+
+  if (grainTile) {
+    const pattern = ctx.createPattern(grainTile, "repeat");
+    if (pattern) {
+      ctx.fillStyle = pattern;
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
+}
+
+/**
+ * Zeno architectural Liquid Glass optical atmosphere.
  *
- * - `variant="light"` (`density="full"`): Multi-layered silk-caustic light pools
- *   (glacial sapphire-ice, brushed platinum-champagne, luminous pearl) paired with
- *   a serene mathematical hexagonal harmonic field of straight, ultra-crisp
- *   precision optical dashes & micro-dots that align smoothly around the focal
- *   Fresnel refraction wave (zero curved hooks or scattered clutter).
- * - `variant="obsidian"` (`density="compact"`): Restrained diagonal sapphire /
- *   emerald internal optical glass sheen + ultra-subtle 0.7–1.1px crystalline
- *   micro-pinpoints tucked cleanly away from text for 100% razor-sharp legibility.
+ * Performance-first design:
+ * - `variant="light"`: Bakes sculpted zero-banding folded-glass silk caustics +
+ *   deterministic micro-grain ONCE per resize onto an offscreen canvas. Moves a
+ *   whisper-soft spring-damped pearl/sapphire caustic gleam only while the pointer
+ *   is moving or settling, then cancels `requestAnimationFrame` for 0% idle CPU.
+ * - `variant="obsidian"`: Static smoked-sapphire watch-crystal sheen painted ONCE
+ *   per resize with zero animation loop and zero distracting dots behind text.
  *
- * Respects `prefers-reduced-motion: reduce`, pauses when hidden, and no-ops
- * cleanly in non-canvas Jest environments.
+ * Honors `prefers-reduced-motion: reduce`, pauses when hidden, and no-ops cleanly
+ * in non-canvas Jest environments.
  */
 const MixnetField: React.FC<MixnetFieldProps> = ({
   variant = "light",
   density = "full",
   fixed = false,
-  demoFocalPoint = DEFAULT_FOCAL,
+  demoFocalPoint = null,
   className,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const focalPropX = demoFocalPoint ? demoFocalPoint.x : DEFAULT_FOCAL.x;
-  const focalPropY = demoFocalPoint ? demoFocalPoint.y : DEFAULT_FOCAL.y;
-  const hasExplicitDemoFocal = demoFocalPoint !== null;
+  const focalXProp = demoFocalPoint ? demoFocalPoint.x : 0.74;
+  const focalYProp = demoFocalPoint ? demoFocalPoint.y : 0.28;
+  const showRestingDemo = demoFocalPoint !== null;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -120,7 +361,7 @@ const MixnetField: React.FC<MixnetFieldProps> = ({
 
     let ctx: CanvasRenderingContext2D | null = null;
     try {
-      ctx = canvas.getContext("2d");
+      ctx = canvas.getContext("2d", { alpha: true });
     } catch {
       ctx = null;
     }
@@ -131,338 +372,201 @@ const MixnetField: React.FC<MixnetFieldProps> = ({
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const compact = density === "compact";
-    const obsidianPinpoints = variant === "obsidian" ? buildObsidianPinpoints(compact ? 24 : 56, 9021) : [];
+    const grainTile = createGrainCanvas(variant === "obsidian" ? 4409 : 7331, variant === "obsidian" ? 10 : 12);
+
+    // Offscreen cache for static silk caustics (zero per-frame gradient rebuilds)
+    const staticCache = variant === "light" ? document.createElement("canvas") : null;
 
     let width = 0;
     let height = 0;
     let dpr = 1;
 
-    let targetX = focalPropX;
-    let targetY = focalPropY;
+    let targetX = focalXProp;
+    let targetY = focalYProp;
     let focusX = targetX;
     let focusY = targetY;
-    let pointerActive = false;
+    let targetGlow = showRestingDemo ? 0.55 : 0;
+    let glow = targetGlow;
     let rafId: number | null = null;
     let lastTs = 0;
 
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      width = Math.max(1, rect.width || canvas.parentElement?.clientWidth || window.innerWidth);
-      height = Math.max(1, rect.height || canvas.parentElement?.clientHeight || window.innerHeight);
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      context.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    const drawLightField = (timeSec: number, fx: number, fy: number) => {
-      const maxDim = Math.max(width, height);
-      const radius = Math.max(300, Math.min(width, height) * 0.48);
-
-      // 1. Glacial sapphire-ice silk pool (upper-right refraction zone behind Hero Vault & top bar)
-      const sDriftX = Math.sin(timeSec * 0.14) * width * 0.022;
-      const sDriftY = Math.cos(timeSec * 0.11) * height * 0.022;
-      const sx = width * 0.80 + sDriftX;
-      const sy = height * 0.20 + sDriftY;
-      const sRad = maxDim * 0.56;
-      const sapGrad = context.createRadialGradient(sx, sy, 0, sx, sy, sRad);
-      sapGrad.addColorStop(0, "rgba(78, 120, 222, 0.21)");
-      sapGrad.addColorStop(0.42, "rgba(116, 156, 240, 0.10)");
-      sapGrad.addColorStop(0.76, "rgba(164, 194, 248, 0.025)");
-      sapGrad.addColorStop(1, "rgba(164, 194, 248, 0)");
-      context.fillStyle = sapGrad;
-      context.fillRect(0, 0, width, height);
-
-      // 2. Warm brushed platinum-champagne silk pool (lower-left refraction zone behind Floating Sidebar)
-      const wDriftX = Math.cos(timeSec * 0.12) * width * 0.022;
-      const wDriftY = Math.sin(timeSec * 0.15) * height * 0.018;
-      const wx = width * 0.14 + wDriftX;
-      const wy = height * 0.80 + wDriftY;
-      const wRad = maxDim * 0.54;
-      const warmGrad = context.createRadialGradient(wx, wy, 0, wx, wy, wRad);
-      warmGrad.addColorStop(0, "rgba(214, 186, 144, 0.23)");
-      warmGrad.addColorStop(0.45, "rgba(226, 206, 174, 0.10)");
-      warmGrad.addColorStop(0.78, "rgba(238, 226, 206, 0.025)");
-      warmGrad.addColorStop(1, "rgba(238, 226, 206, 0)");
-      context.fillStyle = warmGrad;
-      context.fillRect(0, 0, width, height);
-
-      // 3. Soft silver-iris counter-pool (lower-right edge balance)
-      const rx = width * 0.88;
-      const ry = height * 0.86;
-      const rRad = maxDim * 0.38;
-      const rightGrad = context.createRadialGradient(rx, ry, 0, rx, ry, rRad);
-      rightGrad.addColorStop(0, "rgba(104, 140, 218, 0.13)");
-      rightGrad.addColorStop(0.55, "rgba(148, 178, 236, 0.045)");
-      rightGrad.addColorStop(1, "rgba(148, 178, 236, 0)");
-      context.fillStyle = rightGrad;
-      context.fillRect(0, 0, width, height);
-
-      // 4. Luminous pearl specular bloom (upper-left architectural lift)
-      const px = width * 0.28;
-      const py = height * 0.16;
-      const pRad = maxDim * 0.44;
-      const pearlGrad = context.createRadialGradient(px, py, 0, px, py, pRad);
-      pearlGrad.addColorStop(0, "rgba(255, 255, 255, 0.68)");
-      pearlGrad.addColorStop(0.55, "rgba(248, 251, 255, 0.22)");
-      pearlGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
-      context.fillStyle = pearlGrad;
-      context.fillRect(0, 0, width, height);
-
-      // 5. Soft spring-damped Fresnel specular halo around focal point
-      const auraRad = radius * 0.96;
-      const auraGrad = context.createRadialGradient(fx, fy, 0, fx, fy, auraRad);
-      auraGrad.addColorStop(0, "rgba(255, 255, 255, 0.62)");
-      auraGrad.addColorStop(0.28, "rgba(86, 126, 224, 0.15)");
-      auraGrad.addColorStop(0.58, "rgba(198, 174, 136, 0.075)");
-      auraGrad.addColorStop(1, "rgba(86, 126, 224, 0)");
-      context.fillStyle = auraGrad;
-      context.beginPath();
-      context.arc(fx, fy, auraRad, 0, Math.PI * 2);
-      context.fill();
-
-      // Delicate twin Fresnel optical hairline rings
-      context.save();
-      context.lineWidth = 0.75;
-      context.strokeStyle = pointerActive ? "rgba(54, 88, 180, 0.14)" : "rgba(54, 88, 180, 0.095)";
-      context.beginPath();
-      context.arc(fx, fy, radius * 0.36, 0, Math.PI * 2);
-      context.stroke();
-
-      context.lineWidth = 0.65;
-      context.strokeStyle = pointerActive ? "rgba(164, 134, 84, 0.12)" : "rgba(164, 134, 84, 0.08)";
-      context.beginPath();
-      context.arc(fx, fy, radius * 0.64, 0, Math.PI * 2);
-      context.stroke();
-      context.restore();
-
-      // 6. Serene mathematical hexagonal harmonic lattice of straight precision dashes & micro-dots
-      //    (ZERO curved hooks, ZERO attached tadpole dots: outer lattice points rest as crisp
-      //    micro-dots and elongate smoothly into straight tangential precision dashes across the wave.)
-      const stepX = compact ? 30 : 48;
-      const stepY = stepX * 0.8660254; // sin(60deg) true hexagonal optical packing
-      const cols = Math.ceil(width / stepX) + 2;
-      const rows = Math.ceil(height / stepY) + 2;
-
-      context.lineCap = "round";
-
-      for (let r = -1; r < rows; r++) {
-        const rowOffset = (r & 1) === 0 ? 0 : stepX * 0.5;
-        const baseY = r * stepY;
-
-        for (let c = -1; c < cols; c++) {
-          const baseX = c * stepX + rowOffset;
-
-          const dx = baseX - fx;
-          const dy = baseY - fy;
-          const dist = Math.hypot(dx, dy);
-          const normDist = dist / radius;
-
-          // Smooth radial envelope + harmonic orbital wave crest around focal lens
-          const proximity = Math.max(0, 1 - normDist);
-          const smooth = proximity * proximity * (3 - 2 * proximity);
-          const waveCrest = Math.exp(-Math.pow((normDist - 0.52) / 0.28, 2));
-          const outerEcho = Math.exp(-Math.pow((normDist - 0.94) / 0.22, 2)) * 0.45;
-          const harmonic = Math.min(1, smooth * 0.78 + waveCrest * 0.68 + outerEcho);
-
-          // Gentle subtle radial buoyancy lift (keeps grid strictly ordered, never tangled)
-          const invDist = dist > 0.001 ? 1 / dist : 0;
-          const push = (smooth * 4.5 + waveCrest * 3.5);
-          const drawX = baseX + dx * invDist * push;
-          const drawY = baseY + dy * invDist * push;
-
-          // Smooth harmonic tone progression: sapphire in core/crest, platinum across field,
-          // whisper champagne accent on the outer Fresnel harmonic band
-          const bandIndex: 0 | 1 | 2 =
-            waveCrest > 0.42 || smooth > 0.35 ? 0 : outerEcho > 0.22 ? 2 : 1;
-          const [cr, cg, cb] = LIGHT_PALETTE[bandIndex];
-
-          const breathing = Math.sin(timeSec * 0.55 - normDist * 2.6 + (r + c) * 0.22) * 0.04;
-          const alpha = Math.min(
-            0.72,
-            Math.max(0.14, 0.19 + harmonic * (pointerActive ? 0.52 : 0.42) + breathing),
-          );
-
-          // Smooth geometric transition:
-          // - Far from focal wave -> crisp standalone micro-dot (radius ~1.1px)
-          // - Inside focal refraction wave -> straight tangential machined dash (4.5px -> 12px)
-          const dashLen = harmonic > 0.14 ? (harmonic - 0.14) * (compact ? 7.5 : 13.5) : 0;
-
-          if (dashLen < 1.2) {
-            const dotR = 1.05 + harmonic * 0.45;
-            context.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${alpha.toFixed(3)})`;
-            context.beginPath();
-            context.arc(drawX, drawY, dotR, 0, Math.PI * 2);
-            context.fill();
-          } else {
-            // Pure straight precision tangent stroke (zero curvature, zero attached head ball)
-            const tangentAngle = Math.atan2(dy, dx) + Math.PI * 0.5;
-            const half = dashLen * 0.5;
-            const cosA = Math.cos(tangentAngle);
-            const sinA = Math.sin(tangentAngle);
-
-            context.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, ${alpha.toFixed(3)})`;
-            context.lineWidth = 1.25 + harmonic * 0.55;
-            context.beginPath();
-            context.moveTo(drawX - cosA * half, drawY - sinA * half);
-            context.lineTo(drawX + cosA * half, drawY + sinA * half);
-            context.stroke();
-          }
-        }
-      }
-    };
-
-    const drawObsidianField = (timeSec: number) => {
-      // 1. Restrained diagonal sapphire-emerald internal optical glass sheen (zero text interference)
-      const diagGrad = context.createLinearGradient(0, 0, width, height);
-      diagGrad.addColorStop(0, "rgba(255, 255, 255, 0.045)");
-      diagGrad.addColorStop(0.45, "rgba(84, 134, 232, 0.04)");
-      diagGrad.addColorStop(0.82, "rgba(52, 211, 153, 0.085)");
-      diagGrad.addColorStop(1, "rgba(14, 17, 24, 0)");
-      context.fillStyle = diagGrad;
-      context.fillRect(0, 0, width, height);
-
-      // Subtle corner prism bloom tucked at far right edge
-      const gx = width * 0.92;
-      const gy = height * 0.24;
-      const gRad = Math.max(80, Math.min(width, height) * 1.15);
-      const prismGrad = context.createRadialGradient(gx, gy, 0, gx, gy, gRad);
-      prismGrad.addColorStop(0, "rgba(52, 211, 153, 0.11)");
-      prismGrad.addColorStop(0.45, "rgba(88, 142, 240, 0.06)");
-      prismGrad.addColorStop(1, "rgba(14, 17, 24, 0)");
-      context.fillStyle = prismGrad;
-      context.fillRect(0, 0, width, height);
-
-      // 2. Ultra-subtle 0.7–1.1px crystalline micro-pinpoints (0.10–0.22 alpha, zero strokes/squiggles)
-      for (let i = 0; i < obsidianPinpoints.length; i++) {
-        const p = obsidianPinpoints[i];
-        const px = p.nx * width;
-        const py = p.ny * height;
-        const shimmer = 0.85 + Math.sin(timeSec * 0.65 + p.phase) * 0.15;
-        const alpha = Math.min(0.22, p.baseAlpha * shimmer);
-        const [r, g, b] = OBSIDIAN_PALETTE[p.hueIndex];
-
-        context.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
-        context.beginPath();
-        context.arc(px, py, p.radius, 0, Math.PI * 2);
-        context.fill();
-      }
-    };
-
-    const drawFrame = (timeSec: number) => {
+    const renderFrame = () => {
       context.clearRect(0, 0, width, height);
 
       if (variant === "obsidian") {
-        drawObsidianField(timeSec);
+        drawObsidianCrystal(context, width, height, grainTile);
         return;
       }
 
-      const idleBreathX = !pointerActive && hasExplicitDemoFocal ? Math.sin(timeSec * 0.26) * 0.03 : 0;
-      const idleBreathY = !pointerActive && hasExplicitDemoFocal ? Math.cos(timeSec * 0.21) * 0.022 : 0;
-      const fx = (focusX + idleBreathX) * width;
-      const fy = (focusY + idleBreathY) * height;
+      if (staticCache && staticCache.width > 0 && staticCache.height > 0) {
+        context.drawImage(staticCache, 0, 0, width, height);
+      }
 
-      drawLightField(timeSec, fx, fy);
+      // On-demand silky pearl-sapphire liquid refraction sheen following the cursor
+      if (glow > 0.008) {
+        const fx = focusX * width;
+        const fy = focusY * height;
+        const auraR = Math.max(240, Math.min(width, height) * 0.46);
+
+        const sheen = context.createRadialGradient(fx, fy, 0, fx, fy, auraR);
+        sheen.addColorStop(0, `rgba(255, 255, 255, ${(0.38 * glow).toFixed(3)})`);
+        sheen.addColorStop(0.32, `rgba(116, 156, 238, ${(0.11 * glow).toFixed(3)})`);
+        sheen.addColorStop(0.68, `rgba(222, 196, 158, ${(0.055 * glow).toFixed(3)})`);
+        sheen.addColorStop(1, "rgba(116, 156, 238, 0)");
+        context.fillStyle = sheen;
+        context.fillRect(0, 0, width, height);
+      }
+    };
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      width = Math.max(1, Math.round(rect.width || canvas.parentElement?.clientWidth || window.innerWidth));
+      height = Math.max(1, Math.round(rect.height || canvas.parentElement?.clientHeight || window.innerHeight));
+      // Cap DPR cleanly at 1.25 for soft atmospheric light (visually identical, >2.5x faster than DPR=2)
+      dpr = variant === "obsidian" ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 1.25);
+
+      canvas.width = Math.max(1, Math.round(width * dpr));
+      canvas.height = Math.max(1, Math.round(height * dpr));
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (staticCache) {
+        staticCache.width = canvas.width;
+        staticCache.height = canvas.height;
+        const sctx = staticCache.getContext("2d");
+        if (sctx) {
+          sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          bakeLightBackdrop(staticCache, width, height, grainTile);
+        }
+      }
+
+      renderFrame();
+    };
+
+    const stopLoop = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      lastTs = 0;
     };
 
     const tick = (ts: number) => {
       if (document.hidden) {
-        rafId = null;
+        stopLoop();
         return;
       }
       const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
       lastTs = ts;
-      const lerp = 1 - Math.exp(-dt * 6.8);
-      focusX += (targetX - focusX) * lerp;
-      focusY += (targetY - focusY) * lerp;
-      drawFrame(ts / 1000);
+
+      const posLerp = 1 - Math.exp(-dt * 8.5);
+      const glowLerp = 1 - Math.exp(-dt * 6.0);
+
+      focusX += (targetX - focusX) * posLerp;
+      focusY += (targetY - focusY) * posLerp;
+      glow += (targetGlow - glow) * glowLerp;
+
+      renderFrame();
+
+      const settled =
+        Math.abs(targetX - focusX) < 0.0008 &&
+        Math.abs(targetY - focusY) < 0.0008 &&
+        Math.abs(targetGlow - glow) < 0.004;
+
+      if (settled) {
+        focusX = targetX;
+        focusY = targetY;
+        glow = targetGlow;
+        renderFrame();
+        stopLoop();
+        return;
+      }
+
       rafId = window.requestAnimationFrame(tick);
     };
 
-    const startLoop = () => {
-      if (reducedMotion || document.hidden || rafId !== null) return;
+    const wakeLoop = () => {
+      if (variant === "obsidian" || reducedMotion || document.hidden || rafId !== null) return;
       lastTs = 0;
       rafId = window.requestAnimationFrame(tick);
     };
 
-    const updatePointer = (clientX: number, clientY: number) => {
+    const handlePointerMove = (e: PointerEvent | MouseEvent) => {
       if (variant === "obsidian") return;
       const rect = canvas.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
-      const nx = (clientX - rect.left) / rect.width;
-      const ny = (clientY - rect.top) / rect.height;
-      if (nx >= -0.2 && nx <= 1.2 && ny >= -0.2 && ny <= 1.2) {
+      const nx = (e.clientX - rect.left) / rect.width;
+      const ny = (e.clientY - rect.top) / rect.height;
+      if (nx >= -0.1 && nx <= 1.1 && ny >= -0.1 && ny <= 1.1) {
         targetX = nx;
         targetY = ny;
-        pointerActive = true;
+        targetGlow = 0.85;
         if (reducedMotion) {
           focusX = targetX;
           focusY = targetY;
-          drawFrame(0);
+          glow = targetGlow;
+          renderFrame();
+        } else {
+          wakeLoop();
         }
       }
     };
 
-    const handlePointerMove = (e: PointerEvent) => {
-      updatePointer(e.clientX, e.clientY);
-    };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      updatePointer(e.clientX, e.clientY);
-    };
-
     const handlePointerLeave = () => {
-      pointerActive = false;
-      targetX = focalPropX;
-      targetY = focalPropY;
+      targetGlow = showRestingDemo ? 0.55 : 0;
+      if (showRestingDemo) {
+        targetX = focalXProp;
+        targetY = focalYProp;
+      }
+      if (reducedMotion) {
+        glow = targetGlow;
+        renderFrame();
+      } else {
+        wakeLoop();
+      }
     };
 
     const handleVisibility = () => {
       if (document.hidden) {
-        if (rafId !== null) {
-          window.cancelAnimationFrame(rafId);
-          rafId = null;
-        }
-      } else {
-        startLoop();
+        stopLoop();
+      } else if (variant === "light" && Math.abs(targetGlow - glow) > 0.004) {
+        wakeLoop();
       }
     };
 
     resize();
-    drawFrame(0);
-    startLoop();
 
     let resizeObserver: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined" && canvas.parentElement) {
+      let resizeRaf: number | null = null;
       resizeObserver = new ResizeObserver(() => {
-        resize();
-        if (reducedMotion) drawFrame(0);
+        if (resizeRaf !== null) return;
+        resizeRaf = window.requestAnimationFrame(() => {
+          resizeRaf = null;
+          resize();
+        });
       });
       resizeObserver.observe(canvas.parentElement);
     } else {
       window.addEventListener("resize", resize);
     }
 
-    if (variant !== "obsidian") {
+    if (variant === "light") {
       window.addEventListener("pointermove", handlePointerMove, { passive: true });
-      window.addEventListener("mousemove", handleMouseMove, { passive: true });
       document.addEventListener("mouseleave", handlePointerLeave);
     }
     document.addEventListener("visibilitychange", handleVisibility);
 
     return () => {
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      stopLoop();
       if (resizeObserver) resizeObserver.disconnect();
       else window.removeEventListener("resize", resize);
-      if (variant !== "obsidian") {
+      if (variant === "light") {
         window.removeEventListener("pointermove", handlePointerMove);
-        window.removeEventListener("mousemove", handleMouseMove);
         document.removeEventListener("mouseleave", handlePointerLeave);
       }
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [variant, density, focalPropX, focalPropY, hasExplicitDemoFocal]);
+  }, [variant, density, focalXProp, focalYProp, showRestingDemo]);
 
   const classes = [styles.field, fixed ? styles.fixed : "", className ?? ""].filter(Boolean).join(" ");
 

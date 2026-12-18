@@ -21,8 +21,8 @@
   align-items: center;
   justify-content: center;
   padding-top: var(--menu-bar-height);
-  backdrop-filter: blur(10px) saturate(145%);
-  -webkit-backdrop-filter: blur(10px) saturate(145%);
+  backdrop-filter: blur(6px) saturate(135%);
+  -webkit-backdrop-filter: blur(6px) saturate(135%);
 }
 
 /* TransferDrawer scrim: NEVER blur rows beside the drawer (100% razor-sharp list). */

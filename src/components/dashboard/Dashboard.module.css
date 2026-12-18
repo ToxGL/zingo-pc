@@ -10,6 +10,7 @@
 .balanceVault {
   padding: var(--space-32) 36px;
   border-radius: 24px;
+  contain: layout style;
 }
 
 .headerRow {
@@ -145,8 +146,6 @@
   border: 1px solid var(--glass-facet-border);
   border-radius: 6px;
   background: var(--glass-facet-bg);
-  backdrop-filter: blur(12px) saturate(165%);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
   box-shadow: var(--glass-facet-shadow);
   color: var(--fg-default);
   font-family: var(--font-sans);

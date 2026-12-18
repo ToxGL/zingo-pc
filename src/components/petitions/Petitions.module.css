@@ -485,8 +485,7 @@
     )
       top / 100% 1px no-repeat,
     var(--glass-obsidian-bg);
-  backdrop-filter: var(--glass-obsidian-blur);
-  -webkit-backdrop-filter: var(--glass-obsidian-blur);
+
   color: var(--glass-obsidian-fg);
   color-scheme: only dark;
   border: 1px solid var(--glass-obsidian-border);
@@ -494,7 +493,7 @@
 }
 
 .memoFieldCanvas {
-  opacity: 0.56;
+  opacity: 0.9;
   z-index: 0;
 }
 

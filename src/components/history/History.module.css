@@ -140,6 +140,7 @@
 .listCard {
   padding: var(--space-8) var(--space-16) var(--space-12);
   border-radius: 22px;
+  contain: layout style;
 }
 
 .listCardDrawerOpen {

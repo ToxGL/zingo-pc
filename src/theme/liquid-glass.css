@@ -128,8 +128,6 @@
     )
       top / 100% 1px no-repeat,
     var(--glass-danger-bg);
-  backdrop-filter: blur(24px) saturate(170%);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
   border: 1px solid var(--glass-danger-border);
   box-shadow: var(--glass-danger-shadow);
   color: var(--glass-danger-fg);
@@ -146,8 +144,6 @@
     )
       top / 100% 1px no-repeat,
     var(--glass-warning-bg);
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
   border: 1px solid var(--glass-warning-border);
   box-shadow: var(--glass-warning-shadow);
   color: var(--fg-default);
@@ -235,8 +231,6 @@
   border: 1px solid var(--glass-facet-border);
   border-radius: 6px;
   background: var(--glass-facet-bg);
-  backdrop-filter: blur(12px) saturate(165%);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
   box-shadow: var(--glass-facet-shadow);
   font-family: var(--font-sans);
   font-size: var(--text-xs);

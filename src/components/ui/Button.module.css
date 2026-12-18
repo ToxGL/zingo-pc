@@ -133,9 +133,7 @@
 
 /* Frosted Liquid Glass Secondary Action */
 .secondary {
-  background: var(--glass-chrome-bg);
-  backdrop-filter: blur(18px) saturate(175%);
-  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 248, 255, 0.72) 100%);
   border-color: rgba(255, 255, 255, 0.86);
   color: var(--fg-default);
   box-shadow:
@@ -249,8 +247,6 @@
   border: 1px solid var(--glass-facet-border);
   border-radius: 8px;
   background: var(--glass-facet-bg);
-  backdrop-filter: blur(12px) saturate(160%);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
   box-shadow: var(--glass-facet-shadow);
   color: var(--fg-muted);
   font-family: var(--font-sans);
