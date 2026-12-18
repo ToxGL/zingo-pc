@@ -11,7 +11,8 @@ import SidebarMenuItem from "./components/SidebarMenuItem";
 import { ContextApp } from "../../context/ContextAppState";
 import { MixnetView } from "../../rpc/components/mixnetPresenter";
 import MixnetModal from "./components/MixnetModal";
-import logo from "../../assets/img/logobig.png";
+import logo from "../../assets/img/zeno-icon.png";
+import MixnetField from "../ui/MixnetField";
 import { WalletSwitcher } from "../walletBar";
 import { ServerHealthLine } from "../serverHealthLine";
 import IconButton from "../ui/IconButton";
@@ -219,9 +220,9 @@ const Sidebar: React.FC<SidebarProps> = ({
     // About
     const about = (_event: any) => {
       openErrorModal(
-        "Zingo PC",
+        "Zeno",
         <div className={cstyles.verticalflex}>
-          <div className={cstyles.margintoplarge}>Zingo PC v{APP_VERSION}</div>
+          <div className={cstyles.margintoplarge}>Zeno v{APP_VERSION} (ZingoLib)</div>
           <div className={cstyles.margintoplarge}>Built with Electron. Copyright (c) 2026, ZingoLabs.</div>
           <div className={cstyles.margintoplarge}>
             The MIT License (MIT) Copyright (c) 2026 ZingoLabs
@@ -495,8 +496,8 @@ const Sidebar: React.FC<SidebarProps> = ({
           <img src={logo} alt="" className={styles.brandMark} />
           {!rail && (
             <span className={styles.brandText}>
-              <span className={styles.brandWord}>Zingo PC</span>
-              <span className={styles.brandVersion}>v{APP_VERSION}</span>
+              <span className={styles.brandWord}>Zeno</span>
+              <span className={styles.brandVersion}>v{APP_VERSION} · ZingoLib</span>
             </span>
           )}
         </div>
@@ -601,6 +602,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             title="Nym mixnet settings"
             aria-label="Nym mixnet settings"
           >
+            {mixnetInd.tone === "ok" && <MixnetField variant="obsidian" density="compact" className={styles.nymFieldCanvas} />}
             <span className={`${styles.dot} ${styles.nymDot}`} aria-hidden="true" />
             {!rail && (
               <span className={styles.statusText}>

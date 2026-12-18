@@ -43,9 +43,9 @@
   flex-shrink: 0;
   width: 20px;
   height: 20px;
-  border: 1px solid var(--bottom-sheet-border);
+  border: 1px solid rgba(18, 19, 23, 0.08);
   border-radius: var(--radius-pill);
-  background: var(--bg-canvas);
+  background: #f4f5f9;
   color: var(--fg-default);
   font-size: var(--text-2xs);
   font-weight: var(--weight-bold);
@@ -113,18 +113,26 @@
 .amountCard {
   padding: var(--space-12) 14px var(--space-8);
   border: 1px solid var(--bottom-sheet-border);
-  border-radius: var(--radius-md);
-  background: #131418;
-  transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 14px;
+  background: #ffffff;
+  transition:
+    border-color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+
+.amountCard:hover:not(:focus-within) {
+  border-color: var(--border-focus);
 }
 
 .amountCard:focus-within {
-  border-color: var(--border-focus);
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13);
 }
 
 .amountCardInvalid,
 .amountCardInvalid:focus-within {
   border-color: var(--border-danger);
+  box-shadow: 0 0 0 3px rgba(185, 28, 46, 0.13);
 }
 
 .amountRow {
@@ -158,7 +166,7 @@
 }
 
 .amountInput::placeholder {
-  color: var(--border-focus);
+  color: var(--border-muted);
 }
 
 .amountCardInvalid .amountInput {
@@ -297,18 +305,22 @@
   gap: var(--space-12);
   min-width: 0;
   padding: 11px 14px;
-  border: 1px solid var(--bottom-sheet-border);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
+  border: 1px solid rgba(18, 19, 23, 0.08);
+  border-radius: 14px;
+  background: #ffffff;
   color: var(--fg-muted);
   font-family: var(--font-sans);
   text-align: left;
+  box-shadow: 0 1px 2px rgba(18, 19, 23, 0.03);
   cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease-standard);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
 }
 
 .collapsedButton:hover {
   border-color: var(--border-focus);
+  background: #f7f8fb;
 }
 
 .collapsedBad .collapsedButton {
@@ -358,21 +370,23 @@
   gap: var(--space-8);
   width: 100%;
   height: 40px;
-  border: 1px dashed var(--border-muted);
-  border-radius: var(--radius-md);
-  background: transparent;
+  border: 1px dashed rgba(18, 19, 23, 0.18);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
   color: var(--fg-muted);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   cursor: pointer;
   transition:
-    color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard);
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
 }
 
 .addRecipient:hover:not(:disabled) {
   border-color: var(--border-focus);
+  background: #ffffff;
   color: var(--fg-default);
 }
 
@@ -416,6 +430,7 @@
 .summaryTitle {
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);
+  color: var(--fg-default);
 }
 
 .from {
@@ -423,9 +438,9 @@
   flex-direction: column;
   gap: var(--space-4);
   padding: var(--space-12) 14px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  background: #141519;
+  border: 1px solid rgba(18, 19, 23, 0.06);
+  border-radius: 14px;
+  background: #f7f8fb;
 }
 
 .fromName {
@@ -441,6 +456,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-4);
+  color: var(--fg-default);
   font-size: var(--text-xl);
   line-height: var(--leading-xl);
   font-weight: var(--weight-bold);
@@ -513,6 +529,7 @@
 }
 
 .rowValue {
+  color: var(--fg-default);
   font-weight: var(--weight-semibold);
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -565,32 +582,38 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-8);
-  padding: var(--space-8) 10px;
+  padding: 9px 12px;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
+  border-radius: 12px;
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   font-weight: var(--weight-regular);
 }
 
 .routeNym {
-  background: #141519;
-  color: var(--fg-muted);
+  background: #f2fbf7;
+  border-color: rgba(13, 122, 86, 0.16);
+  color: #0d7a56;
+  font-weight: var(--weight-semibold);
 }
 
 .routeNym > svg {
-  color: var(--fg-nym);
+  color: #0d7a56;
   flex-shrink: 0;
+  margin-top: 1px;
 }
 
 .routeDirect {
-  background: var(--bg-muted-subtle);
+  background: #f5f6fa;
+  border-color: var(--border-subtle);
   color: var(--fg-muted);
 }
 
 .routeWait {
-  background: var(--bg-warning-subtle);
+  background: var(--bg-warning);
+  border-color: var(--border-warning);
   color: var(--fg-syncing);
+  font-weight: var(--weight-semibold);
 }
 
 .reviewButton {
@@ -617,9 +640,9 @@
 
 /* A send with shielded and transparent recipients: what each side shows. */
 .privacy {
-  border-radius: var(--radius-md);
-  background: var(--bg-canvas);
-  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: #f7f8fb;
+  border: 1px solid rgba(18, 19, 23, 0.06);
   overflow: hidden;
 }
 
@@ -631,6 +654,7 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 
 .privacyToggle:hover {
@@ -689,34 +713,49 @@
   gap: 6px;
   width: 100%;
   padding: 10px 14px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  background: #141519;
-  color: inherit;
+  border: 1px solid rgba(18, 19, 23, 0.07);
+  border-radius: 14px;
+  background: #f7f8fb;
+  color: var(--fg-default);
   font-family: var(--font-sans);
   text-align: left;
 }
 
 .nameResultButton {
+  background: #ffffff;
+  border-color: rgba(18, 19, 23, 0.1);
+  box-shadow: 0 1px 2px rgba(18, 19, 23, 0.03);
   cursor: pointer;
   transition:
-    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
 }
 
 .nameResultButton:hover {
   border-color: var(--border-focus);
-  background: #1D1E23;
+  background: #f7f8fb;
+  box-shadow: 0 3px 10px rgba(18, 19, 23, 0.05);
+}
+
+.nameResultVerified {
+  border-color: rgba(13, 122, 86, 0.2);
+  background: linear-gradient(155deg, #ffffff 0%, #f8fbf9 65%, #fcfaf3 100%);
+}
+
+.nameResultVerified:hover {
+  border-color: rgba(13, 122, 86, 0.34);
+  background: linear-gradient(155deg, #ffffff 0%, #f2fbf7 65%, #faf6eb 100%);
 }
 
 .nameResultDanger {
-  border-color: rgba(242, 114, 121, 0.35);
-  background: #211619;
+  border-color: rgba(185, 28, 46, 0.3);
+  background: #fff6f7;
 }
 
 .nameResultDanger:hover {
-  border-color: rgba(242, 114, 121, 0.52);
-  background: #27191D;
+  border-color: rgba(185, 28, 46, 0.45);
+  background: #ffedf0;
 }
 
 .nameResultHead {
@@ -834,19 +873,25 @@
   flex-direction: column;
   gap: 6px;
   padding: 10px 14px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  background: #141519;
+  border: 1px solid rgba(18, 19, 23, 0.07);
+  border-radius: 14px;
+  background: #f7f8fb;
+}
+
+.profilePreviewVerified {
+  border-color: rgba(13, 122, 86, 0.18);
+  background: linear-gradient(155deg, #ffffff 0%, #f8fbf9 65%, #fcfaf3 100%);
+  box-shadow: 0 1px 2px rgba(18, 19, 23, 0.03);
 }
 
 .profilePreviewWarning {
   border-color: var(--border-warning);
-  background: #221D14;
+  background: var(--bg-warning);
 }
 
 .profilePreviewDanger {
-  border-color: rgba(242, 114, 121, 0.35);
-  background: #211619;
+  border-color: rgba(185, 28, 46, 0.3);
+  background: #fff6f7;
 }
 
 .profilePreviewMain {
@@ -905,9 +950,10 @@
   justify-content: space-between;
   gap: var(--space-12);
   padding: 12px 16px;
-  border: 1px solid var(--bottom-sheet-border);
-  border-radius: var(--radius-md);
-  background: #1B1D23;
+  border: 1px solid rgba(59, 73, 223, 0.16);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, #f6f7fe 100%);
+  box-shadow: 0 1px 2px rgba(18, 19, 23, 0.03);
 }
 
 .prefillBannerBody {

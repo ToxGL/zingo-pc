@@ -29,6 +29,7 @@ import CopyInline from "../ui/CopyInline";
 import { DetailList, DetailRow } from "../ui/DetailList";
 import { EmptyState } from "../ui/EmptyState";
 import Icon from "../ui/Icon";
+import MixnetField from "../ui/MixnetField";
 import { Modal } from "../ui/Modal";
 import Screen from "../ui/Screen";
 import Select from "../ui/Select";
@@ -887,7 +888,7 @@ export const Petitions: React.FC = () => {
       <div className={styles.layout}>
         {/* Left sidebar: hairline-divided petitions list */}
         <div className={styles.sidebarCol}>
-          <Card>
+          <Card className={styles.panelCard}>
             <div className={styles.cardHeader}>
               <div className={styles.cardTitleRow}>
                 <h2 className={styles.cardTitle}>
@@ -985,7 +986,7 @@ export const Petitions: React.FC = () => {
           {selectedPetition ? (
             <>
               {/* 1. Petition header & details */}
-              <Card>
+              <Card className={styles.panelCard}>
                 <div className={styles.cardHeader}>
                   <div className={styles.cardTitleRow}>
                     <h2 className={styles.petitionTitle}>{selectedPetition.title}</h2>
@@ -1143,7 +1144,7 @@ export const Petitions: React.FC = () => {
               </Card>
 
               {/* 2. Sign Petition card */}
-              <Card>
+              <Card className={styles.panelCard}>
                 <div className={styles.cardHeader}>
                   <div className={styles.cardTitleRow}>
                     <h3 className={styles.cardTitle}>
@@ -1305,17 +1306,20 @@ export const Petitions: React.FC = () => {
                         {t("petitions.canonicalMemoLabel", { defaultValue: "Canonical Shielded Memo" })}
                       </span>
                       <div className={styles.memoCodeStrip}>
-                        <CopyInline
-                          value={ownershipState.memo}
-                          label={t("petitions.copyMemo", { defaultValue: "Copy canonical memo" })}
-                          mono
-                          note={t("petitions.copiedMemo", { defaultValue: "Signature memo copied" })}
-                        />
+                        <MixnetField variant="obsidian" density="compact" className={styles.memoFieldCanvas} />
+                        <div className={styles.memoStripInner}>
+                          <CopyInline
+                            value={ownershipState.memo}
+                            label={t("petitions.copyMemo", { defaultValue: "Copy canonical memo" })}
+                            mono
+                            note={t("petitions.copiedMemo", { defaultValue: "Signature memo copied" })}
+                          />
+                        </div>
                       </div>
                       <span className={styles.sigDetailNote}>
                         {t("petitions.sendAmountHint", {
                           amount: PETITION_SIGN_AMOUNT_ZEC,
-                          defaultValue: `Shielded send amount: ${PETITION_SIGN_AMOUNT_ZEC} ZEC to the petition Unified Address. Zingo's Send confirmation screen will review and sign the real transaction.`,
+                          defaultValue: `Shielded send amount: ${PETITION_SIGN_AMOUNT_ZEC} ZEC to the petition Unified Address. Zeno's Send confirmation screen will review and sign the real transaction.`,
                         })}
                       </span>
                     </div>
@@ -1396,7 +1400,7 @@ export const Petitions: React.FC = () => {
 
               {/* 3. Detected on-chain wallet transfers matching this petition */}
               {unrecordedTransfers.length > 0 && (
-                <Card>
+                <Card className={styles.panelCard}>
                   <div className={styles.cardHeader}>
                     <div className={styles.cardTitleRow}>
                       <h3 className={styles.cardTitle}>
@@ -1448,7 +1452,7 @@ export const Petitions: React.FC = () => {
               )}
 
               {/* 4. Editorial Verifiable Signature Ledger */}
-              <Card>
+              <Card className={styles.panelCard}>
                 <div className={styles.cardHeader}>
                   <div className={styles.cardTitleRow}>
                     <h3 className={styles.cardTitle}>
@@ -1649,7 +1653,7 @@ export const Petitions: React.FC = () => {
                               <span className={styles.fieldLabelSmall}>
                                 {t("petitions.col.memo", { defaultValue: "Canonical Memo" })}
                               </span>
-                              <code className={styles.monoCode}>{sig.memo}</code>
+                              <code className={styles.sigMemoCode}>{sig.memo}</code>
                             </div>
                           </div>
 
@@ -1738,7 +1742,7 @@ export const Petitions: React.FC = () => {
               </Card>
 
               {/* 5. Honest Trust Model info box */}
-              <Card>
+              <Card className={styles.panelCard}>
                 <div className={styles.cardHeader}>
                   <div className={styles.cardTitleRow}>
                     <h3 className={styles.cardTitle}>
@@ -1771,12 +1775,12 @@ export const Petitions: React.FC = () => {
                   </div>
                   <div className={styles.trustItem}>
                     <span className={styles.trustItemTitle}>
-                      {t("petitions.trustAppTitle", { defaultValue: "What Zingo PC Checks Locally" })}
+                      {t("petitions.trustAppTitle", { defaultValue: "What Zeno Checks Locally" })}
                     </span>
                     <p className={styles.trustItemBody}>
                       {t("petitions.trustAppBody", {
                         defaultValue:
-                          "Before signing, Zingo checks that your active wallet controls the signer's resolved UA (check_my_address), verifies SHA-256 petitionId integrity, and blocks duplicate signatures across case and .zcash/.zec variants.",
+                          "Before signing, Zeno checks that your active wallet controls the signer's resolved UA (check_my_address), verifies SHA-256 petitionId integrity, and blocks duplicate signatures across case and .zcash/.zec variants.",
                       })}
                     </p>
                   </div>
@@ -1784,7 +1788,7 @@ export const Petitions: React.FC = () => {
               </Card>
             </>
           ) : (
-            <Card>
+            <Card className={styles.panelCard}>
               <EmptyState
                 icon={ScrollTextIcon}
                 title={t("petitions.selectPromptTitle", { defaultValue: "Select or create a petition" })}
@@ -1913,7 +1917,7 @@ export const Petitions: React.FC = () => {
           <p className={styles.subtitle}>
             {t("petitions.exportModalHelp", {
               defaultValue:
-                "Share this JSON proof bundle with another Zingo PC user or reviewer. They can import it and independently re-verify every ZNS name over Nym.",
+                "Share this JSON proof bundle with another Zeno user or reviewer. They can import it and independently re-verify every ZNS name over Nym.",
             })}
           </p>
           <TextArea

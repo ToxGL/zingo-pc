@@ -45,32 +45,29 @@
 }
 
 .primary {
-  background: #eff2f7;
-  color: #121317;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  background: #121317;
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(18, 19, 23, 0.14);
 }
 
 .primary:hover:not(:disabled) {
-  background: #f8f9fc;
+  background: #262830;
+  box-shadow: 0 3px 10px rgba(18, 19, 23, 0.18);
 }
 
 .nym {
-  background: var(--bg-nym);
-  color: #121317;
-  box-shadow:
-    inset 0 0 0 1px rgba(52, 211, 153, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  background: #121317;
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(18, 19, 23, 0.14);
 }
 
 .nym svg {
-  color: #0e9f6e;
+  color: #34d399;
 }
 
 .nym:hover:not(:disabled) {
-  background: #f8f9fc;
-  box-shadow:
-    inset 0 0 0 1px rgba(52, 211, 153, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  background: #23262e;
+  box-shadow: 0 3px 10px rgba(18, 19, 23, 0.18);
 }
 
 .primary:disabled,
@@ -86,10 +83,11 @@
 
 .danger {
   background: var(--bg-danger);
+  color: #ffffff;
 }
 
 .danger:hover:not(:disabled) {
-  background: #f68a90;
+  background: #9f1224;
 }
 
 .danger:disabled {
@@ -98,20 +96,20 @@
 }
 
 .secondary {
-  background: #212226;
-  border-color: var(--bottom-sheet-border);
+  background: rgba(183, 191, 217, 0.14);
+  border-color: rgba(18, 19, 23, 0.08);
   color: var(--fg-default);
 }
 
 .secondary:hover:not(:disabled) {
-  background: #282a30;
-  border-color: var(--border-focus);
+  background: #eef1f6;
+  border-color: rgba(18, 19, 23, 0.14);
 }
 
 .secondary:disabled {
-  background: #1b1c20;
+  background: #f4f5f8;
   border-color: var(--border-subtle);
-  color: var(--fg-muted);
+  color: var(--fg-accent-disabled);
 }
 
 .quiet,
@@ -135,7 +133,7 @@
 }
 
 .text:hover:not(:disabled) {
-  color: #a8c7fa;
+  color: #1d4ed8;
   background: var(--bg-view-only-subtle);
 }
 
@@ -197,9 +195,9 @@
 
 .chip {
   padding: var(--space-4) var(--space-12);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid rgba(18, 19, 23, 0.09);
   border-radius: var(--radius-pill);
-  background: #1b1c20;
+  background: #ffffff;
   color: var(--fg-muted);
   font-family: var(--font-sans);
   font-size: var(--text-xs);
@@ -214,14 +212,14 @@
 }
 
 .chip:hover {
-  background: #212226;
-  border-color: var(--bottom-sheet-border);
+  background: #f3f5f9;
+  border-color: rgba(18, 19, 23, 0.16);
   color: var(--fg-default);
 }
 
 .chipOn,
 .chipOn:hover {
-  border-color: var(--border-focus);
-  background: #2f3034;
-  color: var(--fg-default);
+  border-color: #121317;
+  background: #121317;
+  color: #ffffff;
 }

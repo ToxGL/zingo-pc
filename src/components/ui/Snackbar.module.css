@@ -1,4 +1,4 @@
-/* Info toast: quiet raised obsidian surface at the bottom right. */
+/* Info toast: crisp obsidian micro-island at the bottom right. */
 .host {
   position: fixed;
   right: var(--space-24);
@@ -10,13 +10,13 @@
 .snackbar {
   max-width: 360px;
   padding: var(--space-8) var(--space-16);
-  border: 1px solid var(--bottom-sheet-border);
-  border-radius: var(--radius-md);
-  background: #212226;
-  box-shadow: var(--shadow-overlay);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-pill);
+  background: #121317;
+  box-shadow: 0 12px 32px rgba(18, 19, 23, 0.2);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
-  color: var(--fg-default);
+  color: #f8f9fc;
   animation: snackbarIn var(--duration-fast) var(--ease-out);
 }
 

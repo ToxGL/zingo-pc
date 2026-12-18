@@ -1,4 +1,4 @@
-/* ZNS Name-Holder Petitions — Antigravity-inspired obsidian-slate architectural styling. */
+/* ZNS Name-Holder Petitions — Zeno Light Ceramic & Obsidian-Island architectural styling. */
 
 .headAside {
   display: flex;
@@ -48,6 +48,18 @@
 
 .nymReadyAction svg {
   color: var(--fg-nym);
+}
+
+/* ---------- Floating ceramic panels over live light MixnetField canvas ---------- */
+
+.panelCard {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(18, 19, 23, 0.07);
+  border-radius: 20px;
+  box-shadow:
+    0 1px 2px rgba(18, 19, 23, 0.03),
+    0 8px 24px rgba(18, 19, 23, 0.03);
+  backdrop-filter: blur(6px);
 }
 
 /* ---------- Split layout ---------- */
@@ -172,19 +184,19 @@
 }
 
 .petitionItem:hover {
-  background: var(--bg-muted-subtle);
-  border-radius: var(--radius-sm);
+  background: #F7F8FB;
+  border-radius: 10px;
 }
 
 .petitionItemActive {
-  background: #212226;
+  background: #F3F5F9;
   border-bottom-color: transparent;
-  border-radius: var(--radius-sm);
-  box-shadow: inset 2px 0 0 #eff2f7;
+  border-radius: 10px;
+  box-shadow: inset 2.5px 0 0 #121317;
 }
 
 .petitionItemActive:hover {
-  background: #26272c;
+  background: #ECEFF6;
 }
 
 .petitionItemTitle {
@@ -284,11 +296,17 @@
 .copyValueWrap {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   max-width: 100%;
 }
 
 .copyValueWrap > button {
   max-width: calc(100% + 8px);
+}
+
+.copyValueWrap > button > span:first-child {
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .bannerGap {
@@ -389,10 +407,10 @@
 .verifiedPanel {
   margin-top: var(--space-16);
   padding: var(--space-16);
-  background: #141519;
-  border: 1px solid var(--bottom-sheet-border);
-  border-left: 2px solid var(--fg-accent);
-  border-radius: var(--radius-md);
+  background: #F8F9FC;
+  border: 1px solid rgba(18, 19, 23, 0.08);
+  border-left: 2.5px solid #0D7A56;
+  border-radius: 14px;
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
@@ -422,14 +440,60 @@
 .memoPreview {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: 6px;
 }
 
+/* Signature Obsidian Cryptographic Memo Strip */
 .memoCodeStrip {
-  padding: var(--space-8) var(--space-12);
-  border-radius: var(--radius-sm);
-  background: var(--bg-canvas);
-  border: 1px solid var(--border-subtle);
+  position: relative;
+  overflow: hidden;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #121317;
+  color: #F2F5FA;
+  color-scheme: only dark;
+  border: 1px solid rgba(18, 19, 23, 0.9);
+  box-shadow:
+    0 4px 14px rgba(18, 19, 23, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.memoFieldCanvas {
+  opacity: 0.52;
+  z-index: 0;
+}
+
+.memoStripInner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+}
+
+.memoStripInner button {
+  width: 100%;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 2px 4px;
+  text-align: left;
+  color: #F2F5FA;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.memoStripInner button:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.memoStripInner button:focus-visible {
+  outline-color: #60A5FA;
+}
+
+.memoStripInner button svg {
+  color: #FFFFFF;
 }
 
 .fieldLabelSmall {
@@ -445,6 +509,19 @@
   font-size: var(--text-xs);
   line-height: 1.5;
   color: var(--fg-default);
+  word-break: break-all;
+}
+
+.sigMemoCode {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--fg-default);
+  background: #F6F7FA;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 5px 10px;
   word-break: break-all;
 }
 
@@ -667,6 +744,13 @@
 
 .hiddenFileInput {
   display: none;
+}
+
+@media (forced-colors: active) {
+  .petitionItemActive {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

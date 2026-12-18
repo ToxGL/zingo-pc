@@ -217,7 +217,11 @@ const NameResult: React.FC<NameResultProps> = ({ lookup, contact, onPick }) => {
       aria-label={`Pay ${lookup.name}`}
       onClick={() => onPick(lookup.name, lookup.address)}
       className={`${styles.nameResult} ${styles.nameResultButton} ${
-        verdict?.status === "address-mismatch" ? styles.nameResultDanger : ""
+        verdict?.status === "address-mismatch"
+          ? styles.nameResultDanger
+          : verdict?.status === "verified-match"
+            ? styles.nameResultVerified
+            : ""
       }`}
     >
       {body}

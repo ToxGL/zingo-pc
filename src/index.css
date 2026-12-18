@@ -4,9 +4,9 @@
   box-sizing: border-box;
 }
 
-/* Native controls (selects, the search field's clear button, scrollbars) drawn for a dark page. */
+/* Native controls (selects, the search field's clear button, scrollbars) drawn for a light ceramic page. */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html {
@@ -39,12 +39,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2f3034;
+  background: rgba(18, 19, 23, 0.16);
   border-radius: var(--radius-pill);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #45474d;
+  background: rgba(18, 19, 23, 0.28);
 }
 
 h2 {

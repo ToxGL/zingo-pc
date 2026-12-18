@@ -32,15 +32,16 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
+  gap: 10px;
   min-width: 0;
 }
 
 .brandMark {
   flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-sm);
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  filter: drop-shadow(0 1px 2px rgba(18, 19, 23, 0.14));
 }
 
 .brandText {
@@ -50,17 +51,17 @@
 }
 
 .brandWord {
-  font-size: var(--text-md);
-  line-height: var(--leading-md);
+  font-size: 17px;
+  line-height: 20px;
   font-weight: var(--weight-semibold);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.025em;
   color: var(--fg-default);
   white-space: nowrap;
 }
 
 .brandVersion {
   font-size: var(--text-2xs);
-  line-height: var(--leading-2xs);
+  line-height: 14px;
   color: var(--fg-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -87,18 +88,22 @@
   text-decoration: none;
   transition:
     background-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
+    color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .item:hover {
-  background: var(--bg-muted-subtle);
+  background: rgba(18, 19, 23, 0.045);
   color: var(--fg-default);
 }
 
 .itemActive {
-  background: #212226;
+  background: #ffffff;
   color: var(--fg-default);
   font-weight: var(--weight-semibold);
+  box-shadow:
+    0 1px 2px rgba(18, 19, 23, 0.06),
+    0 0 0 1px rgba(18, 19, 23, 0.05);
 }
 
 .itemActive::before {
@@ -107,10 +112,9 @@
   left: 0;
   top: var(--space-8);
   bottom: var(--space-8);
-  width: 2px;
+  width: 2.5px;
   border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
-  background: #eff2f7;
-  opacity: 0.9;
+  background: #121317;
 }
 
 .itemActive .itemIcon {
@@ -144,11 +148,11 @@
   margin-left: auto;
   padding: 1px 7px;
   border-radius: var(--radius-pill);
-  background: #2f3034;
+  background: #121317;
   font-size: var(--text-2xs);
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
-  color: var(--fg-default);
+  color: #ffffff;
 }
 
 .bottom {
@@ -161,17 +165,20 @@
 }
 
 .status {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: var(--space-8);
   width: 100%;
-  padding: var(--space-8) var(--space-12);
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  background: var(--bg-surface);
+  padding: 9px var(--space-12);
+  border: 1px solid rgba(18, 19, 23, 0.07);
+  border-radius: 12px;
+  background: #ffffff;
   color: var(--fg-default);
   font-family: var(--font-sans);
   text-align: left;
+  box-shadow: 0 1px 2px rgba(18, 19, 23, 0.03);
 }
 
 .rail .status {
@@ -183,15 +190,23 @@
   cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out);
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .statusButton:hover {
-  background: #212226;
-  border-color: var(--bottom-sheet-border);
+  background: #f2f4f8;
+  border-color: rgba(18, 19, 23, 0.14);
+}
+
+.nymFieldCanvas {
+  opacity: 0.72;
+  z-index: 0;
 }
 
 .dot {
+  position: relative;
+  z-index: 1;
   flex: none;
   width: 7px;
   height: 7px;
@@ -200,6 +215,8 @@
 }
 
 .statusText {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -227,18 +244,26 @@
   background: var(--fg-accent);
 }
 
-.ok .nymDot {
-  background: var(--fg-nym);
+/* Signature obsidian focal island for active Nym Mixnet privacy engine */
+.nymButton.ok {
+  border-color: rgba(18, 19, 23, 0.9);
+  background: #121317;
+  color: #f8f9fc;
+  box-shadow: 0 4px 14px rgba(18, 19, 23, 0.14);
 }
 
-.nymButton.ok {
-  border-color: var(--border-subtle);
-  background: var(--bg-surface);
+.nymButton.ok .nymDot {
+  background: #34d399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22);
+}
+
+.nymButton.ok .statusSub {
+  color: #a6aebc;
 }
 
 .nymButton.ok:hover {
-  background: #212226;
-  border-color: var(--bottom-sheet-border);
+  background: #1d1f26;
+  border-color: #2c2f3a;
 }
 
 .warn {
@@ -260,7 +285,7 @@
 
 .err {
   border-color: var(--border-danger);
-  background: #211619;
+  background: #fff5f6;
 }
 
 .err .dot {

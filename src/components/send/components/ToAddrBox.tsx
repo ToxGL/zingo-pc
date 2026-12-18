@@ -592,7 +592,9 @@ const ToAddrBox = ({
               ? styles.profilePreviewDanger
               : liveVerdict.status === "unverified-profile" || liveVerdict.status === "mixnet-wait"
                 ? styles.profilePreviewWarning
-                : ""
+                : liveVerdict.status === "verified-match"
+                  ? styles.profilePreviewVerified
+                  : ""
           }`}
         >
           {liveVerdict.status === "mixnet-wait" ? (

@@ -1,6 +1,5 @@
-/* The app frame: the sidebar, and a column holding the background-sync strip
-   over the current screen. Only the screen scrolls, so the sidebar's status
-   lines stay in sight. */
+/* The app frame: the sidebar, and a luminous ceramic column hosting our subtle
+   cursor-reactive shielded lattice beneath the scrollable screen. */
 .frame {
   display: flex;
   height: 100vh;
@@ -9,14 +8,20 @@
 }
 
 .mainColumn {
+  position: relative;
   display: flex;
   flex-direction: column;
   flex: 1;
   min-width: 0;
+  overflow: hidden;
+  background: var(--bg-canvas);
 }
 
 .main {
+  position: relative;
+  z-index: 1;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  background: transparent;
 }

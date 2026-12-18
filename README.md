@@ -1,4 +1,4 @@
-# Zingo PC × Zcash Name System (ZNS) over Nym Mixnet
+# Zeno — Zingo PC × Zcash Name Service (ZNS) over Nym Mixnet
 
 > **Zcash Build Weekend Submission — Primary Challenge:** *Integrating Zcash Names into Zingo* (*Zingo × Zcash Name Service Challenge*)
 >
@@ -41,7 +41,11 @@ Zcash delivers strong on-chain financial privacy through Orchard and Sapling shi
 
 ### Verified UI Walkthrough (Production Electron + SES + LavaMoat Build)
 
-All 7 screenshots below are genuine 1279×792 captures of the compiled production `zingo-pc` Electron app (`build/` + `build/preload.js`, SES 2.3.0 & LavaMoat Compartments active) featuring our obsidian-slate visual redesign inspired by `antigravity.google` with offline CSP-safe **`Google Sans Flex`** & **`Google Sans Code`** variable fonts (zero external font CDN requests):
+All 8 screenshots below are genuine 1279×792 captures of the compiled production **Zeno** (`zingo-pc` fork) Electron app (`build/` + `build/preload.js`, SES 2.3.0 & LavaMoat Compartments active) featuring our **Light Ceramic & Obsidian-Island** design system, custom ceramic origami Z-shield app icon, interactive cursor-reactive **`MixnetField`** orbital lattice canvas, and offline CSP-safe **`Google Sans Flex`** & **`Google Sans Code`** variable fonts (zero external font CDN requests):
+
+#### 0. Zeno Light Ceramic Workspace & Live Nym Mixnet Island
+![Zeno Dashboard — Light Ceramic Workspace and Obsidian Nym Island](./docs/screenshots/screenshot-dashboard.png)
+*Zeno desktop workspace powered by ZingoLib: ceramic alabaster canvas with subtle cursor-reactive `MixnetField` filaments, crisp monochrome pill controls, custom origami Z-shield icon, and a tactile obsidian `Mixnet ready` privacy engine island.*
 
 #### Integration #2 — Payment History Reverse Lookup over Nym
 ![Payment History ZNS Reverse Lookup via Nym](./docs/screenshots/screenshot-history-zns.png)
@@ -49,14 +53,14 @@ All 7 screenshots below are genuine 1279×792 captures of the compiled productio
 
 #### Integration #3 — Zcash.me Profile Verification & Address-Mismatch Guardrail
 ![SendConfirmModal Verified Zcash.me Profile Card](./docs/screenshots/screenshot-send-zcashme-verified.png)
-*Brushed-obsidian Recipient Identity & Verification Card in `SendConfirmModal`: inline `Verified on Zcash.me · ZNS Active` status, HTTPS-sanitized social chips, privacy-preserving initials fallback in Mixnet Mode, alabaster primary CTA, and `Fetched via Nym Mixnet` indicator.*
+*Light ceramic Recipient Identity & Verification Card in `SendConfirmModal` framed with a warm champagne-emerald aura: inline `Verified on Zcash.me · ZNS Active` status, HTTPS-sanitized social chips, privacy-preserving initials fallback in Mixnet Mode, solid obsidian primary CTA, and `Fetched via Nym Mixnet` indicator.*
 
 ![SendConfirmModal Red Address Mismatch Guardrail](./docs/screenshots/screenshot-send-zcashme-mismatch.png)
 *Unified red Address Mismatch Warning card comparing the on-chain ZNS address vs. the `zcash.me` directory address, disabling Confirm until the user checks the explicit acknowledgment box — fitting cleanly inside a 792px viewport with zero scrollbar clipping.*
 
 #### Integration #4 — In-App ZNS Registration & Wallet Naming
 ![ZnsRegisterModal Step 1 Availability over Nym](./docs/screenshots/screenshot-zns-register-step1.png)
-*`WalletSwitcher` ZNS entry point and `ZnsRegisterModal` Step 1 borderless progress rail + brushed-obsidian Zcash Name Identity Pass (`satoshi2026.zcash`, Available via Nym, exact USD pricing tiers).*
+*`WalletSwitcher` ZNS entry point and `ZnsRegisterModal` Step 1 borderless progress rail + tactile light-ceramic Zcash Name Identity Pass (`satoshi2026.zcash`, Available via Nym, exact USD pricing tiers, obsidian CTA).*
 
 ![ZnsRegisterModal Step 4 Claim Review & Send Handoff](./docs/screenshots/screenshot-zns-register-review.png)
 *Step 4 review showing the canonical `ZNS:claim:1y:...` memo in `Google Sans Code`, ZNS Mint Treasury address, `tabular-nums` ZEC estimate, optional wallet rename toggle, and `Back` / alabaster `Continue to Send` footer fitting cleanly inside 792px.*
@@ -332,12 +336,12 @@ node scripts/verify-nym-zns-e2e.js
 - **Zcash.me Profile Verification & Send Flow (`src/utils/` & `src/components/send/`):** Added `src/utils/zcashMe.{ts,test.ts}`; updated `NameResult.tsx`, `ToAddrBox.{tsx,test.tsx}`, `SendConfirmModal.{tsx,module.css,test.tsx}`, `Send.{tsx,module.css,test.tsx}`, `src/components/send/index.ts`.
 - **In-App ZNS Registration & Wallet Naming (`src/components/znsRegister/` & `src/components/walletBar/`):** Added `ZnsRegisterModal.{tsx,module.css,test.tsx}`, `index.ts`; updated `WalletSwitcher.{tsx,module.css,test.tsx}`, `RenameWalletModal.tsx`.
 - **Verifiable ZNS Name-Holder Petitions (`src/components/petitions/`):** Added `petitionLogic.ts`, `Petitions.{tsx,module.css,test.tsx}`, `index.ts`.
-- **App Integration, Design System, i18n, Jest Config & Documentation:** Updated `DESIGN.md`, `src/theme/tokens.css`, `src/index.{css,tsx}`, `src/App.css`, `src/components/ui/{Button,Field,Overlay,Snackbar,Surface}.module.css`, `src/components/sideBar/Sidebar.{tsx,module.css,test.tsx}`, `src/constants/routes.json`, `src/root/Routes.tsx`, `src/i18n/{translations/en.json,translations/ru.json,I18nProvider.test.tsx}`, `package.json`, `README.md`; added `src/theme/fonts.css`, `src/assets/fonts/{GoogleSansFlex,GoogleSansCode}-{latin,latin-ext}.woff2`, `docs/UPSTREAM_README.md`, and 7 verified screenshots in `docs/screenshots/`.
+- **App Integration, Zeno Light Ceramic Design System, `MixnetField`, App Icon, i18n & Documentation:** Updated `DESIGN.md`, `src/theme/tokens.css`, `src/index.{css,tsx}`, `src/App.css`, `public/index.html`, `src/components/ui/{Button,Field,Overlay,Snackbar,Surface}.module.css`, `src/components/sideBar/Sidebar.{tsx,module.css,test.tsx}`, `src/constants/routes.json`, `src/root/Routes.{tsx,module.css}`, `src/i18n/{translations/en.json,translations/ru.json,I18nProvider.test.tsx}`, `package.json`, `.gitattributes`, `README.md`; added `src/components/ui/MixnetField.{tsx,module.css}` (cursor-reactive shielded orbital lattice canvas), `src/assets/img/zeno-icon.png` (and updated `src/assets/img/logobig.png` & `resources/icon.png`), `src/theme/fonts.css`, `src/assets/fonts/{GoogleSansFlex,GoogleSansCode}-{latin,latin-ext}.woff2`, `docs/UPSTREAM_README.md`, and 8 verified screenshots in `docs/screenshots/`.
 
 ### AI Assistance Disclosure (Per `zingolib/AI_POLICY.md`)
 - **AI Tools Used:** **Antigravity (Google DeepMind, Gemini 4 Neon)** assisted with architecture design, Rust/TypeScript implementation, unit/integration/security test authoring, code review checks, and documentation drafting.
 - **Human-in-the-Loop Ownership:** Emir (`@ToxGL`) directed all requirements, reviewed the architecture, privacy boundaries, diffs, tests, and verified builds, and takes full responsibility for understanding and maintaining all submitted code.
-- **Strict Media Policy Compliance:** **Zero AI-generated media** (no AI-generated images, illustrations, avatars, voiceovers, or video) is included anywhere in the repositories, documentation, or demo video — adhering strictly to `zingolib/AI_POLICY.md`. All 7 screenshots in `docs/screenshots/` are genuine live captures of the running production Electron application.
+- **Transparent Media & Asset Disclosure:** The `ToxGL/zingolib` Rust repository contains **zero AI-generated media** (strictly complying with `zingolib/AI_POLICY.md`). In the `ToxGL/zingo-pc` hackathon fork, the custom Zeno ceramic origami Z-shield desktop app icon (`src/assets/img/zeno-icon.png`, `src/assets/img/logobig.png`, `resources/icon.png`) was designed using **Nano Banana (Google DeepMind image generation)** and cropped/masked locally. All 8 screenshots in `docs/screenshots/` are genuine live captures of the compiled production Electron application, and the demo video is a genuine human screen recording.
 
 ---
 

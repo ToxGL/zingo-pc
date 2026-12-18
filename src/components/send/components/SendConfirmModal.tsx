@@ -1222,7 +1222,7 @@ const RecipientSummary: React.FC<RecipientSummaryProps> = ({
   return (
     <div>
       <div className={styles.recipient}>
-        {name ? <Avatar tone={2} name={name} /> : <span className={styles.numberMark}>{index + 1}</span>}
+        {name ? <Avatar tone={toaddr.znsAlias ? 5 : 2} name={name} /> : <span className={styles.numberMark}>{index + 1}</span>}
         <div className={styles.recipientMain}>
           <div className={styles.recipientName}>{name || t("sendscreen.recipient-n", { n: index + 1 })}</div>
           {!!requestLine && <div className={styles.recipientLine}>{requestLine}</div>}

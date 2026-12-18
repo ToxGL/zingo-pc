@@ -39,6 +39,7 @@ import { AddressBook, AddressbookImpl } from "../components/addressBook";
 import { bookWithTags, readAddressTags, writeAddressTags } from "../components/addressBook/AddressbookImpl";
 import OwnSwapTags from "../components/swap/OwnSwapTags";
 import { Sidebar } from "../components/sideBar";
+import MixnetField from "../components/ui/MixnetField";
 import { SyncAllBanner, SyncAllWallets } from "../components/syncAllWallets";
 import { SeedBackup } from "../components/seedBackup";
 import { SyncAllContext, SyncAllRun, useAutoSyncAll, useSyncAllRun } from "../syncAll";
@@ -1031,6 +1032,7 @@ const AppRoutes: React.FC = () => {
             )}
 
             <div className={styles.mainColumn}>
+              <MixnetField variant="light" density="full" />
               {/* Over every screen, so a run in the background is in sight wherever
                   the user is. Not on its own detail screen, which says all of it
                   and more. */}

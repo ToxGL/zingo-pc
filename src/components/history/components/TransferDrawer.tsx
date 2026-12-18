@@ -281,7 +281,7 @@ const TransferDrawer: React.FC<TransferDrawerProps> = ({
         {sent && contact ? (
           <div className={styles.heroAvatar}>{contactAvatar("large")}</div>
         ) : (
-          <div className={styles.heroIcon}>
+          <div className={styles.heroEmblem}>
             <Icon icon={KIND_ICON[vt.type]} size="token-lg" />
           </div>
         )}

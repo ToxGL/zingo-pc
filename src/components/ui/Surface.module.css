@@ -1,14 +1,17 @@
 .card {
-  background: var(--bg-surface);
-  border: 1px solid var(--bottom-sheet-border);
-  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
   padding: var(--space-20);
+  box-shadow:
+    0 1px 2px rgba(18, 19, 23, 0.03),
+    0 6px 20px rgba(18, 19, 23, 0.03);
 }
 
 .inset {
-  background: #141519;
+  background: #f5f6fa;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: 14px;
   padding: var(--space-12) var(--space-16);
 }
 
@@ -158,7 +161,7 @@ button.row:hover {
 }
 
 .bannerDanger {
-  background: #211619;
+  background: #fff5f6;
   border-color: var(--border-danger);
 }
 
@@ -167,8 +170,8 @@ button.row:hover {
 }
 
 .bannerInfo {
-  background: #1b1c20;
-  border-color: var(--bottom-sheet-border);
+  background: #f5f6fa;
+  border-color: var(--border-subtle);
 }
 
 .bannerInfo > svg {
@@ -286,11 +289,11 @@ button.row:hover {
 .segmented {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
   padding: 3px;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid rgba(18, 19, 23, 0.07);
   border-radius: var(--radius-pill);
-  background: #141519;
+  background: rgba(244, 245, 249, 0.92);
 }
 
 .segment {
@@ -323,17 +326,21 @@ button.row:hover {
 }
 
 .segmentOn {
-  background: #282a30;
-  color: var(--fg-default);
-  box-shadow: inset 0 1px 0 rgba(248, 249, 252, 0.06);
+  background: #121317;
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(18, 19, 23, 0.16);
+}
+
+.segmentOn:hover {
+  color: #ffffff;
 }
 
 .detailList {
   margin: 0;
   padding: var(--space-4) var(--space-16);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  background: #141519;
+  border-radius: 14px;
+  background: #f8f9fc;
 }
 
 .detailRow {
@@ -399,10 +406,10 @@ button.row:hover {
 
 .screenTitle {
   margin: 0;
-  font-size: var(--text-xl);
-  line-height: var(--leading-xl);
-  font-weight: var(--weight-semibold);
-  letter-spacing: -0.02em;
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 450;
+  letter-spacing: -0.025em;
   color: var(--fg-default);
 }
 

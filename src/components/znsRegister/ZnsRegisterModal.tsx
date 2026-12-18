@@ -28,6 +28,7 @@ import { Checkbox } from "../ui/Choice";
 import CopyInline from "../ui/CopyInline";
 import { DetailList, DetailRow } from "../ui/DetailList";
 import Icon from "../ui/Icon";
+import MixnetField from "../ui/MixnetField";
 import styles from "./ZnsRegisterModal.module.css";
 
 /** Canonical ZNS name pattern: 1–62 lowercase ASCII alphanumeric characters. */
@@ -741,7 +742,8 @@ const ZnsRegisterModal = ({ onClose, renameWallet, isOpen = true, initialName = 
                 <span className={styles.resultName}>{availability.name}.zcash</span>
                 <div className={styles.resultMetaRow}>
                   <span className={styles.statusTaken}>
-                    {t("znsRegister.status-taken", { defaultValue: "Taken" })}
+                    <span className={`${styles.statusDot} ${styles.statusDotWarn}`} aria-hidden="true" />
+                    <span>{t("znsRegister.status-taken", { defaultValue: "Taken" })}</span>
                   </span>
                   <span className={styles.contextSep} aria-hidden="true">
                     ·
@@ -1177,6 +1179,7 @@ const ZnsRegisterModal = ({ onClose, renameWallet, isOpen = true, initialName = 
               stack
               value={
                 <div className={styles.memoBox}>
+                  <MixnetField variant="obsidian" density="compact" className={styles.memoFieldCanvas} />
                   <code className={styles.memoCode}>{claim.memo}</code>
                   <div className={styles.memoActions}>
                     <CopyInline

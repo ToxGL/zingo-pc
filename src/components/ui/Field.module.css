@@ -28,7 +28,7 @@
   padding: 0 var(--space-12);
   border: 1px solid var(--bottom-sheet-border);
   border-radius: var(--radius-md);
-  background: #131418;
+  background: #ffffff;
   color: var(--fg-default);
   font-family: var(--font-sans);
   font-size: var(--text-body);
@@ -52,7 +52,7 @@
 
 .input:focus {
   border-color: var(--focus-ring);
-  box-shadow: 0 0 0 3px rgba(138, 180, 248, 0.14);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13);
 }
 
 .input:disabled {
@@ -67,7 +67,7 @@
 .invalid,
 .invalid:focus {
   border-color: var(--border-danger);
-  box-shadow: 0 0 0 3px rgba(242, 114, 121, 0.14);
+  box-shadow: 0 0 0 3px rgba(185, 28, 46, 0.13);
 }
 
 .mono {
@@ -152,7 +152,7 @@ select.input {
   margin: 0;
   flex-shrink: 0;
   border: 1.5px solid var(--border-muted);
-  background: #131418;
+  background: #ffffff;
   cursor: inherit;
   transition:
     background-color var(--duration-fast) var(--ease-out),
@@ -164,8 +164,8 @@ select.input {
 }
 
 .checkbox:checked {
-  border-color: #eff2f7;
-  background: #eff2f7;
+  border-color: #121317;
+  background: #121317;
 }
 
 .checkbox:checked::after {
@@ -173,7 +173,7 @@ select.input {
   width: 4px;
   height: 8px;
   margin-top: -2px;
-  border: solid #121317;
+  border: solid #ffffff;
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
@@ -183,7 +183,7 @@ select.input {
 }
 
 .radio:checked {
-  border-color: #eff2f7;
+  border-color: #121317;
 }
 
 .radio::after {
@@ -191,7 +191,7 @@ select.input {
   width: var(--space-8);
   height: var(--space-8);
   border-radius: var(--radius-pill);
-  background: #eff2f7;
+  background: #121317;
   transform: scale(0);
   transition: transform var(--duration-fast) var(--ease-out);
 }
@@ -263,7 +263,7 @@ select.input {
   padding: 0 var(--space-12) 0 32px;
   border: 1px solid var(--bottom-sheet-border);
   border-radius: var(--radius-pill);
-  background: #131418;
+  background: #ffffff;
   color: var(--fg-default);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
@@ -284,5 +284,5 @@ select.input {
 
 .searchInput:focus {
   border-color: var(--focus-ring);
-  box-shadow: 0 0 0 3px rgba(138, 180, 248, 0.14);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13);
 }

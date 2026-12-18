@@ -1,100 +1,102 @@
 /*
- * The design tokens of Zingo PC. DESIGN.md at the repository root explains
- * when to use each one, and its front matter mirrors this file
+ * The design tokens of Zeno (powered by ZingoLib). DESIGN.md at the repository
+ * root explains when to use each one, and its front matter mirrors this file
  * (src/theme/tokens.test.ts fails when the two disagree).
  *
- * Obsidian-slate architectural palette with bundled Google Sans Flex +
- * Google Sans Code typography and WCAG AA verified contrast ratios.
+ * Light ceramic & obsidian-ink architectural palette inspired by clean
+ * weightless spatial craft, calibrated for a shielded Zcash + Nym privacy
+ * wallet with bundled Google Sans Flex + Google Sans Code typography and
+ * WCAG AA verified contrast ratios.
  */
 :root {
   /* Surfaces */
-  --bg-canvas: #121317;
-  --bg-surface: #18191D;
-  --bg-chrome: #15161A;
-  --bottom-sheet-border: #E6EAF01F;
-  --border-focus: #E6EAF038;
-  --border-subtle: #E6EAF014;
-  --bg-scrim: #0A0B0EB8;
+  --bg-canvas: #FFFFFF;
+  --bg-surface: #F7F8FB;
+  --bg-chrome: #F6F7FA;
+  --bottom-sheet-border: #1213171A;
+  --border-focus: #12131733;
+  --border-subtle: #1213170F;
+  --bg-scrim: #12131738;
 
   /* Text and neutrals */
-  --fg-default: #F8F9FC;
-  --fg-muted: #959CA8;
-  --fg-option-icon: #B2BBC5;
-  --border-muted: #45474D;
-  --bg-muted: #2F3034;
-  --bg-muted-subtle: #E6EAF00F;
+  --fg-default: #121317;
+  --fg-muted: #5C616D;
+  --fg-option-icon: #5C616D;
+  --border-muted: #C8CDD8;
+  --bg-muted: #EBEEF4;
+  --bg-muted-subtle: #1213170A;
 
-  /* Accent (unified architectural emerald) */
-  --fg-accent: #34D399;
-  --border-accent: #34D39952;
-  --bg-accent: #34D399;
-  --bg-accent-subtle: #34D3991A;
-  --fg-on-accent: #121317;
-  --fg-accent-disabled: #6B7280;
-  --border-accent-disabled: #E6EAF01F;
-  --bg-accent-disabled: #26282E;
+  /* Accent (refined pine-emerald semantic ink + obsidian primary controls) */
+  --fg-accent: #0D7A56;
+  --border-accent: #0D7A5638;
+  --bg-accent: #121317;
+  --bg-accent-subtle: #0D7A5612;
+  --fg-on-accent: #FFFFFF;
+  --fg-accent-disabled: #9AA0AD;
+  --border-accent-disabled: #12131712;
+  --bg-accent-disabled: #ECEEF3;
 
   /* Status */
-  --fg-syncing: #E6C46A;
-  --border-syncing: #E6C46A4D;
-  --fg-scan-pending: #6EE7B7;
-  --fg-warning: #F5B041;
-  --border-warning: #F5B04145;
-  --bg-warning: #221D14;
-  --bg-warning-subtle: #F5B0411A;
-  --fg-danger: #F27279;
-  --border-danger: #F272794D;
-  --bg-danger: #F27279;
-  --bg-danger-subtle: #F2727918;
+  --fg-syncing: #9A6008;
+  --border-syncing: #9A600838;
+  --fg-scan-pending: #0D7A56;
+  --fg-warning: #9A6008;
+  --border-warning: #B4530938;
+  --bg-warning: #FFFBEB;
+  --bg-warning-subtle: #B4530914;
+  --fg-danger: #B91C2E;
+  --border-danger: #B91C2E3D;
+  --bg-danger: #B91C2E;
+  --bg-danger-subtle: #B91C2E12;
 
   /* Special roles */
-  --fg-view-only: #8AB4F8;
-  --bg-view-only-subtle: #8AB4F81A;
-  --bg-nym: #EFF2F7;
-  --fg-nym: #34D399;
-  --bg-nym-subtle: #34D39918;
-  --bg-switch-nym: #34D399;
-  --bg-switch-nym-deep: #1E9E70;
+  --fg-view-only: #2563EB;
+  --bg-view-only-subtle: #2563EB12;
+  --bg-nym: #121317;
+  --fg-nym: #0D7A56;
+  --bg-nym-subtle: #0D7A5612;
+  --bg-switch-nym: #0D7A56;
+  --bg-switch-nym-deep: #095C40;
 
   /* Switch */
-  --bg-switch-off: #45474D;
-  --bg-switch-on-deep: #1E9E70;
-  --fg-switch-thumb: #F8F9FC;
+  --bg-switch-off: #CBD0DA;
+  --bg-switch-on-deep: #095C40;
+  --fg-switch-thumb: #FFFFFF;
 
   /* Price moves */
-  --fg-price-up: #34D399;
-  --fg-price-down: #F27279;
+  --fg-price-up: #0D7A56;
+  --fg-price-down: #B91C2E;
 
   /* Pools */
-  --fg-orchard: #67B7C2;
-  --border-orchard: #67B7C238;
-  --bg-orchard: #141E22;
-  --fg-sapling: #8CC98A;
-  --border-sapling: #8CC98A38;
-  --bg-sapling: #161F19;
-  --fg-ironwood: #D9BA8C;
-  --border-ironwood: #D9BA8C38;
-  --bg-ironwood: #201B15;
-  --fg-transparent: #E6C46A;
-  --bg-transparent: #E6C46A1A;
+  --fg-orchard: #0F6B7A;
+  --border-orchard: #0F6B7A30;
+  --bg-orchard: #EFF9FB;
+  --fg-sapling: #1D7344;
+  --border-sapling: #1D734430;
+  --bg-sapling: #F0FAF4;
+  --fg-ironwood: #8A5A1A;
+  --border-ironwood: #8A5A1A30;
+  --bg-ironwood: #FCF7EE;
+  --fg-transparent: #9A6008;
+  --bg-transparent: #B4530912;
 
   /* Brand and fixed colours */
-  --bg-sprout-pot: #5A3A1E;
-  --fg-swap-kit-mark: #F8F9FC;
+  --bg-sprout-pot: #8A5A1A;
+  --fg-swap-kit-mark: #121317;
   --fg-qr-ink: #121317;
   --bg-qr-paper: #FFFFFF;
 
   /* Categories (contact avatars, chart series, ZNS identity) */
-  --fg-category-1: #34D399;
-  --bg-category-1: #34D3991A;
-  --fg-category-2: #8AB4F8;
-  --bg-category-2: #8AB4F81A;
-  --fg-category-3: #E6C46A;
-  --bg-category-3: #E6C46A1A;
-  --fg-category-4: #F27279;
-  --bg-category-4: #F272791A;
-  --fg-category-5: #A3B8FA;
-  --bg-category-5: #A3B8FA1A;
+  --fg-category-1: #0D7A56;
+  --bg-category-1: #0D7A5614;
+  --fg-category-2: #2563EB;
+  --bg-category-2: #2563EB14;
+  --fg-category-3: #9A6008;
+  --bg-category-3: #9A600814;
+  --fg-category-4: #B91C2E;
+  --bg-category-4: #B91C2E14;
+  --fg-category-5: #3B49DF;
+  --bg-category-5: #3B49DF12;
 
   /* Fonts: bundled local variable sans + code faces */
   --font-sans: "Google Sans Flex", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
@@ -186,7 +188,7 @@
   --avatar-medium-size: 36px;
   --insight-bar-height: 5px;
   --progress-height: 6px;
-  --shadow-overlay: 0 24px 64px #00000099;
+  --shadow-overlay: 0 20px 60px #1213171F;
 
   /* Motion: mobile's durations and curves, plus the desktop-only ones */
   --duration-instant: 120ms;
@@ -202,7 +204,7 @@
   --ease-linear: linear;
 
   /* Keyboard focus */
-  --focus-ring: #8AB4F8;
+  --focus-ring: #2563EB;
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
 }
