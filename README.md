@@ -28,7 +28,7 @@
 
 ## <img src="docs/readme/icons/shield.svg" width="28" align="top" alt="" /> What Is Zeno
 
-**Zeno** is a **Zcash Build Weekend** submission for the **Integrating Zcash Names into Zingo** (*Zingo × Zcash Name Service*) challenge and **Category VI: Developer Tools & Infrastructure** — built by **Emir (`@ToxGL`)** under the [MIT License](./LICENSE) across both Zcash **Mainnet** and **Testnet (TAZ)**.
+**Zeno** is a **Zcash Build Weekend** submission for the **Integrating Zcash Names into Zingo** (*Zingo × Zcash Name Service*) challenge and **Category II: Identity, Access & Communication** — built by **Emir (`@ToxGL`)** under the [MIT License](./LICENSE) across both Zcash **Mainnet** and **Testnet (TAZ)**.
 
 Zcash shielded pools (Orchard & Sapling) protect transaction amounts, addresses, and memos on-chain, yet clearnet HTTPS queries to name resolvers and profile directories still leak your IP address and social graph. Zeno closes that gap end-to-end across **all 5/5 challenge integrations** by extending [`ToxGL/zingolib`](https://github.com/ToxGL/zingolib) (`feat/nym-http-post` @ [`1d7196e91db228b631f440a175dc6c873b3c9021`](https://github.com/ToxGL/zingolib/commit/1d7196e91db228b631f440a175dc6c873b3c9021), pinned directly in `native/Cargo.toml`) with fail-closed HTTPS `POST` over Nym `4.0.0`, and building private reverse lookup, Zcash.me identity verification, in-app ZNS registration, and verifiable name-holder petitions directly into a hardened, Liquid Glass desktop wallet.
 
@@ -398,7 +398,7 @@ The folded-glass silk backdrop and anti-banding micro-grain are baked once per r
 </table>
 
 <i>“Shielded value deserves shielded metadata.”</i><br/>
-<sub>Built for the <b>Zcash Build Weekend</b> — Integrating Zcash Names into Zingo Challenge &amp; Category VI: Developer Tools &amp; Infrastructure</sub>
+<sub>Built for the <b>Zcash Build Weekend</b> — Integrating Zcash Names into Zingo Challenge &amp; Category II: Identity, Access &amp; Communication</sub>
 
 </div>
 
