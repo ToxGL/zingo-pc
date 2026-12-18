@@ -28,7 +28,7 @@
 
 ## <img src="docs/readme/icons/shield.svg" width="28" align="top" alt="" /> What Is Zeno
 
-**Zeno** is a **Zcash Build Weekend** submission for the **Integrating Zcash Names into Zingo** (*Zingo × Zcash Name Service*) challenge — built by **Emir (`@ToxGL`)** under the [MIT License](./LICENSE) across both Zcash **Mainnet** and **Testnet (TAZ)**.
+**Zeno** is a **Zcash Build Weekend** submission for the **Integrating Zcash Names into Zingo** (*Zingo × Zcash Name Service*) challenge and **Category VI: Developer Tools & Infrastructure** — built by **Emir (`@ToxGL`)** under the [MIT License](./LICENSE) across both Zcash **Mainnet** and **Testnet (TAZ)**.
 
 Zcash shielded pools (Orchard & Sapling) protect transaction amounts, addresses, and memos on-chain, yet clearnet HTTPS queries to name resolvers and profile directories still leak your IP address and social graph. Zeno closes that gap end-to-end across **all 5/5 challenge integrations** by extending [`ToxGL/zingolib`](https://github.com/ToxGL/zingolib) (`feat/nym-http-post` @ [`1d7196e91db228b631f440a175dc6c873b3c9021`](https://github.com/ToxGL/zingolib/commit/1d7196e91db228b631f440a175dc6c873b3c9021), pinned directly in `native/Cargo.toml`) with fail-closed HTTPS `POST` over Nym `4.0.0`, and building private reverse lookup, Zcash.me identity verification, in-app ZNS registration, and verifiable name-holder petitions directly into a hardened, Liquid Glass desktop wallet.
 
@@ -360,7 +360,7 @@ The folded-glass silk backdrop and anti-banding micro-grain are baked once per r
 <li><b><code>ToxGL/zingolib</code> (<code>feat/nym-http-post</code> @ <code>1d7196e91db228b631f440a175dc6c873b3c9021</code>):</b> Unified HTTPS <code>GET</code>/<code>POST</code> over Nym in <code>crates/netutils</code> + lock-safe <code>LightClient::network_access()</code> / <code>nym_http_{get,post}</code> in <code>crates/zingolib</code> (+774/-28 lines, 9 files).</li>
 <li><b><code>ToxGL/zingo-pc</code> (<code>feat/zns-nym-integration</code>):</b> Lock-free Neon bindings (<code>native/src/lib.rs</code>, <code>lock_discipline_tests.rs</code>), fail-closed Electron IPC (<code>public/{znsNymTransport,zcashMeClient,znsPetitionsStore}.js</code>), live Nym E2E harness (<code>scripts/verify-nym-zns-e2e.js</code>), History reverse lookup, Zcash.me verification &amp; mismatch guardrail, 4-step ZNS registration &amp; wallet naming, Verifiable Petitions, custom zero-overlap <code>LiquidMenuBar</code>, 3-tier Liquid Glass design system + <code>MixnetField</code>, offline fonts, and 304 EN/RU i18n keys.</li>
 <li><b>AI Assistance Disclosure:</b> Models in <b>Antigravity</b> assisted with architecture, Rust/TypeScript implementation, UI design, tests, and documentation. Emir (<code>@ToxGL</code>) directed requirements, reviewed all work, verified builds, and maintains the submitted repositories.</li>
-<li><b>Demo Video:</b> Submitted via the Zcash Build Weekend portal (live screen capture of the working application).</li>
+<li><b>Demo Video:</b> Submitted via the Zcash Build Weekend Telegram topic (<a href="https://t.me/zcashkz/595"><code>t.me/zcashkz/595</code></a>) and linked on <code>buildz.cash/submit</code>.</li>
 </ul>
 </details>
 
@@ -382,7 +382,7 @@ The folded-glass silk backdrop and anti-banding micro-grain are baked once per r
 </table>
 
 <i>“Shielded value deserves shielded metadata.”</i><br/>
-<sub>Built for the <b>Zcash Build Weekend</b> — Integrating Zcash Names into Zingo Challenge</sub>
+<sub>Built for the <b>Zcash Build Weekend</b> — Integrating Zcash Names into Zingo Challenge &amp; Category VI: Developer Tools &amp; Infrastructure</sub>
 
 </div>
 
