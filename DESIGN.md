@@ -2,95 +2,95 @@
 version: alpha
 name: Zingo PC
 description: >-
-  The design system of Zingo PC, the Zcash desktop wallet. It shares
-  zingo-mobile's colours and roles and adds what a desktop window needs:
-  a denser type scale, wider spacing steps, keyboard focus and hover.
+  The design system of Zingo PC, the Zcash desktop wallet. It pairs an
+  obsidian-slate neutral hierarchy with bundled Google Sans Flex and
+  Google Sans Code typography, alabaster primary actions, and a single
+  disciplined emerald semantic accent.
 # Values mirror src/theme/tokens.css; src/theme/tokens.test.ts fails when
-# the two disagree. Colours come from zingo-mobile's app/theme/tokens.ts:
-# change them there first, then here and in tokens.css in the same commit.
+# the two disagree.
 colors:
   # Surfaces
-  bgCanvas: "#060B12"
-  bgSurface: "#031124"
-  bgChrome: "#031124"
-  bottomSheetBorder: "#05234C"
-  borderFocus: "#0B3A75"
-  borderSubtle: "#FFFFFF0F"
-  bgScrim: "#02060C9E"
+  bgCanvas: "#121317"
+  bgSurface: "#18191D"
+  bgChrome: "#15161A"
+  bottomSheetBorder: "#E6EAF01F"
+  borderFocus: "#E6EAF038"
+  borderSubtle: "#E6EAF014"
+  bgScrim: "#0A0B0EB8"
   # Text and neutrals
-  fgDefault: "#D3E2F8"
-  fgMuted: "#8DA0B8"
-  fgOptionIcon: "#B1BBC5"
-  borderMuted: "#4A6487"
-  bgMuted: "#8DA0B8"
-  bgMutedSubtle: "#8DA0B81F"
-  # Accent (the one green)
-  fgAccent: "#149D05"
-  borderAccent: "#149D05"
-  bgAccent: "#149D05"
-  bgAccentSubtle: "#149D051F"
-  fgOnAccent: "#060B12"
-  fgAccentDisabled: "#16700B"
-  borderAccentDisabled: "#0D540C"
-  bgAccentDisabled: "#0D540C"
+  fgDefault: "#F8F9FC"
+  fgMuted: "#959CA8"
+  fgOptionIcon: "#B2BBC5"
+  borderMuted: "#45474D"
+  bgMuted: "#2F3034"
+  bgMutedSubtle: "#E6EAF00F"
+  # Accent (unified architectural emerald)
+  fgAccent: "#34D399"
+  borderAccent: "#34D39952"
+  bgAccent: "#34D399"
+  bgAccentSubtle: "#34D3991A"
+  fgOnAccent: "#121317"
+  fgAccentDisabled: "#6B7280"
+  borderAccentDisabled: "#E6EAF01F"
+  bgAccentDisabled: "#26282E"
   # Status
-  fgSyncing: "#EBFF5A"
-  borderSyncing: "#EBFF5A"
-  fgScanPending: "#5DBB4C"
-  fgWarning: "#F99D00"
-  borderWarning: "#65491C"
-  bgWarning: "#1E1A10"
-  bgWarningSubtle: "#F99D001F"
-  fgDanger: "#E5484D"
-  borderDanger: "#E5484D"
-  bgDanger: "#E5484D"
-  bgDangerSubtle: "#E5484D1F"
+  fgSyncing: "#E6C46A"
+  borderSyncing: "#E6C46A4D"
+  fgScanPending: "#6EE7B7"
+  fgWarning: "#F5B041"
+  borderWarning: "#F5B04145"
+  bgWarning: "#221D14"
+  bgWarningSubtle: "#F5B0411A"
+  fgDanger: "#F27279"
+  borderDanger: "#F272794D"
+  bgDanger: "#F27279"
+  bgDangerSubtle: "#F2727918"
   # Special roles
-  fgViewOnly: "#8FB4E6"
-  bgViewOnlySubtle: "#8FB4E61F"
-  bgNym: "#07FF94"
-  fgNym: "#07FF94"
-  bgNymSubtle: "#07FF941F"
-  bgSwitchNym: "#14E76F"
-  bgSwitchNymDeep: "#049959"
+  fgViewOnly: "#8AB4F8"
+  bgViewOnlySubtle: "#8AB4F81A"
+  bgNym: "#EFF2F7"
+  fgNym: "#34D399"
+  bgNymSubtle: "#34D39918"
+  bgSwitchNym: "#34D399"
+  bgSwitchNymDeep: "#1E9E70"
   # Switch
-  bgSwitchOff: "#7E7E7E"
-  bgSwitchOnDeep: "#0A4004"
-  fgSwitchThumb: "#FFFFFF"
+  bgSwitchOff: "#45474D"
+  bgSwitchOnDeep: "#1E9E70"
+  fgSwitchThumb: "#F8F9FC"
   # Price moves
-  fgPriceUp: "#3CC52A"
-  fgPriceDown: "#F2878A"
+  fgPriceUp: "#34D399"
+  fgPriceDown: "#F27279"
   # Pools
-  fgOrchard: "#4E8E96"
-  borderOrchard: "#2E5E66"
-  bgOrchard: "#0B1D26"
-  fgSapling: "#8DBF7A"
-  borderSapling: "#314533"
-  bgSapling: "#141D1C"
-  fgIronwood: "#E4C28F"
-  borderIronwood: "#5A4630"
-  bgIronwood: "#241A12"
+  fgOrchard: "#67B7C2"
+  borderOrchard: "#67B7C238"
+  bgOrchard: "#141E22"
+  fgSapling: "#8CC98A"
+  borderSapling: "#8CC98A38"
+  bgSapling: "#161F19"
+  fgIronwood: "#D9BA8C"
+  borderIronwood: "#D9BA8C38"
+  bgIronwood: "#201B15"
   fgTransparent: "#E6C46A"
-  bgTransparent: "#E6C46A1F"
+  bgTransparent: "#E6C46A1A"
   # Brand and fixed colours
   bgSproutPot: "#5A3A1E"
-  fgSwapKitMark: "#FFFFFF"
-  fgQrInk: "#060B12"
+  fgSwapKitMark: "#F8F9FC"
+  fgQrInk: "#121317"
   bgQrPaper: "#FFFFFF"
-  # Categories (contact avatars, chart series)
-  fgCategory1: "#149D05"
-  bgCategory1: "#149D051F"
-  fgCategory2: "#8FB4E6"
-  bgCategory2: "#8FB4E61F"
+  # Categories (contact avatars, chart series, ZNS identity)
+  fgCategory1: "#34D399"
+  bgCategory1: "#34D3991A"
+  fgCategory2: "#8AB4F8"
+  bgCategory2: "#8AB4F81A"
   fgCategory3: "#E6C46A"
-  bgCategory3: "#E6C46A1F"
-  fgCategory4: "#F07A86"
-  bgCategory4: "#F07A861F"
-  fgCategory5: "#B79CF2"
-  bgCategory5: "#B79CF21F"
+  bgCategory3: "#E6C46A1A"
+  fgCategory4: "#F27279"
+  bgCategory4: "#F272791A"
+  fgCategory5: "#A3B8FA"
+  bgCategory5: "#A3B8FA1A"
 fonts:
-  sans: "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, system-ui, sans-serif"
-  mono: "\"SF Mono\", ui-monospace, Menlo, Consolas, monospace"
+  sans: "\"Google Sans Flex\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif"
+  mono: "\"Google Sans Code\", \"SF Mono\", ui-monospace, Menlo, Consolas, monospace"
 typography:
   2xs: { fontSize: "11px", lineHeight: "16px" }
   xs: { fontSize: "12px", lineHeight: "16px" }
@@ -103,8 +103,8 @@ typography:
   hero: { fontSize: "36px", lineHeight: "40px" }
 weights:
   regular: "400"
-  semibold: "600"
-  bold: "700"
+  semibold: "500"
+  bold: "600"
 spacing:
   4: "4px"
   8: "8px"
@@ -132,7 +132,7 @@ sizes:
   iconSm: "14px"
   iconMd: "16px"
   iconLg: "20px"
-  iconStroke: "1.85"
+  iconStroke: "1.65"
   modalWidth: "480px"
   drawerWidth: "400px"
   summaryWidth: "306px"
@@ -166,7 +166,7 @@ sizes:
   insightBarHeight: "5px"
   tooltipWidth: "280px"
   progressHeight: "6px"
-  shadowOverlay: "0 24px 64px #000000B3"
+  shadowOverlay: "0 24px 64px #00000099"
 motion:
   durationInstant: "120ms"
   durationFast: "140ms"
@@ -180,7 +180,7 @@ motion:
   easeIn: "cubic-bezier(0.4, 0, 1, 1)"
   easeLinear: "linear"
 focus:
-  ring: "#8FB4E6"
+  ring: "#8AB4F8"
   ringWidth: "2px"
   ringOffset: "2px"
 ---

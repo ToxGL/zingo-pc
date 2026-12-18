@@ -34,7 +34,6 @@ import {
   MailIcon,
   ScanLineIcon,
   ShieldAlertIcon,
-  ShieldIcon,
   SquareArrowOutUpRightIcon,
   Trash2Icon,
   TriangleAlertIcon,
@@ -598,9 +597,13 @@ const ToAddrBox = ({
         >
           {liveVerdict.status === "mixnet-wait" ? (
             <div className={styles.profilePreviewMeta}>
-              <Badge tone="warning" icon={ShieldIcon}>
-                {t("zcashme.waiting-nym", { defaultValue: "Waiting for Nym" })}
-              </Badge>
+              <span className={`${styles.inlineMetaItem} ${styles.inlineMetaWarn}`}>
+                <span className={styles.warnDot} aria-hidden="true" />
+                <span>{t("zcashme.waiting-nym", { defaultValue: "Waiting for Nym" })}</span>
+              </span>
+              <span className={styles.inlineMetaSep} aria-hidden="true">
+                ·
+              </span>
               <span>
                 {t("zcashme.live-mixnet-wait", {
                   defaultValue: "Zcash.me profile verification will run once Nym mixnet connects.",
@@ -616,30 +619,39 @@ const ToAddrBox = ({
                   </span>
                   <span className={styles.profilePreviewHandle}>@{liveVerdict.profile.username}</span>
                 </div>
-                <span className={styles.nameBadges}>
+                <span className={styles.nameInlineMeta}>
                   {liveVerdict.status === "verified-match" && (
-                    <Badge tone="accent" icon={BadgeCheckIcon}>
-                      {t("zcashme.verified-badge", { defaultValue: "Verified on Zcash.me" })}
-                    </Badge>
+                    <span className={`${styles.inlineMetaItem} ${styles.inlineMetaAccent}`}>
+                      <Icon icon={BadgeCheckIcon} size="sm" />
+                      <span>{t("zcashme.verified-badge", { defaultValue: "Verified on Zcash.me" })}</span>
+                    </span>
                   )}
                   {liveVerdict.status === "unverified-profile" && (
-                    <Badge tone="warning" icon={TriangleAlertIcon}>
-                      {t("zcashme.unverified-badge", { defaultValue: "Unverified Address" })}
-                    </Badge>
+                    <span className={`${styles.inlineMetaItem} ${styles.inlineMetaWarn}`}>
+                      <Icon icon={TriangleAlertIcon} size="sm" />
+                      <span>{t("zcashme.unverified-badge", { defaultValue: "Unverified Address" })}</span>
+                    </span>
                   )}
                   {liveVerdict.status === "address-mismatch" && (
-                    <Badge tone="danger" icon={ShieldAlertIcon}>
-                      {t("zcashme.mismatch-badge", { defaultValue: "Address Mismatch Warning" })}
-                    </Badge>
+                    <span className={`${styles.inlineMetaItem} ${styles.inlineMetaDanger}`}>
+                      <Icon icon={ShieldAlertIcon} size="sm" />
+                      <span>{t("zcashme.mismatch-badge", { defaultValue: "Address Mismatch Warning" })}</span>
+                    </span>
                   )}
-                  <Badge
-                    tone={liveVerdict.transport === "nym" ? "nym" : "muted"}
-                    icon={liveVerdict.transport === "nym" ? ShieldIcon : GlobeIcon}
-                  >
-                    {liveVerdict.transport === "nym"
-                      ? t("zcashme.route-nym-short", { defaultValue: "Nym" })
-                      : t("zcashme.route-clearnet-short", { defaultValue: "Clearnet" })}
-                  </Badge>
+                  <span className={styles.inlineMetaSep} aria-hidden="true">
+                    ·
+                  </span>
+                  {liveVerdict.transport === "nym" ? (
+                    <span className={`${styles.inlineMetaItem} ${styles.inlineMetaNym}`}>
+                      <span className={styles.nymDot} aria-hidden="true" />
+                      <span>{t("zcashme.route-nym-short", { defaultValue: "Nym" })}</span>
+                    </span>
+                  ) : (
+                    <span className={styles.inlineMetaItem}>
+                      <Icon icon={GlobeIcon} size="sm" />
+                      <span>{t("zcashme.route-clearnet-short", { defaultValue: "Clearnet" })}</span>
+                    </span>
+                  )}
                 </span>
               </div>
               {liveVerdict.profile.links.length > 0 && (

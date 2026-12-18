@@ -41,32 +41,32 @@ Zcash delivers strong on-chain financial privacy through Orchard and Sapling shi
 
 ### Verified UI Walkthrough (Production Electron + SES + LavaMoat Build)
 
-All 7 screenshots below are genuine 1279×792 captures of the compiled production `zingo-pc` Electron app (`build/` + `build/preload.js`, SES 2.3.0 & LavaMoat Compartments active):
+All 7 screenshots below are genuine 1279×792 captures of the compiled production `zingo-pc` Electron app (`build/` + `build/preload.js`, SES 2.3.0 & LavaMoat Compartments active) featuring our obsidian-slate visual redesign inspired by `antigravity.google` with offline CSP-safe **`Google Sans Flex`** & **`Google Sans Code`** variable fonts (zero external font CDN requests):
 
 #### Integration #2 — Payment History Reverse Lookup over Nym
 ![Payment History ZNS Reverse Lookup via Nym](./docs/screenshots/screenshot-history-zns.png)
-*Counterparty UAs automatically resolve to ZNS names (`yoshi.zcash`, `alice.zcash +1`, `bob.zcash`) with explicit Nym route pills, Transfer Drawer Zcash Name details, and searchable ZNS names.*
+*Counterparty UAs automatically resolve to ZNS names (`yoshi.zcash · Nym`, `alice.zcash +1 · Nym`, `bob.zcash · Nym`) with quiet inline Nym indicators, unclipped 2-row filter bar, crisp unblurred table rows beside the Transfer Drawer, and searchable ZNS names.*
 
 #### Integration #3 — Zcash.me Profile Verification & Address-Mismatch Guardrail
 ![SendConfirmModal Verified Zcash.me Profile Card](./docs/screenshots/screenshot-send-zcashme-verified.png)
-*Recipient Identity & Verification Card in `SendConfirmModal`: `Verified on Zcash.me`, `ZNS Active`, HTTPS-sanitized social links, privacy-preserving initials fallback in Mixnet Mode, and `Fetched via Nym Mixnet` indicator.*
+*Brushed-obsidian Recipient Identity & Verification Card in `SendConfirmModal`: inline `Verified on Zcash.me · ZNS Active` status, HTTPS-sanitized social chips, privacy-preserving initials fallback in Mixnet Mode, alabaster primary CTA, and `Fetched via Nym Mixnet` indicator.*
 
 ![SendConfirmModal Red Address Mismatch Guardrail](./docs/screenshots/screenshot-send-zcashme-mismatch.png)
-*Hard security guardrail when the on-chain ZNS address diverges from the `zcash.me` directory address: red warning banner comparing both addresses and disabling Confirm until the user checks the explicit acknowledgment box.*
+*Unified red Address Mismatch Warning card comparing the on-chain ZNS address vs. the `zcash.me` directory address, disabling Confirm until the user checks the explicit acknowledgment box — fitting cleanly inside a 792px viewport with zero scrollbar clipping.*
 
 #### Integration #4 — In-App ZNS Registration & Wallet Naming
 ![ZnsRegisterModal Step 1 Availability over Nym](./docs/screenshots/screenshot-zns-register-step1.png)
-*`WalletSwitcher` ZNS entry point and `ZnsRegisterModal` Step 1 live availability check over Nym (`satoshi2026.zcash` Available, exact USD pricing tiers).*
+*`WalletSwitcher` ZNS entry point and `ZnsRegisterModal` Step 1 borderless progress rail + brushed-obsidian Zcash Name Identity Pass (`satoshi2026.zcash`, Available via Nym, exact USD pricing tiers).*
 
 ![ZnsRegisterModal Step 4 Claim Review & Send Handoff](./docs/screenshots/screenshot-zns-register-review.png)
-*Step 4 review showing the canonical `ZNS:claim:1y:...` shielded memo, ZNS Mint Treasury address, live ZEC estimate, optional wallet rename toggle, and `Continue to Send` handoff into Zingo's real shielded Send screen.*
+*Step 4 review showing the canonical `ZNS:claim:1y:...` memo in `Google Sans Code`, ZNS Mint Treasury address, `tabular-nums` ZEC estimate, optional wallet rename toggle, and `Back` / alabaster `Continue to Send` footer fitting cleanly inside 792px.*
 
 #### Integration #5 — Verifiable ZNS Name-Holder Petitions
 ![ZNS Name-Holder Petitions Overview & Ownership Check](./docs/screenshots/screenshot-zns-petitions.png)
-*Dedicated `/petitions` view showing deterministic SHA-256 Petition ID, Nym-routed ZNS ownership verification against local wallet UAs, Zcash.me verified badges, and explicit Trust Model card.*
+*Dedicated `/petitions` split view with single-line 16-char SHA-256 Petition ID (`c2d55376b62f6730`), hairline list navigation, sole alabaster `+ New Petition` CTA, Nym-routed ZNS ownership check, and explicit Trust Model card.*
 
 ![ZNS Petitions Verifiable Signature Ledger](./docs/screenshots/screenshot-zns-petitions-ledger.png)
-*Verifiable Signature Ledger with normalized duplicate prevention, `Sign with Shielded Tx`, live Nym re-verification, and tamper-checked JSON proof export/import.*
+*Verified Ownership panel (`Sign with Shielded Tx` alabaster CTA) and hairline-divided Verifiable Signature Ledger with normalized duplicate prevention, live Nym re-verification, and tamper-checked JSON proof export/import.*
 
 ---
 
@@ -142,7 +142,7 @@ flowchart TD
 - **Recipient Identity Mismatch Guardrail:** If a ZNS alias resolves to address `A` while `zcash.me` lists address `B` (`A !== B`), `SendConfirmModal` blocks immediate confirmation with a prominent red `role="alert"` warning distinguishing both addresses and requiring explicit checkbox acknowledgment (reset on reopen).
 - **CSP, Avatar, SSRF & Link XSS Protection:** Zingo PC's strict Content Security Policy (`img-src 'self' data:`, `connect-src 'self'`) is preserved intact without widening — the renderer never performs direct clearnet fetches for remote `zcash.me` avatars. In Mixnet Mode, `zcashme:avatar` fails closed (`null`) rather than leaking the user's IP to image hosts, rendering a clean initials fallback; in explicit Clearnet mode, avatars are streamed with a hard byte cap (`<= 256 KiB`), non-SVG MIME enforcement, `redirect: "error"`, SSRF host blocking (rejecting `localhost`, `*.local`, `*.internal`, IPv4/IPv6/numeric literals), and a bounded allowlist (`MAX_ALLOWED_AVATARS = 256`). Profile strings strip control characters globally and render as plain React text (zero `dangerouslySetInnerHTML`), and `shell:openExternal` enforces `sanitizeHttpsUrl` (rejecting `http:`, `javascript:`, `data:`, `file:`, credentials, and control chars) at the IPC boundary.
 - **Petition Ownership, Deduplication & Tamper Rejection:** Signing requires (a) live Nym-routed `zns:resolve` (`{ fresh: true }`) matching a Unified Address actually controlled by the local wallet (`native.check_my_address` + `addressesUnified`), (b) canonical name normalization blocking duplicate signers (`Alice.ZEC` == `alice.zcash` == `alice`), and (c) handoff to Zingo's real shielded Send confirmation modal (zero mocked sends). `znsPetitionsStore.verify` checks the deterministic SHA-256 `petitionId` first and forces `status: "mismatch"` (`verifiedCount = 0`) if a petition file was tampered on disk.
-- **Hardened Renderer Execution:** SES `2.3.0` lockdown + LavaMoat webpack compartments protect the renderer process without requiring any LavaMoat policy relaxation.
+- **Hardened Renderer Execution & Offline Typography:** SES `2.3.0` lockdown + LavaMoat webpack compartments protect the renderer process without any policy relaxation. All UI fonts (`Google Sans Flex` & `Google Sans Code`, 4 local `.woff2` variable fonts, 268 KB total) are bundled locally under `src/assets/fonts/` and emitted to `build/static/media/*.woff2` — strictly obeying `default-src 'self'; font-src 'self'` with **0 external font CDN URLs** and **0 CSP relaxations**.
 
 #### 4. What Depends on Third Parties
 - **`zcash.me` Directory Server:** Provides off-chain profile metadata (display name, bio, social handles, `addressVerified` flag). Compromise of `zcash.me` could serve wrong profile metadata, which is why Zingo cross-checks `profile.address` against the on-chain ZNS-resolved address and warns loudly on any mismatch.
@@ -264,12 +264,12 @@ yarn script:build
 ```
 
 **Independently Verified JS/TS Results:**
-- **Full Jest suite:** **183/183 suites passed, 2259/2259 tests passed** (including IPC security/transport 44/44, ZNS & Payment History reverse lookup 179/179, Zcash.me & Send flow 210/210, ZNS Registration & WalletSwitcher 37/37, Petitions 25/25, Sidebar & I18n regression tests, and `src/utils/uris.test.js` loading final `src/native.node`)
+- **Full Jest suite:** **183/183 suites passed, 2,259/2,259 tests passed** (flag-free `CI=true node scripts/test.js --watchAll=false`, including IPC security/transport 44/44, ZNS & Payment History reverse lookup 179/179, Zcash.me & Send flow 210/210, ZNS Registration & WalletSwitcher 37/37, Petitions 25/25, Sidebar & I18n regression tests, `src/theme/tokens.test.ts` verifying 1:1 `tokens.css` <-> `DESIGN.md` parity, and `src/utils/uris.test.js` loading final `src/native.node`)
 - **`yarn lint:main`:** **0 errors**
-- **`NODE_ENV=production npx eslint --max-warnings=0`** (all touched TS/TSX/JS files): **0 errors, 0 warnings**
+- **`NODE_ENV=production npx eslint --max-warnings=0 . --ext .js,.jsx,.ts,.tsx`:** **0 errors, 0 warnings**
 - **`npx tsc --noEmit`:** **0 errors**
 - **i18n parity:** **304/304** new English & Russian keys verified (0 missing, 0 placeholder mismatches)
-- **Production build (`yarn script:build`):** Compiled cleanly with SES 2.3.0 + LavaMoat Compartments active; `cmp src/native.node build/native.node` verified byte-for-byte identical; production Electron boot smoke test under `xvfb-run` verified `hasMainBundle: true, hasSes: true, hasRendererError: false`
+- **Production build (`yarn script:build`) & CSP verification:** Compiled cleanly with SES 2.3.0 + LavaMoat Compartments active; all 4 offline `.woff2` variable fonts bundled locally under `build/static/media/` (**0 external font CDN URLs**, **0 CSP changes**); `cmp src/native.node build/native.node` verified byte-for-byte identical; untouched `build/electron.js` boot smoke test under `xvfb-run` verified `hasMainBundle: true, hasSes: true, hasRendererError: false` with `Google Sans Flex` and `Google Sans Code` loaded in `document.fonts`.
 
 ### 5.3 Reproducible Live Nym Mixnet End-to-End Verification Script
 
@@ -317,6 +317,7 @@ node scripts/verify-nym-zns-e2e.js
 | **Zingo PC** | `https://github.com/zingolabs/zingo-pc` | `feat/nym-4-in-process` (`v3.1.1`) | `aa1fa3ad3fae6a49f9e067193b63dcdf65a5908a` | MIT |
 | **ZNS Protocol / SDK** | `zcashname-sdk` / `github.com/zcashme/zns-resolver` | `0.12.0` installed / `0.19.0` protocol ref | `b5a1ccb78eafe4c3b360f98611906d128496bc08` *(ref)* | MIT |
 | **Nym SDK** | `nym-sdk` (`nymtech/nym`) | `=4.0.0` (via upstream `zl-netutils`) | crates.io `4.0.0` | Apache-2.0 |
+| **Offline Variable Fonts** | `Google Sans Flex` & `Google Sans Code` | Bundled local `.woff2` (`src/assets/fonts/`) | Static `.woff2` (268 KB) | SIL OFL 1.1 |
 
 ### Exact New Contributions Created for This Hackathon
 
@@ -331,7 +332,7 @@ node scripts/verify-nym-zns-e2e.js
 - **Zcash.me Profile Verification & Send Flow (`src/utils/` & `src/components/send/`):** Added `src/utils/zcashMe.{ts,test.ts}`; updated `NameResult.tsx`, `ToAddrBox.{tsx,test.tsx}`, `SendConfirmModal.{tsx,module.css,test.tsx}`, `Send.{tsx,module.css,test.tsx}`, `src/components/send/index.ts`.
 - **In-App ZNS Registration & Wallet Naming (`src/components/znsRegister/` & `src/components/walletBar/`):** Added `ZnsRegisterModal.{tsx,module.css,test.tsx}`, `index.ts`; updated `WalletSwitcher.{tsx,module.css,test.tsx}`, `RenameWalletModal.tsx`.
 - **Verifiable ZNS Name-Holder Petitions (`src/components/petitions/`):** Added `petitionLogic.ts`, `Petitions.{tsx,module.css,test.tsx}`, `index.ts`.
-- **App Integration, i18n, Jest Config & Documentation:** Updated `src/constants/routes.json`, `src/root/Routes.tsx`, `src/components/sideBar/Sidebar.{tsx,test.tsx}`, `src/i18n/{translations/en.json,translations/ru.json,I18nProvider.test.tsx}`, `package.json`, `README.md`; added `docs/UPSTREAM_README.md` and 7 verified screenshots in `docs/screenshots/`.
+- **App Integration, Design System, i18n, Jest Config & Documentation:** Updated `DESIGN.md`, `src/theme/tokens.css`, `src/index.{css,tsx}`, `src/App.css`, `src/components/ui/{Button,Field,Overlay,Snackbar,Surface}.module.css`, `src/components/sideBar/Sidebar.{tsx,module.css,test.tsx}`, `src/constants/routes.json`, `src/root/Routes.tsx`, `src/i18n/{translations/en.json,translations/ru.json,I18nProvider.test.tsx}`, `package.json`, `README.md`; added `src/theme/fonts.css`, `src/assets/fonts/{GoogleSansFlex,GoogleSansCode}-{latin,latin-ext}.woff2`, `docs/UPSTREAM_README.md`, and 7 verified screenshots in `docs/screenshots/`.
 
 ### AI Assistance Disclosure (Per `zingolib/AI_POLICY.md`)
 - **AI Tools Used:** **Antigravity (Google DeepMind, Gemini 4 Neon)** assisted with architecture design, Rust/TypeScript implementation, unit/integration/security test authoring, code review checks, and documentation drafting.

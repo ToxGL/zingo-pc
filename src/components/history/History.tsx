@@ -31,7 +31,6 @@ import SearchField from "../ui/SearchField";
 import { Switch } from "../ui/Choice";
 import Button from "../ui/Button";
 import AlertBanner from "../ui/AlertBanner";
-import { StatusPill } from "../ui/Badge";
 import { EmptyState } from "../ui/EmptyState";
 
 /** How many rows a page of history holds; Load more adds another. */
@@ -287,10 +286,12 @@ const History: React.FC<HistoryProps> = ({ resumeSwapDeposit }) => {
     );
   }
 
+  const drawerOpen: boolean = !!openItem && (!openSwap || !swapDetail);
+
   return (
     <Screen title={t("history.title")}>
       {!!fetchError?.error && <AlertBanner tone="danger">{`${fetchError.command}: ${fetchError.error}`}</AlertBanner>}
-      <div className={styles.toolbar}>
+      <div className={`${styles.toolbar} ${drawerOpen ? styles.toolbarDrawerOpen : ""}`}>
         <SearchField
           className={styles.search}
           label={t("history.search")}
@@ -301,30 +302,39 @@ const History: React.FC<HistoryProps> = ({ resumeSwapDeposit }) => {
             setShownCount(PAGE);
           }}
         />
-        <Segmented<Filter>
-          label={t("dashboard.filters")}
-          value={filter}
-          onChange={(next) => {
-            setFilter(next);
-            setShownCount(PAGE);
-          }}
-          options={[
-            { value: "all", label: t("history.filter-all") },
-            { value: "received", label: t("dashboard.filter-received") },
-            { value: "sent", label: t("dashboard.filter-sent") },
-            { value: "swap", label: t("history.filter-swaps") },
-            { value: "shield", label: t("history.filter-shield") },
-            { value: "memo", label: t("dashboard.filter-memos") },
-          ]}
-        />
+        <div className={styles.filters}>
+          <Segmented<Filter>
+            label={t("dashboard.filters")}
+            value={filter}
+            onChange={(next) => {
+              setFilter(next);
+              setShownCount(PAGE);
+            }}
+            options={[
+              { value: "all", label: t("history.filter-all") },
+              { value: "received", label: t("dashboard.filter-received") },
+              { value: "sent", label: t("dashboard.filter-sent") },
+              { value: "swap", label: t("history.filter-swaps") },
+              { value: "shield", label: t("history.filter-shield") },
+              { value: "memo", label: t("dashboard.filter-memos") },
+            ]}
+          />
+        </div>
         {(znsRouteMeta || hasSwaps) && (
           <div className={styles.toolbarEnd}>
             {znsRouteMeta && (
               <div className={styles.znsStatus} role="status" aria-live="polite">
-                <span className={styles.znsBadgeWrap} title={znsRouteMeta.tooltip}>
-                  <StatusPill tone={znsRouteMeta.tone} icon={znsRouteMeta.icon}>
-                    {znsRouteMeta.label}
-                  </StatusPill>
+                <span
+                  className={`${styles.znsStatusLabel} ${
+                    znsRouteMeta.tone === "nym"
+                      ? styles.znsStatusNym
+                      : znsRouteMeta.tone === "warning"
+                        ? styles.znsStatusWarn
+                        : styles.znsStatusMuted
+                  }`}
+                  title={znsRouteMeta.tooltip}
+                >
+                  {znsRouteMeta.label}
                 </span>
                 {znsRouteMeta.retryable && (
                   <button type="button" className={styles.znsRetry} onClick={() => znsReverse.refresh(false)}>

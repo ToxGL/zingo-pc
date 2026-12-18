@@ -1,28 +1,75 @@
-.headerMeta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-8);
-}
-
-.badges {
+/* Quiet inline context metadata bar below modal title (replaces stacked pills). */
+.contextMeta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-8);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--fg-muted);
 }
 
+.contextBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-weight: var(--weight-semibold);
+  color: var(--fg-category-5);
+}
+
+.contextSep {
+  color: var(--border-muted);
+  user-select: none;
+}
+
+.contextNetwork {
+  color: var(--fg-muted);
+  font-weight: var(--weight-regular);
+}
+
+.contextNetworkTest {
+  color: var(--fg-warning);
+  font-weight: var(--weight-semibold);
+}
+
+.contextTransport {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-muted);
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  background: var(--border-muted);
+}
+
+.statusDotNym {
+  background: var(--fg-nym);
+}
+
+.statusDotWarn {
+  background: var(--fg-warning);
+}
+
+.statusDotMuted {
+  background: var(--border-muted);
+}
+
+/* Minimalist horizontal progress rail (borderless container, quiet hairline divider). */
 .stepper {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-8);
   margin: 0;
-  padding: var(--space-4);
+  padding: 0 0 var(--space-8);
   list-style: none;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  background: var(--bg-canvas);
+  border: none;
+  border-bottom: 1px solid var(--border-subtle);
+  background: transparent;
 }
 
 .stepItem {
@@ -33,9 +80,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-4);
+  gap: var(--space-8);
   width: 100%;
-  padding: var(--space-4) var(--space-8);
+  padding: var(--space-4) var(--space-4);
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -43,64 +90,77 @@
   font-family: var(--font-sans);
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-regular);
   white-space: nowrap;
   cursor: default;
   transition:
-    background-color var(--duration-instant) var(--ease-emphasized),
-    color var(--duration-instant) var(--ease-emphasized);
+    background-color var(--duration-instant) var(--ease-out),
+    color var(--duration-instant) var(--ease-out);
 }
 
 .stepClickable {
   cursor: pointer;
-  color: var(--fg-default);
+  color: var(--fg-muted);
 }
 
 .stepClickable:hover {
   background: var(--bg-muted-subtle);
+  color: var(--fg-default);
 }
 
 .stepActive {
-  background: var(--bg-surface);
   color: var(--fg-default);
-  box-shadow: inset 0 0 0 1px var(--border-focus);
+  font-weight: var(--weight-semibold);
 }
 
 .stepNum {
   display: inline-grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-muted);
+  color: var(--fg-muted);
   font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
   line-height: 1;
+  transition:
+    background-color var(--duration-instant) var(--ease-out),
+    border-color var(--duration-instant) var(--ease-out),
+    color var(--duration-instant) var(--ease-out);
 }
 
 .stepActive .stepNum {
+  border-color: #EFF2F7;
+  background: #EFF2F7;
+  color: #121317;
+}
+
+.stepDone .stepNum {
   border-color: var(--border-accent);
   background: var(--bg-accent-subtle);
   color: var(--fg-accent);
 }
 
-.stepDone .stepNum {
-  border-color: var(--border-accent);
-  background: var(--bg-accent);
-  color: var(--fg-on-accent);
-}
-
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-12);
+  gap: var(--space-16);
 }
 
 .intro {
   margin: 0;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   color: var(--fg-muted);
+}
+
+.searchBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
 }
 
 .searchRow {
@@ -114,52 +174,101 @@
   min-width: 0;
 }
 
-.suffixHint {
-  font-family: var(--font-mono);
+.searchHelp {
+  margin: 0;
   font-size: var(--text-xs);
+  line-height: var(--leading-xs);
   color: var(--fg-muted);
-  padding-right: var(--space-8);
+}
+
+.searchHelpInvalid {
+  color: var(--fg-danger);
+}
+
+.suffixHint {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+  padding-right: var(--space-12);
   user-select: none;
 }
 
+/* Tactile Zcash Name Identity Pass (Step 1 availability result). */
 .resultCard {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
-  padding: var(--space-12) var(--space-16);
+  gap: var(--space-12);
+  padding: var(--space-16) 18px;
   border: 1px solid var(--bottom-sheet-border);
-  border-radius: var(--radius-md);
-  background: var(--bg-canvas);
+  border-radius: 14px;
+  background: linear-gradient(155deg, #1F222A 0%, #15171D 100%);
+  box-shadow: inset 0 1px 0 rgba(248, 249, 252, 0.08);
 }
 
 .resultAvailable {
-  border-color: var(--border-accent);
+  border-color: var(--bottom-sheet-border);
 }
 
 .resultTaken {
+  background: #16171C;
   border-color: var(--border-warning);
+  box-shadow: none;
 }
 
 .resultHead {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--space-8);
 }
 
 .resultName {
-  font-size: var(--text-md);
-  line-height: var(--leading-md);
-  font-weight: var(--weight-bold);
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
   color: var(--fg-default);
   word-break: break-all;
 }
 
-.resultSub {
-  margin: 0;
+.resultMetaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
+}
+
+.statusAvailable {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-weight: var(--weight-semibold);
+  color: var(--fg-accent);
+}
+
+.statusTaken {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-weight: var(--weight-semibold);
+  color: var(--fg-warning);
+}
+
+.routeInline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-muted);
+}
+
+.resultSub {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-variant-numeric: tabular-nums;
   color: var(--fg-muted);
 }
 
@@ -169,28 +278,37 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-8);
-  padding-top: var(--space-4);
+  padding-top: var(--space-8);
   border-top: 1px solid var(--border-subtle);
   font-size: var(--text-xs);
   color: var(--fg-muted);
 }
 
+/* Step 2 — Term & Pricing */
 .termSummary {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--space-8);
-  padding: var(--space-8) var(--space-12);
-  border-radius: var(--radius-md);
-  background: var(--bg-canvas);
-  border: 1px solid var(--border-subtle);
+  padding-bottom: var(--space-12);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.termSummaryMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-muted);
 }
 
 .termGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-8);
+  gap: var(--space-12);
 }
 
 .termCard {
@@ -198,26 +316,38 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-4);
-  padding: var(--space-12);
-  border: 1px solid var(--bottom-sheet-border);
+  padding: 14px var(--space-16);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  background: var(--bg-canvas);
+  background: #141519;
   color: var(--fg-default);
   font-family: var(--font-sans);
   text-align: left;
   cursor: pointer;
   transition:
-    border-color var(--duration-instant) var(--ease-emphasized),
-    background-color var(--duration-instant) var(--ease-emphasized);
+    border-color var(--duration-instant) var(--ease-out),
+    background-color var(--duration-instant) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
 }
 
 .termCard:hover {
   border-color: var(--border-focus);
+  background: #1B1C21;
+}
+
+.termCard:active {
+  transform: scale(0.985);
 }
 
 .termCardSelected {
-  border-color: var(--border-accent);
-  background: var(--bg-accent-subtle);
+  border-color: #EFF2F7;
+  background: #212226;
+  box-shadow: inset 0 0 0 1px rgba(239, 242, 247, 0.16);
+}
+
+.termCardSelected:hover {
+  border-color: #EFF2F7;
+  background: #212226;
 }
 
 .termCardTop {
@@ -234,21 +364,32 @@
   gap: var(--space-4);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   color: var(--fg-default);
 }
 
+.termBestTag {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--fg-accent);
+}
+
 .termUsd {
-  font-size: var(--text-lg);
-  line-height: var(--leading-lg);
-  font-weight: var(--weight-bold);
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
   color: var(--fg-default);
 }
 
 .termZec {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-variant-numeric: tabular-nums;
   color: var(--fg-muted);
 }
 
@@ -256,18 +397,20 @@
   margin: 0;
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
+  font-variant-numeric: tabular-nums;
   color: var(--fg-muted);
 }
 
+/* Step 3 — Target Address & Wallet Rename */
 .addressPreview {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-8);
-  padding: var(--space-8) var(--space-12);
+  padding: 10px var(--space-12);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
-  background: var(--bg-canvas);
+  background: #141519;
   font-size: var(--text-xs);
   color: var(--fg-muted);
 }
@@ -276,10 +419,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-12);
-  border: 1px solid var(--bottom-sheet-border);
+  padding: 14px var(--space-16);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  background: var(--bg-canvas);
+  background: #141519;
 }
 
 .renameHint {
@@ -309,42 +452,33 @@
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
   cursor: pointer;
+  transition: color var(--duration-instant) var(--ease-out);
 }
 
 .disclosureToggle:hover {
   color: var(--fg-default);
 }
 
-.memoBox {
+/* Step 4 — Review & Canonical Memo (compact rhythm so full modal + footer fit cleanly inside 792px) */
+.reviewSection {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
-  padding: var(--space-8) var(--space-12);
-  border: 1px solid var(--bottom-sheet-border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-surface);
+  gap: var(--space-12);
 }
 
-.memoCode {
+.reviewIntro {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   line-height: var(--leading-sm);
-  color: var(--fg-default);
-  word-break: break-all;
-  white-space: pre-wrap;
-}
-
-.memoActions {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.routeNote {
-  margin: var(--space-4) 0 0;
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
   color: var(--fg-muted);
+}
+
+.reviewSection dl {
+  padding: 2px 14px;
+}
+
+.reviewSection dl > div {
+  padding: 6px 0;
 }
 
 .reviewValue {
@@ -353,4 +487,71 @@
   gap: var(--space-8);
   flex-wrap: wrap;
   justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+
+.reviewName {
+  font-weight: var(--weight-semibold);
+  color: var(--fg-default);
+}
+
+.reviewFigure {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+  color: var(--fg-default);
+}
+
+.memoBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: #121317;
+}
+
+.memoCode {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--fg-default);
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+.memoActions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.noticeCard {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px var(--space-12);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: #141519;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--fg-muted);
+}
+
+.noticeTitle {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--fg-default);
+}
+
+.routeNote {
+  margin: 2px 0 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--fg-muted);
 }

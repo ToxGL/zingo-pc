@@ -1,4 +1,4 @@
-/* Mobile's info toast: the surface with its sheet border, at the bottom right. */
+/* Info toast: quiet raised obsidian surface at the bottom right. */
 .host {
   position: fixed;
   right: var(--space-24);
@@ -12,7 +12,7 @@
   padding: var(--space-8) var(--space-16);
   border: 1px solid var(--bottom-sheet-border);
   border-radius: var(--radius-md);
-  background: var(--bg-surface);
+  background: #212226;
   box-shadow: var(--shadow-overlay);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);

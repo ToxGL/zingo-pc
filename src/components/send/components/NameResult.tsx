@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { BadgeCheckIcon, GlobeIcon, Link2Icon, ShieldAlertIcon, ShieldIcon, TriangleAlertIcon } from "lucide-react";
+import { BadgeCheckIcon, GlobeIcon, Link2Icon, ShieldAlertIcon, TriangleAlertIcon } from "lucide-react";
 import styles from "../Send.module.css";
 import Utils from "../../../utils/utils";
 import { isZnsAlias, resolveZnsAlias } from "../../../utils/zns";
@@ -13,7 +13,6 @@ import {
   type ZcashMeLookupResult,
 } from "../../../utils/zcashMe";
 import { ServerChainNameEnum } from "../../appstate";
-import { Badge } from "../../ui/Badge";
 import Icon from "../../ui/Icon";
 import { useI18n } from "../../../i18n/i18n";
 
@@ -135,32 +134,47 @@ const NameResult: React.FC<NameResultProps> = ({ lookup, contact, onPick }) => {
     lookup.kind === "missing" || (lookup.kind === "failed" && !lookup.mixnetWait);
   const isWarnTone = lookup.kind === "failed" && Boolean(lookup.mixnetWait);
 
-  const badges = (
-    <span className={styles.nameBadges}>
+  const hasVerdictTag =
+    verdict?.status === "verified-match" ||
+    verdict?.status === "unverified-profile" ||
+    verdict?.status === "address-mismatch";
+
+  const meta = (
+    <span className={styles.nameInlineMeta}>
       {verdict?.status === "verified-match" && (
-        <Badge tone="accent" icon={BadgeCheckIcon}>
-          {t("zcashme.verified-short", { defaultValue: "Verified" })}
-        </Badge>
+        <span className={`${styles.inlineMetaItem} ${styles.inlineMetaAccent}`}>
+          <Icon icon={BadgeCheckIcon} size="sm" />
+          <span>{t("zcashme.verified-short", { defaultValue: "Verified" })}</span>
+        </span>
       )}
       {verdict?.status === "unverified-profile" && (
-        <Badge tone="warning" icon={TriangleAlertIcon}>
-          {t("zcashme.unverified-short", { defaultValue: "Unverified" })}
-        </Badge>
+        <span className={`${styles.inlineMetaItem} ${styles.inlineMetaWarn}`}>
+          <Icon icon={TriangleAlertIcon} size="sm" />
+          <span>{t("zcashme.unverified-short", { defaultValue: "Unverified" })}</span>
+        </span>
       )}
       {verdict?.status === "address-mismatch" && (
-        <Badge tone="danger" icon={ShieldAlertIcon}>
-          {t("zcashme.mismatch-short", { defaultValue: "Address mismatch" })}
-        </Badge>
+        <span className={`${styles.inlineMetaItem} ${styles.inlineMetaDanger}`}>
+          <Icon icon={ShieldAlertIcon} size="sm" />
+          <span>{t("zcashme.mismatch-short", { defaultValue: "Address mismatch" })}</span>
+        </span>
+      )}
+      {lookup.kind === "found" && route && hasVerdictTag && (
+        <span className={styles.inlineMetaSep} aria-hidden="true">
+          ·
+        </span>
       )}
       {lookup.kind === "found" && route === "nym" && (
-        <Badge tone="nym" icon={ShieldIcon}>
-          {t("zcashme.route-nym-short", { defaultValue: "Nym" })}
-        </Badge>
+        <span className={`${styles.inlineMetaItem} ${styles.inlineMetaNym}`}>
+          <span className={styles.nymDot} aria-hidden="true" />
+          <span>{t("zcashme.route-nym-short", { defaultValue: "Nym" })}</span>
+        </span>
       )}
       {lookup.kind === "found" && route === "clearnet" && (
-        <Badge tone="muted" icon={GlobeIcon}>
-          {t("zcashme.route-clearnet-short", { defaultValue: "Clearnet" })}
-        </Badge>
+        <span className={styles.inlineMetaItem}>
+          <Icon icon={GlobeIcon} size="sm" />
+          <span>{t("zcashme.route-clearnet-short", { defaultValue: "Clearnet" })}</span>
+        </span>
       )}
     </span>
   );
@@ -174,7 +188,7 @@ const NameResult: React.FC<NameResultProps> = ({ lookup, contact, onPick }) => {
             <span className={styles.nameResultDisplayName}>· {profile.displayName}</span>
           )}
         </span>
-        {badges}
+        {meta}
       </div>
       <div
         className={`${styles.nameResultSub} ${

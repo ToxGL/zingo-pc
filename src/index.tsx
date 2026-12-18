@@ -1,5 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
+import "./theme/fonts.css";
 import "./theme/tokens.css";
 import "./index.css";
 import Root from "./root/Root";

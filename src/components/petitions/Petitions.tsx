@@ -3,17 +3,14 @@ import { useNavigate } from "react-router-dom";
 import {
   BadgeCheckIcon,
   CheckCircle2Icon,
-  ClockIcon,
   DownloadIcon,
   FileSignatureIcon,
-  InfoIcon,
   Link2Icon,
   PlusIcon,
   RefreshCwIcon,
   ScrollTextIcon,
   SendIcon,
   ShieldAlertIcon,
-  ShieldCheckIcon,
   UploadIcon,
   UserCheckIcon,
 } from "lucide-react";
@@ -25,9 +22,9 @@ import { formatDateTime } from "../../utils/dates";
 import Utils from "../../utils/utils";
 import { ServerChainNameEnum } from "../appstate";
 import AlertBanner from "../ui/AlertBanner";
-import { Badge, StatusPill, Tone } from "../ui/Badge";
+import { StatusPill, Tone } from "../ui/Badge";
 import Button from "../ui/Button";
-import { Card, Inset } from "../ui/Card";
+import { Card } from "../ui/Card";
 import CopyInline from "../ui/CopyInline";
 import { DetailList, DetailRow } from "../ui/DetailList";
 import { EmptyState } from "../ui/EmptyState";
@@ -842,19 +839,19 @@ export const Petitions: React.FC = () => {
       title={t("petitions.title", { defaultValue: "ZNS Petitions" })}
       aside={
         <div className={styles.headAside}>
-          {mixnetReady ? (
-            <Badge tone="nym" icon={ShieldCheckIcon}>
-              {t("petitions.mixnetReady", { defaultValue: "Nym Mixnet Ready" })}
-            </Badge>
-          ) : mixnetOff ? (
-            <Badge tone="warning" icon={ShieldAlertIcon}>
-              {t("petitions.clearnetMode", { defaultValue: "Clearnet Mode" })}
-            </Badge>
-          ) : (
-            <Badge tone="muted" icon={ClockIcon}>
-              {t("petitions.waitingMixnet", { defaultValue: "Waiting for Nym" })}
-            </Badge>
-          )}
+          <span className={styles.inlineStatus}>
+            <span
+              className={`${styles.statusDot} ${
+                mixnetReady ? styles.dotNym : mixnetOff ? styles.dotWarning : styles.dotMuted
+              }`}
+              aria-hidden="true"
+            />
+            {mixnetReady
+              ? t("petitions.mixnetReady", { defaultValue: "Nym Mixnet Ready" })
+              : mixnetOff
+                ? t("petitions.clearnetMode", { defaultValue: "Clearnet Mode" })
+                : t("petitions.waitingMixnet", { defaultValue: "Waiting for Nym" })}
+          </span>
           <Button
             variant="secondary"
             size="small"
@@ -888,23 +885,22 @@ export const Petitions: React.FC = () => {
       )}
 
       <div className={styles.layout}>
-        {/* Left sidebar: petitions list */}
+        {/* Left sidebar: hairline-divided petitions list */}
         <div className={styles.sidebarCol}>
           <Card>
             <div className={styles.cardHeader}>
               <div className={styles.cardTitleRow}>
-                <Icon icon={ScrollTextIcon} size="md" />
                 <h2 className={styles.cardTitle}>
                   {t("petitions.listHeading", { defaultValue: "Petitions" })}
                 </h2>
-                <Badge tone="muted">{petitions.length}</Badge>
+                <span className={styles.countMeta}>{petitions.length}</span>
               </div>
               {supportedChain && (
-                <Badge tone="zns">
+                <span className={styles.chainMeta}>
                   {supportedChain === "main"
                     ? t("petitions.chain.main", { defaultValue: "Mainnet" })
                     : t("petitions.chain.test", { defaultValue: "Testnet" })}
-                </Badge>
+                </span>
               )}
             </div>
 
@@ -918,7 +914,13 @@ export const Petitions: React.FC = () => {
                 title={t("petitions.emptyTitle", { defaultValue: "No petitions yet" })}
                 action={
                   <div className={styles.actionsRow}>
-                    <Button variant="primary" size="small" icon={PlusIcon} onClick={openCreateModal} disabled={!supportedChain}>
+                    <Button
+                      variant="primary"
+                      size="small"
+                      icon={PlusIcon}
+                      onClick={openCreateModal}
+                      disabled={!supportedChain}
+                    >
                       {t("petitions.newButton", { defaultValue: "New Petition" })}
                     </Button>
                     <Button
@@ -978,7 +980,7 @@ export const Petitions: React.FC = () => {
           </Card>
         </div>
 
-        {/* Right workspace: selected petition detail, sign panel, ledger & trust model */}
+        {/* Right workspace: selected petition detail, sign panel, editorial ledger & trust model */}
         <div className={styles.detailCol}>
           {selectedPetition ? (
             <>
@@ -990,10 +992,11 @@ export const Petitions: React.FC = () => {
                   </div>
                   <div className={styles.actionsRow}>
                     <Button
-                      variant={mixnetReady ? "nym" : "secondary"}
+                      variant="secondary"
                       size="small"
                       icon={RefreshCwIcon}
                       busy={verifying}
+                      className={mixnetReady ? styles.nymReadyAction : undefined}
                       onClick={() => void handleReverifyAll(selectedPetition)}
                     >
                       {t("petitions.reverifyButton", { defaultValue: "Re-verify all via Nym" })}
@@ -1009,46 +1012,65 @@ export const Petitions: React.FC = () => {
                   </div>
                 </div>
 
-                <div className={styles.badgeStrip}>
-                  <Badge tone="zns">{formatZnsDisplay(selectedPetition.creatorZnsName)}</Badge>
-                  <Badge tone="muted">
+                <div className={styles.metaRow}>
+                  <span className={styles.znsHandle}>{formatZnsDisplay(selectedPetition.creatorZnsName)}</span>
+                  <span className={styles.metaDot} aria-hidden="true">
+                    ·
+                  </span>
+                  <span className={styles.metaMuted}>
                     {selectedPetition.chain === "main"
                       ? t("petitions.chain.main", { defaultValue: "Mainnet" })
                       : t("petitions.chain.test", { defaultValue: "Testnet" })}
-                  </Badge>
-                  <StatusPill tone={selectedIdValid ? "accent" : "danger"}>
+                  </span>
+                  <span className={styles.metaDot} aria-hidden="true">
+                    ·
+                  </span>
+                  <span className={selectedIdValid ? styles.integrityValid : styles.integrityInvalid}>
+                    <span
+                      className={`${styles.statusDot} ${selectedIdValid ? styles.dotAccent : styles.dotDanger}`}
+                      aria-hidden="true"
+                    />
                     {selectedIdValid
                       ? t("petitions.idIntegrityValid", { defaultValue: "SHA-256 ID Valid" })
                       : t("petitions.idIntegrityInvalid", { defaultValue: "SHA-256 ID Mismatch" })}
-                  </StatusPill>
+                  </span>
                 </div>
 
-                <Inset className={`${styles.statementBox} ${styles.bannerGap}`}>{selectedPetition.statement}</Inset>
+                <p className={styles.statementText}>{selectedPetition.statement}</p>
 
                 <DetailList>
                   <DetailRow
                     label={t("petitions.field.petitionId", { defaultValue: "Petition ID (SHA-256)" })}
                     mono
                     value={
-                      <CopyInline
-                        value={selectedPetition.petitionId}
-                        label={t("petitions.copyPetitionId", { defaultValue: "Copy petition ID" })}
-                        mono
-                        note={t("petitions.copiedId", { defaultValue: "Petition ID copied" })}
-                      />
+                      <span className={styles.copyValueWrap}>
+                        <CopyInline
+                          value={selectedPetition.petitionId}
+                          display={<span className={styles.hashSingleLine}>{selectedPetition.petitionId}</span>}
+                          label={t("petitions.copyPetitionId", { defaultValue: "Copy petition ID" })}
+                          mono
+                          note={t("petitions.copiedId", { defaultValue: "Petition ID copied" })}
+                        />
+                      </span>
                     }
                   />
                   <DetailRow
                     label={t("petitions.field.petitionAddress", { defaultValue: "Petition Shielded UA" })}
                     mono
                     value={
-                      <CopyInline
-                        value={selectedPetition.petitionAddress}
-                        display={Utils.trimToSmall(selectedPetition.petitionAddress, 12)}
-                        label={t("petitions.copyPetitionAddress", { defaultValue: "Copy petition address" })}
-                        mono
-                        note={t("petitions.copiedAddress", { defaultValue: "Petition address copied" })}
-                      />
+                      <span className={styles.copyValueWrap}>
+                        <CopyInline
+                          value={selectedPetition.petitionAddress}
+                          display={
+                            <span className={styles.hashSingleLine}>
+                              {Utils.trimToSmall(selectedPetition.petitionAddress, 12)}
+                            </span>
+                          }
+                          label={t("petitions.copyPetitionAddress", { defaultValue: "Copy petition address" })}
+                          mono
+                          note={t("petitions.copiedAddress", { defaultValue: "Petition address copied" })}
+                        />
+                      </span>
                     }
                   />
                   <DetailRow
@@ -1093,12 +1115,25 @@ export const Petitions: React.FC = () => {
                         defaultValue: `${activeVerifySummary.verifiedCount} verified · ${activeVerifySummary.pendingCount} awaiting txid · ${activeVerifySummary.invalidCount} mismatch/revoked`,
                       })}
                     </div>
-                    <div className={styles.badgeStrip}>
-                      <Badge tone={activeVerifySummary.transport === "nym" ? "nym" : "warning"}>
+                    <div className={styles.verifyMetaLine}>
+                      <span
+                        className={
+                          activeVerifySummary.transport === "nym" ? styles.inlineRouteNym : styles.inlineRouteClearnet
+                        }
+                      >
+                        <span
+                          className={`${styles.statusDot} ${
+                            activeVerifySummary.transport === "nym" ? styles.dotNym : styles.dotWarning
+                          }`}
+                          aria-hidden="true"
+                        />
                         {activeVerifySummary.transport === "nym"
                           ? t("petitions.verifiedViaNym", { defaultValue: "Verified via Nym Mixnet" })
                           : t("petitions.verifiedViaClearnet", { defaultValue: "Verified via Clearnet" })}
-                      </Badge>
+                      </span>
+                      <span className={styles.metaDot} aria-hidden="true">
+                        ·
+                      </span>
                       <span className={styles.sigDetailNote}>
                         {formatIsoTimestamp(activeVerifySummary.verifiedAt, language)}
                       </span>
@@ -1111,15 +1146,14 @@ export const Petitions: React.FC = () => {
               <Card>
                 <div className={styles.cardHeader}>
                   <div className={styles.cardTitleRow}>
-                    <Icon icon={FileSignatureIcon} size="md" />
                     <h3 className={styles.cardTitle}>
                       {t("petitions.signHeading", { defaultValue: "Sign with Your ZNS Name" })}
                     </h3>
                   </div>
                   {readOnly && (
-                    <Badge tone="viewOnly">
+                    <span className={styles.viewOnlyLabel}>
                       {t("petitions.viewOnlyBadge", { defaultValue: "View-only wallet" })}
-                    </Badge>
+                    </span>
                   )}
                 </div>
                 <p className={styles.subtitle}>
@@ -1156,10 +1190,11 @@ export const Petitions: React.FC = () => {
                   />
                   <Button
                     type="submit"
-                    variant={mixnetReady ? "nym" : "secondary"}
+                    variant="secondary"
                     icon={UserCheckIcon}
                     busy={checkingOwnership}
                     disabled={!signerInput.trim()}
+                    className={`${styles.verifyBtn} ${mixnetReady ? styles.nymReadyAction : ""}`}
                   >
                     {t("petitions.verifyOwnershipButton", { defaultValue: "Verify Ownership" })}
                   </Button>
@@ -1210,13 +1245,17 @@ export const Petitions: React.FC = () => {
                         defaultValue: `Your active wallet does not control the Unified Address currently bound to ${formatZnsDisplay(ownershipState.normalizedName)}. Switch to the wallet that controls this UA to sign.`,
                       })}
                     </div>
-                    <div className={styles.badgeStrip}>
+                    <div className={styles.verifyMetaLine}>
                       <span className={styles.fieldLabelSmall}>
                         {t("petitions.resolvedUaLabel", { defaultValue: "Resolved ZNS UA:" })}
                       </span>
                       <CopyInline
                         value={ownershipState.resolvedAddress}
-                        display={Utils.trimToSmall(ownershipState.resolvedAddress, 12)}
+                        display={
+                          <span className={styles.hashSingleLine}>
+                            {Utils.trimToSmall(ownershipState.resolvedAddress, 12)}
+                          </span>
+                        }
                         label={t("petitions.copyResolvedUa", { defaultValue: "Copy resolved UA" })}
                         mono
                       />
@@ -1225,22 +1264,39 @@ export const Petitions: React.FC = () => {
                 )}
 
                 {ownershipState.kind === "owned" && (
-                  <Inset className={styles.verifiedPanel}>
+                  <div className={styles.verifiedPanel}>
                     <div className={styles.verifiedHeader}>
-                      <Badge tone="accent" icon={CheckCircle2Icon}>
+                      <span className={styles.verifiedLead}>
+                        <Icon icon={CheckCircle2Icon} size="sm" />
                         {t("petitions.ownershipVerified", { defaultValue: "Wallet Ownership Verified" })}
-                      </Badge>
-                      <Badge tone="zns">{formatZnsDisplay(ownershipState.normalizedName)}</Badge>
-                      <Badge tone={ownershipState.transport === "nym" ? "nym" : "warning"}>
+                      </span>
+                      <span className={styles.metaDot} aria-hidden="true">
+                        ·
+                      </span>
+                      <span className={styles.znsHandle}>{formatZnsDisplay(ownershipState.normalizedName)}</span>
+                      <span className={styles.metaDot} aria-hidden="true">
+                        ·
+                      </span>
+                      <span
+                        className={
+                          ownershipState.transport === "nym" ? styles.inlineRouteNym : styles.inlineRouteClearnet
+                        }
+                      >
                         {ownershipState.transport === "nym"
                           ? t("petitions.viaNym", { defaultValue: "Resolved via Nym Mixnet" })
                           : t("petitions.viaClearnet", { defaultValue: "Resolved via Clearnet" })}
-                      </Badge>
+                      </span>
                       {zcashMeBadges[ownershipState.normalizedName]?.addressVerified &&
                         zcashMeBadges[ownershipState.normalizedName]?.addressMatches && (
-                          <Badge tone="accent" icon={BadgeCheckIcon}>
-                            {t("petitions.zcashMeVerified", { defaultValue: "Zcash.me Verified" })}
-                          </Badge>
+                          <>
+                            <span className={styles.metaDot} aria-hidden="true">
+                              ·
+                            </span>
+                            <span className={styles.inlineZcashMe}>
+                              <Icon icon={BadgeCheckIcon} size="sm" />
+                              {t("petitions.zcashMeVerified", { defaultValue: "Zcash.me Verified" })}
+                            </span>
+                          </>
                         )}
                     </div>
 
@@ -1248,12 +1304,14 @@ export const Petitions: React.FC = () => {
                       <span className={styles.fieldLabelSmall}>
                         {t("petitions.canonicalMemoLabel", { defaultValue: "Canonical Shielded Memo" })}
                       </span>
-                      <CopyInline
-                        value={ownershipState.memo}
-                        label={t("petitions.copyMemo", { defaultValue: "Copy canonical memo" })}
-                        mono
-                        note={t("petitions.copiedMemo", { defaultValue: "Signature memo copied" })}
-                      />
+                      <div className={styles.memoCodeStrip}>
+                        <CopyInline
+                          value={ownershipState.memo}
+                          label={t("petitions.copyMemo", { defaultValue: "Copy canonical memo" })}
+                          mono
+                          note={t("petitions.copiedMemo", { defaultValue: "Signature memo copied" })}
+                        />
+                      </div>
                       <span className={styles.sigDetailNote}>
                         {t("petitions.sendAmountHint", {
                           amount: PETITION_SIGN_AMOUNT_ZEC,
@@ -1332,7 +1390,7 @@ export const Petitions: React.FC = () => {
                         </div>
                       </div>
                     )}
-                  </Inset>
+                  </div>
                 )}
               </Card>
 
@@ -1341,13 +1399,12 @@ export const Petitions: React.FC = () => {
                 <Card>
                   <div className={styles.cardHeader}>
                     <div className={styles.cardTitleRow}>
-                      <Icon icon={Link2Icon} size="md" />
                       <h3 className={styles.cardTitle}>
                         {t("petitions.detectedTransfersHeading", {
                           defaultValue: "Detected Shielded Signatures in Wallet History",
                         })}
                       </h3>
-                      <Badge tone="accent">{unrecordedTransfers.length}</Badge>
+                      <span className={styles.countMeta}>{unrecordedTransfers.length}</span>
                     </div>
                   </div>
                   <div className={styles.txPickerList}>
@@ -1358,7 +1415,10 @@ export const Petitions: React.FC = () => {
                         <div key={`${tr.txid}:${tr.znsName}`} className={styles.txPickerRow}>
                           <div className={styles.txPickerMeta}>
                             <div className={styles.sigIdentity}>
-                              <Badge tone="zns">{formatZnsDisplay(tr.znsName)}</Badge>
+                              <span className={styles.znsHandle}>{formatZnsDisplay(tr.znsName)}</span>
+                              <span className={styles.metaDot} aria-hidden="true">
+                                ·
+                              </span>
                               <span className={styles.monoCode}>{Utils.trimToSmall(tr.txid, 10)}</span>
                             </div>
                             <span className={styles.sigDetailNote}>
@@ -1387,41 +1447,50 @@ export const Petitions: React.FC = () => {
                 </Card>
               )}
 
-              {/* 4. Verifiable Signature Ledger */}
+              {/* 4. Editorial Verifiable Signature Ledger */}
               <Card>
                 <div className={styles.cardHeader}>
                   <div className={styles.cardTitleRow}>
-                    <Icon icon={ShieldCheckIcon} size="md" />
                     <h3 className={styles.cardTitle}>
                       {t("petitions.ledgerHeading", { defaultValue: "Verifiable Signature Ledger" })}
                     </h3>
-                    {selectedCounts && (
-                      <>
-                        <Badge tone="accent">
-                          {t("petitions.countVerified", {
-                            count: selectedCounts.verified,
-                            defaultValue: `${selectedCounts.verified} verified`,
-                          })}
-                        </Badge>
-                        {selectedCounts.pending > 0 && (
-                          <Badge tone="warning">
+                  </div>
+                  {selectedCounts && (
+                    <div className={styles.ledgerCounts}>
+                      <span className={styles.countVerifiedText}>
+                        {t("petitions.countVerified", {
+                          count: selectedCounts.verified,
+                          defaultValue: `${selectedCounts.verified} verified`,
+                        })}
+                      </span>
+                      {selectedCounts.pending > 0 && (
+                        <>
+                          <span className={styles.metaDot} aria-hidden="true">
+                            ·
+                          </span>
+                          <span className={styles.countPendingText}>
                             {t("petitions.countPending", {
                               count: selectedCounts.pending,
                               defaultValue: `${selectedCounts.pending} pending`,
                             })}
-                          </Badge>
-                        )}
-                        {selectedCounts.issues > 0 && (
-                          <Badge tone="danger">
+                          </span>
+                        </>
+                      )}
+                      {selectedCounts.issues > 0 && (
+                        <>
+                          <span className={styles.metaDot} aria-hidden="true">
+                            ·
+                          </span>
+                          <span className={styles.countIssueText}>
                             {t("petitions.countIssues", {
                               count: selectedCounts.issues,
                               defaultValue: `${selectedCounts.issues} issue(s)`,
                             })}
-                          </Badge>
-                        )}
-                      </>
-                    )}
-                  </div>
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {attachError && (
@@ -1460,20 +1529,32 @@ export const Petitions: React.FC = () => {
                         : [];
 
                       return (
-                        <div key={normSigner} className={styles.sigCard} role="listitem">
+                        <div key={normSigner} className={styles.sigRow} role="listitem">
                           <div className={styles.sigHead}>
                             <div className={styles.sigIdentity}>
                               <span className={styles.sigName}>{formatZnsDisplay(normSigner)}</span>
-                              <Badge tone="zns">ZNS</Badge>
+                              <span className={styles.inlineMetaTag}>ZNS</span>
                               {zcashMe && zcashMe.addressVerified && zcashMe.addressMatches && (
-                                <Badge tone="accent" icon={BadgeCheckIcon}>
-                                  {t("petitions.zcashMeVerified", { defaultValue: "Zcash.me Verified" })}
-                                </Badge>
+                                <>
+                                  <span className={styles.metaDot} aria-hidden="true">
+                                    ·
+                                  </span>
+                                  <span className={styles.inlineZcashMe}>
+                                    <Icon icon={BadgeCheckIcon} size="sm" />
+                                    {t("petitions.zcashMeVerified", { defaultValue: "Zcash.me Verified" })}
+                                  </span>
+                                </>
                               )}
                               {zcashMe && zcashMe.address && !zcashMe.addressMatches && (
-                                <Badge tone="warning" icon={ShieldAlertIcon}>
-                                  {t("petitions.zcashMeMismatch", { defaultValue: "Zcash.me Address Differs" })}
-                                </Badge>
+                                <>
+                                  <span className={styles.metaDot} aria-hidden="true">
+                                    ·
+                                  </span>
+                                  <span className={styles.inlineZcashMeWarn}>
+                                    <Icon icon={ShieldAlertIcon} size="sm" />
+                                    {t("petitions.zcashMeMismatch", { defaultValue: "Zcash.me Address Differs" })}
+                                  </span>
+                                </>
                               )}
                             </div>
                             <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
@@ -1485,15 +1566,19 @@ export const Petitions: React.FC = () => {
                                 {t("petitions.col.resolvedUa", { defaultValue: "Resolved UA" })}
                               </span>
                               <div className={styles.sigFieldValue}>
-                                <CopyInline
-                                  value={sig.address}
-                                  display={Utils.trimToSmall(sig.address, 10)}
-                                  label={t("petitions.copySignerUa", {
-                                    name: formatZnsDisplay(normSigner),
-                                    defaultValue: `Copy UA for ${formatZnsDisplay(normSigner)}`,
-                                  })}
-                                  mono
-                                />
+                                <span className={styles.copyValueWrap}>
+                                  <CopyInline
+                                    value={sig.address}
+                                    display={
+                                      <span className={styles.hashSingleLine}>{Utils.trimToSmall(sig.address, 10)}</span>
+                                    }
+                                    label={t("petitions.copySignerUa", {
+                                      name: formatZnsDisplay(normSigner),
+                                      defaultValue: `Copy UA for ${formatZnsDisplay(normSigner)}`,
+                                    })}
+                                    mono
+                                  />
+                                </span>
                               </div>
                             </div>
 
@@ -1504,19 +1589,23 @@ export const Petitions: React.FC = () => {
                               <div className={styles.sigFieldValue}>
                                 {sig.txid ? (
                                   <>
-                                    <CopyInline
-                                      value={sig.txid}
-                                      display={Utils.trimToSmall(sig.txid, 10)}
-                                      label={t("petitions.copySignerTxid", {
-                                        name: formatZnsDisplay(normSigner),
-                                        defaultValue: `Copy txid for ${formatZnsDisplay(normSigner)}`,
-                                      })}
-                                      mono
-                                    />
+                                    <span className={styles.copyValueWrap}>
+                                      <CopyInline
+                                        value={sig.txid}
+                                        display={
+                                          <span className={styles.hashSingleLine}>{Utils.trimToSmall(sig.txid, 10)}</span>
+                                        }
+                                        label={t("petitions.copySignerTxid", {
+                                          name: formatZnsDisplay(normSigner),
+                                          defaultValue: `Copy txid for ${formatZnsDisplay(normSigner)}`,
+                                        })}
+                                        mono
+                                      />
+                                    </span>
                                     {matchedInWallet && (
-                                      <Badge tone="accent">
+                                      <span className={styles.inlineMemoVerified}>
                                         {t("petitions.memoInWallet", { defaultValue: "Memo verified in wallet" })}
-                                      </Badge>
+                                      </span>
                                     )}
                                   </>
                                 ) : (
@@ -1555,13 +1644,13 @@ export const Petitions: React.FC = () => {
                               </span>
                               <div className={styles.sigFieldValue}>{formatIsoTimestamp(sig.signedAt, language)}</div>
                             </div>
-                          </div>
 
-                          <div className={styles.sigField}>
-                            <span className={styles.fieldLabelSmall}>
-                              {t("petitions.col.memo", { defaultValue: "Canonical Memo" })}
-                            </span>
-                            <code className={styles.monoCode}>{sig.memo}</code>
+                            <div className={`${styles.sigField} ${styles.sigFieldFull}`}>
+                              <span className={styles.fieldLabelSmall}>
+                                {t("petitions.col.memo", { defaultValue: "Canonical Memo" })}
+                              </span>
+                              <code className={styles.monoCode}>{sig.memo}</code>
+                            </div>
                           </div>
 
                           {(verifyEntry?.detail || sig.verificationDetail) && (
@@ -1652,7 +1741,6 @@ export const Petitions: React.FC = () => {
               <Card>
                 <div className={styles.cardHeader}>
                   <div className={styles.cardTitleRow}>
-                    <Icon icon={InfoIcon} size="md" />
                     <h3 className={styles.cardTitle}>
                       {t("petitions.trustModelHeading", { defaultValue: "Trust Model & Cryptographic Honesty" })}
                     </h3>

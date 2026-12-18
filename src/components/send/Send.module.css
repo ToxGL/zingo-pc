@@ -82,9 +82,9 @@
   border: none;
   border-radius: var(--radius-xs);
   background: none;
-  color: var(--fg-accent);
+  color: var(--fg-view-only);
   font: inherit;
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -111,11 +111,11 @@
 /* ---------- Amount card ---------- */
 
 .amountCard {
-  padding: var(--space-12) var(--space-12) var(--space-8);
+  padding: var(--space-12) 14px var(--space-8);
   border: 1px solid var(--bottom-sheet-border);
   border-radius: var(--radius-md);
-  background: var(--bg-canvas);
-  transition: border-color var(--duration-fast) var(--ease-standard);
+  background: #131418;
+  transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .amountCard:focus-within {
@@ -422,10 +422,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-12);
-  border: 1px solid var(--bottom-sheet-border);
+  padding: var(--space-12) 14px;
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  background: var(--bg-canvas);
+  background: #141519;
 }
 
 .fromName {
@@ -566,15 +566,21 @@
   align-items: flex-start;
   gap: var(--space-8);
   padding: var(--space-8) 10px;
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-regular);
 }
 
 .routeNym {
-  background: var(--bg-nym-subtle);
+  background: #141519;
+  color: var(--fg-muted);
+}
+
+.routeNym > svg {
   color: var(--fg-nym);
+  flex-shrink: 0;
 }
 
 .routeDirect {
@@ -680,12 +686,12 @@
 .nameResult {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: 6px;
   width: 100%;
-  padding: 10px var(--space-12);
-  border: 1px solid var(--bottom-sheet-border);
+  padding: 10px 14px;
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  background: var(--bg-canvas);
+  background: #141519;
   color: inherit;
   font-family: var(--font-sans);
   text-align: left;
@@ -694,18 +700,23 @@
 .nameResultButton {
   cursor: pointer;
   transition:
-    border-color var(--duration-fast) var(--ease-standard),
-    background-color var(--duration-fast) var(--ease-standard);
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nameResultButton:hover {
   border-color: var(--border-focus);
-  background: var(--bg-surface);
+  background: #1D1E23;
 }
 
 .nameResultDanger {
-  border-color: var(--border-danger);
-  background: var(--bg-danger-subtle);
+  border-color: rgba(242, 114, 121, 0.35);
+  background: #211619;
+}
+
+.nameResultDanger:hover {
+  border-color: rgba(242, 114, 121, 0.52);
+  background: #27191D;
 }
 
 .nameResultHead {
@@ -719,7 +730,7 @@
 .nameResultTitle {
   display: inline-flex;
   align-items: baseline;
-  gap: var(--space-4);
+  gap: 6px;
   min-width: 0;
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
@@ -732,11 +743,60 @@
   color: var(--fg-muted);
 }
 
-.nameBadges {
+.nameInlineMeta {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
+  gap: 6px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+}
+
+.inlineMetaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--fg-muted);
+  font-weight: var(--weight-regular);
+}
+
+.inlineMetaAccent {
+  color: var(--fg-accent);
+  font-weight: var(--weight-semibold);
+}
+
+.inlineMetaNym {
+  color: var(--fg-nym);
+}
+
+.inlineMetaWarn {
+  color: var(--fg-warning);
+  font-weight: var(--weight-semibold);
+}
+
+.inlineMetaDanger {
+  color: var(--fg-danger);
+  font-weight: var(--weight-semibold);
+}
+
+.inlineMetaSep {
+  color: var(--border-muted);
+}
+
+.nymDot {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--fg-nym);
+  flex-shrink: 0;
+}
+
+.warnDot {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--fg-warning);
+  flex-shrink: 0;
 }
 
 .nameResultSub {
@@ -759,10 +819,10 @@
 .nameResultMismatch {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-4);
+  gap: 6px;
   margin-top: 2px;
   font-size: var(--text-xs);
-  line-height: var(--leading-xs);
+  line-height: 1.4;
   font-weight: var(--weight-semibold);
   color: var(--fg-danger);
 }
@@ -772,21 +832,21 @@
 .profilePreview {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-8) var(--space-12);
-  border: 1px solid var(--bottom-sheet-border);
+  gap: 6px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  background: var(--bg-canvas);
+  background: #141519;
 }
 
 .profilePreviewWarning {
   border-color: var(--border-warning);
-  background: var(--bg-warning);
+  background: #221D14;
 }
 
 .profilePreviewDanger {
-  border-color: var(--border-danger);
-  background: var(--bg-danger-subtle);
+  border-color: rgba(242, 114, 121, 0.35);
+  background: #211619;
 }
 
 .profilePreviewMain {
@@ -821,7 +881,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-8);
+  gap: 6px;
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   color: var(--fg-muted);
@@ -830,9 +890,9 @@
 .profilePreviewWarn {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-4);
+  gap: 6px;
   font-size: var(--text-xs);
-  line-height: var(--leading-xs);
+  line-height: 1.4;
   font-weight: var(--weight-semibold);
   color: var(--fg-danger);
 }
@@ -844,10 +904,10 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-12);
-  padding: var(--space-12) var(--space-16);
-  border: 1px solid var(--border-focus);
+  padding: 12px 16px;
+  border: 1px solid var(--bottom-sheet-border);
   border-radius: var(--radius-md);
-  background: var(--bg-surface);
+  background: #1B1D23;
 }
 
 .prefillBannerBody {
@@ -871,6 +931,6 @@
 .prefillBannerText {
   margin: 0;
   font-size: var(--text-xs);
-  line-height: var(--leading-xs);
+  line-height: 1.45;
   color: var(--fg-muted);
 }

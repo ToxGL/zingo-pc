@@ -15,7 +15,7 @@ import { getZnsReverseSummary, type ZnsReverseEntry, type ZnsReverseTransport } 
 import SaveContact from "../../common/SaveContact";
 import { Drawer } from "../../ui/Modal";
 import { DetailList, DetailRow } from "../../ui/DetailList";
-import { Badge, StatusPill } from "../../ui/Badge";
+import { StatusPill } from "../../ui/Badge";
 import { StepIndicator, type StepState } from "../../ui/Progress";
 import AlertBanner from "../../ui/AlertBanner";
 import Button from "../../ui/Button";
@@ -348,16 +348,30 @@ const TransferDrawer: React.FC<TransferDrawerProps> = ({
               label={t("history.zns-label", { defaultValue: "Zcash Name" })}
               value={
                 <span className={styles.znsDetail}>
-                  {primaryZns.all.map((name) => (
-                    <Badge key={name} tone="zns">
-                      {name}
-                    </Badge>
-                  ))}
+                  <span className={styles.znsDetailNames}>
+                    {primaryZns.all.map((name, i) => (
+                      <React.Fragment key={name}>
+                        {i > 0 && (
+                          <span className={styles.znsDetailSep} aria-hidden="true">
+                            ·
+                          </span>
+                        )}
+                        <span className={styles.znsDetailName}>{name}</span>
+                      </React.Fragment>
+                    ))}
+                  </span>
                   {znsRouteMeta && (
-                    <span className={styles.znsBadgeWrap} title={znsRouteMeta.tooltip}>
-                      <Badge tone={znsRouteMeta.tone} icon={znsRouteMeta.icon}>
-                        {znsRouteMeta.shortLabel || znsRouteMeta.label}
-                      </Badge>
+                    <span
+                      className={`${styles.znsDetailRoute} ${
+                        znsRouteMeta.tone === "nym"
+                          ? styles.znsDetailRouteNym
+                          : znsRouteMeta.tone === "warning"
+                            ? styles.znsDetailRouteWarn
+                            : styles.znsDetailRouteMuted
+                      }`}
+                      title={znsRouteMeta.tooltip}
+                    >
+                      {znsRouteMeta.shortLabel || znsRouteMeta.label}
                     </span>
                   )}
                 </span>

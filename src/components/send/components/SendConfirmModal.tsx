@@ -42,7 +42,6 @@ import {
   RefreshCwIcon,
   ShieldAlertIcon,
   ShieldCheckIcon,
-  ShieldIcon,
   SquareArrowOutUpRightIcon,
   TriangleAlertIcon,
 } from "lucide-react";
@@ -479,6 +478,10 @@ const SendConfirmModal: React.FC<SendConfirmModalProps> = ({
   const fiatOf = (amount: number): string =>
     currency === "ZEC" && fiat.price > 0 && amount > 0 ? Utils.getZecToFiatString(fiat, amount) : "";
 
+  const anyMismatch: boolean = recipients.some(
+    (r: ToAddrClass) => verifications[r.id]?.verdict?.status === "address-mismatch",
+  );
+
   // Security guardrail: Confirm is disabled whenever ANY recipient has an
   // unacknowledged ZNS vs Zcash.me address mismatch.
   const hasUnacknowledgedMismatch: boolean = recipients.some(
@@ -603,7 +606,7 @@ const SendConfirmModal: React.FC<SendConfirmModalProps> = ({
     const worst: string = privacyLevels.length === recipients.length ? worstPrivacyLevel(privacyLevels) : "…";
     const heroFiat: string = fiatOf(recipientsTotal);
     body = (
-      <>
+      <div className={`${styles.reviewStack} ${anyMismatch ? styles.reviewCompact : ""}`}>
         <div className={styles.hero}>
           <div className={styles.heroAmount}>
             {Utils.maxPrecisionTrimmed(recipientsTotal)}
@@ -630,31 +633,36 @@ const SendConfirmModal: React.FC<SendConfirmModalProps> = ({
           ))}
         </div>
 
-        <DetailList>
-          <DetailRow label={t("send.confirm-privacy-level")} value={<PrivacyBadge level={worst} />} />
-          <DetailRow
-            label={t("send.network-fee")}
-            value={
-              <>
-                {zec(sendFee)}
-                {!!fiatOf(sendFee) && <span className={styles.valueSub}>{fiatOf(sendFee)}</span>}
-              </>
-            }
-          />
-          <DetailRow
-            label={t("sendscreen.route")}
-            value={
-              <span className={mixnetView.statusKey === "mixnet.status.ready" ? styles.routeNym : undefined}>
-                {mixnetView.statusKey === "mixnet.status.ready"
-                  ? t("sendscreen.route-nym")
-                  : mixnetView.statusKey === "mixnet.status.off"
-                    ? t("sendscreen.route-direct")
-                    : t("sendscreen.route-wait")}
-              </span>
-            }
-          />
-          <DetailRow label={<span className={styles.totalLabel}>{t("send.total")}</span>} value={zec(sendingTotal)} />
-        </DetailList>
+        <div className={styles.summaryDetails}>
+          <DetailList>
+            <DetailRow label={t("send.confirm-privacy-level")} value={<PrivacyBadge level={worst} />} />
+            <DetailRow
+              label={t("send.network-fee")}
+              value={
+                <>
+                  {zec(sendFee)}
+                  {!!fiatOf(sendFee) && <span className={styles.valueSub}>{fiatOf(sendFee)}</span>}
+                </>
+              }
+            />
+            <DetailRow
+              label={t("sendscreen.route")}
+              value={
+                <span className={mixnetView.statusKey === "mixnet.status.ready" ? styles.routeNym : undefined}>
+                  {mixnetView.statusKey === "mixnet.status.ready"
+                    ? t("sendscreen.route-nym")
+                    : mixnetView.statusKey === "mixnet.status.off"
+                      ? t("sendscreen.route-direct")
+                      : t("sendscreen.route-wait")}
+                </span>
+              }
+            />
+            <DetailRow
+              label={<span className={styles.totalLabel}>{t("send.total")}</span>}
+              value={zec(sendingTotal)}
+            />
+          </DetailList>
+        </div>
 
         {anyRechecked && <div className={styles.infoNote}>{t("sendscreen.zns-rechecked")}</div>}
 
@@ -681,7 +689,7 @@ const SendConfirmModal: React.FC<SendConfirmModalProps> = ({
             })}
           </div>
         )}
-      </>
+      </div>
     );
     footer = (
       <>
@@ -862,7 +870,13 @@ const ProfileAvatar: React.FC<{ profile: ZcashMeProfile; tone: AvatarTone }> = (
   if (dataUri && !failed) {
     return (
       <span className={styles.verifyAvatarFrame} aria-hidden="true">
-        <img src={dataUri} alt="" data-testid="zcashme-avatar-img" className={styles.verifyAvatarImg} onError={() => setFailed(true)} />
+        <img
+          src={dataUri}
+          alt=""
+          data-testid="zcashme-avatar-img"
+          className={styles.verifyAvatarImg}
+          onError={() => setFailed(true)}
+        />
       </span>
     );
   }
@@ -877,8 +891,8 @@ type RecipientVerificationCardProps = {
 };
 
 /**
- * Rich Zcash.me identity & verification card rendered inside SendConfirmModal
- * right above the confirmation actions.
+ * Architectural Zcash.me identity & verification pass rendered inside
+ * SendConfirmModal right above the confirmation footer.
  */
 const RecipientVerificationCard: React.FC<RecipientVerificationCardProps> = ({
   entry,
@@ -896,29 +910,34 @@ const RecipientVerificationCard: React.FC<RecipientVerificationCardProps> = ({
     }
   };
 
-  const cardToneClass =
-    verdict?.status === "address-mismatch"
-      ? styles.verifyCardDanger
-      : verdict?.status === "unverified-profile" || verdict?.status === "mixnet-wait"
-        ? styles.verifyCardWarning
-        : verdict?.status === "verified-match"
-          ? styles.verifyCardVerified
-          : "";
+  const isMismatch = verdict?.status === "address-mismatch";
+  const cardToneClass = isMismatch
+    ? styles.verifyCardDanger
+    : verdict?.status === "unverified-profile" || verdict?.status === "mixnet-wait"
+      ? styles.verifyCardWarning
+      : verdict?.status === "verified-match"
+        ? styles.verifyCardVerified
+        : "";
 
-  const routeBadge =
+  const routeIndicator =
     verdict && verdict.status === "mixnet-wait" ? (
-      <Badge tone="warning" icon={ShieldIcon}>
-        {t("zcashme.waiting-nym", { defaultValue: "Waiting for Nym" })}
-      </Badge>
+      <span className={`${styles.verifyRoute} ${styles.verifyRouteWarn}`}>
+        <span className={`${styles.routeDot} ${styles.routeDotWarn}`} aria-hidden="true" />
+        <span>{t("zcashme.waiting-nym", { defaultValue: "Waiting for Nym" })}</span>
+      </span>
     ) : verdict ? (
-      <Badge
-        tone={verdict.transport === "nym" ? "nym" : "muted"}
-        icon={verdict.transport === "nym" ? ShieldIcon : GlobeIcon}
-      >
-        {verdict.transport === "nym"
-          ? t("zcashme.fetched-nym", { defaultValue: "Fetched via Nym Mixnet" })
-          : t("zcashme.fetched-clearnet", { defaultValue: "Clearnet" })}
-      </Badge>
+      <span className={`${styles.verifyRoute} ${verdict.transport === "nym" ? styles.verifyRouteNym : ""}`}>
+        {verdict.transport === "nym" ? (
+          <span className={`${styles.routeDot} ${styles.routeDotNym}`} aria-hidden="true" />
+        ) : (
+          <Icon icon={GlobeIcon} size="sm" />
+        )}
+        <span>
+          {verdict.transport === "nym"
+            ? t("zcashme.fetched-nym", { defaultValue: "Fetched via Nym Mixnet" })
+            : t("zcashme.fetched-clearnet", { defaultValue: "Clearnet" })}
+        </span>
+      </span>
     ) : null;
 
   const hasProfile =
@@ -928,6 +947,11 @@ const RecipientVerificationCard: React.FC<RecipientVerificationCardProps> = ({
       verdict.status === "address-mismatch");
 
   const profileUrl = hasProfile ? zcashMeProfileUrl(verdict.profile.username) : null;
+  const showZnsActive =
+    hasProfile &&
+    (verdict.profile.znsActive ||
+      (verdict.status === "verified-match" && verdict.znsMatched) ||
+      (verdict.status === "unverified-profile" && verdict.znsMatched));
 
   return (
     <section
@@ -937,13 +961,10 @@ const RecipientVerificationCard: React.FC<RecipientVerificationCardProps> = ({
     >
       <div className={styles.verifyHeader}>
         <span className={styles.verifyHeading}>
-          <Icon
-            icon={verdict?.status === "address-mismatch" ? ShieldAlertIcon : ShieldCheckIcon}
-            size="sm"
-          />
+          <Icon icon={isMismatch ? ShieldAlertIcon : ShieldCheckIcon} size="sm" />
           <span>{t("zcashme.card-title", { defaultValue: "Recipient Verification" })}</span>
         </span>
-        {routeBadge}
+        {routeIndicator}
       </div>
 
       {loading ? (
@@ -955,13 +976,7 @@ const RecipientVerificationCard: React.FC<RecipientVerificationCardProps> = ({
           <div className={styles.verifyProfile}>
             <ProfileAvatar
               profile={verdict.profile}
-              tone={
-                verdict.status === "address-mismatch"
-                  ? "danger"
-                  : verdict.status === "unverified-profile"
-                    ? "warning"
-                    : 1
-              }
+              tone={isMismatch ? "danger" : verdict.status === "unverified-profile" ? "warning" : 1}
             />
             <div className={styles.verifyIdentity}>
               <div className={styles.verifyNameRow}>
@@ -969,6 +984,15 @@ const RecipientVerificationCard: React.FC<RecipientVerificationCardProps> = ({
                   {verdict.profile.displayName || `@${verdict.profile.username}`}
                 </span>
                 <span className={styles.verifyHandle}>@{verdict.profile.username}</span>
+                {verdict.profile.location && (
+                  <span className={styles.verifyLocation}>
+                    <span className={styles.statusSep} aria-hidden="true">
+                      ·
+                    </span>
+                    <Icon icon={MapPinIcon} size="sm" />
+                    <span>{verdict.profile.location}</span>
+                  </span>
+                )}
                 {profileUrl && (
                   <IconButton
                     icon={SquareArrowOutUpRightIcon}
@@ -977,38 +1001,43 @@ const RecipientVerificationCard: React.FC<RecipientVerificationCardProps> = ({
                   />
                 )}
               </div>
-              {verdict.profile.location && (
-                <div className={styles.verifyLocation}>
-                  <Icon icon={MapPinIcon} size="sm" />
-                  <span>{verdict.profile.location}</span>
-                </div>
+              {verdict.profile.bio && (
+                <p className={`${styles.verifyBio} ${isMismatch ? styles.verifyBioCompact : ""}`}>
+                  {verdict.profile.bio}
+                </p>
               )}
-              {verdict.profile.bio && <p className={styles.verifyBio}>{verdict.profile.bio}</p>}
             </div>
           </div>
 
-          <div className={styles.verifyBadges}>
+          <div className={styles.verifyStatusInline}>
             {verdict.status === "verified-match" && (
-              <Badge tone="accent" icon={BadgeCheckIcon}>
-                {t("zcashme.verified-badge", { defaultValue: "Verified on Zcash.me" })}
-              </Badge>
+              <span className={`${styles.statusItem} ${styles.statusVerified}`}>
+                <Icon icon={BadgeCheckIcon} size="sm" />
+                <span>{t("zcashme.verified-badge", { defaultValue: "Verified on Zcash.me" })}</span>
+              </span>
             )}
             {verdict.status === "unverified-profile" && (
-              <Badge tone="warning" icon={TriangleAlertIcon}>
-                {t("zcashme.unverified-badge", { defaultValue: "Unverified Address" })}
-              </Badge>
+              <span className={`${styles.statusItem} ${styles.statusWarning}`}>
+                <Icon icon={TriangleAlertIcon} size="sm" />
+                <span>{t("zcashme.unverified-badge", { defaultValue: "Unverified Address" })}</span>
+              </span>
             )}
             {verdict.status === "address-mismatch" && (
-              <Badge tone="danger" icon={ShieldAlertIcon}>
-                {t("zcashme.mismatch-badge", { defaultValue: "Address Mismatch Warning" })}
-              </Badge>
+              <span className={`${styles.statusItem} ${styles.statusDanger}`}>
+                <Icon icon={ShieldAlertIcon} size="sm" />
+                <span>{t("zcashme.mismatch-badge", { defaultValue: "Address Mismatch Warning" })}</span>
+              </span>
             )}
-            {(verdict.profile.znsActive ||
-              (verdict.status === "verified-match" && verdict.znsMatched) ||
-              (verdict.status === "unverified-profile" && verdict.znsMatched)) && (
-              <Badge tone="zns" icon={CheckIcon}>
-                {t("zcashme.zns-active", { defaultValue: "ZNS Active" })}
-              </Badge>
+            {showZnsActive && (
+              <>
+                <span className={styles.statusSep} aria-hidden="true">
+                  ·
+                </span>
+                <span className={`${styles.statusItem} ${styles.statusZns}`}>
+                  <Icon icon={CheckIcon} size="sm" />
+                  <span>{t("zcashme.zns-active", { defaultValue: "ZNS Active" })}</span>
+                </span>
+              </>
             )}
           </div>
 

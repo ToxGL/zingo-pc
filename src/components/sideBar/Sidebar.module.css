@@ -4,12 +4,12 @@
   flex: none;
   width: var(--sidebar-width);
   height: 100%;
-  padding: var(--space-12);
-  background: var(--bg-surface);
-  border-right: 1px solid var(--bottom-sheet-border);
+  padding: var(--space-16) var(--space-12);
+  background: var(--bg-chrome);
+  border-right: 1px solid var(--border-subtle);
   overflow-y: auto;
   user-select: none;
-  transition: width var(--duration-base) var(--ease-emphasized);
+  transition: width var(--duration-base) var(--ease-out);
 }
 
 .rail {
@@ -50,9 +50,11 @@
 }
 
 .brandWord {
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  font-weight: var(--weight-bold);
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.015em;
+  color: var(--fg-default);
   white-space: nowrap;
 }
 
@@ -60,6 +62,7 @@
   font-size: var(--text-2xs);
   line-height: var(--leading-2xs);
   color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .nav {
@@ -76,14 +79,15 @@
   gap: var(--space-12);
   min-height: 36px;
   padding: var(--space-4) var(--space-12);
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   color: var(--fg-muted);
   font-size: var(--text-body);
   line-height: var(--leading-body);
+  font-weight: var(--weight-regular);
   text-decoration: none;
   transition:
-    background-color var(--duration-fast) var(--ease-emphasized),
-    color var(--duration-fast) var(--ease-emphasized);
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 
 .item:hover {
@@ -92,7 +96,7 @@
 }
 
 .itemActive {
-  background: var(--bg-muted-subtle);
+  background: #212226;
   color: var(--fg-default);
   font-weight: var(--weight-semibold);
 }
@@ -103,13 +107,14 @@
   left: 0;
   top: var(--space-8);
   bottom: var(--space-8);
-  width: 3px;
+  width: 2px;
   border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
-  background: var(--bg-accent);
+  background: #eff2f7;
+  opacity: 0.9;
 }
 
 .itemActive .itemIcon {
-  color: var(--fg-accent);
+  color: var(--fg-default);
 }
 
 .itemIcon {
@@ -137,18 +142,19 @@
 
 .badge {
   margin-left: auto;
-  padding: 1px 6px;
+  padding: 1px 7px;
   border-radius: var(--radius-pill);
-  background: var(--bg-accent-subtle);
+  background: #2f3034;
   font-size: var(--text-2xs);
-  font-weight: var(--weight-bold);
-  color: var(--fg-accent);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-default);
 }
 
 .bottom {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-8);
   margin-top: auto;
   padding-top: var(--space-12);
   border-top: 1px solid var(--border-subtle);
@@ -161,8 +167,8 @@
   width: 100%;
   padding: var(--space-8) var(--space-12);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  background: var(--bg-muted-subtle);
+  border-radius: 10px;
+  background: var(--bg-surface);
   color: var(--fg-default);
   font-family: var(--font-sans);
   text-align: left;
@@ -175,17 +181,20 @@
 
 .statusButton {
   cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease-emphasized);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
 }
 
 .statusButton:hover {
-  border-color: var(--border-muted);
+  background: #212226;
+  border-color: var(--bottom-sheet-border);
 }
 
 .dot {
   flex: none;
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--fg-muted);
 }
@@ -223,13 +232,18 @@
 }
 
 .nymButton.ok {
-  border-color: var(--bg-nym-subtle);
-  background: var(--bg-nym-subtle);
+  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.nymButton.ok:hover {
+  background: #212226;
+  border-color: var(--bottom-sheet-border);
 }
 
 .warn {
   border-color: var(--border-warning);
-  background: var(--bg-warning-subtle);
+  background: var(--bg-warning);
 }
 
 .warn .dot {
@@ -246,7 +260,7 @@
 
 .err {
   border-color: var(--border-danger);
-  background: var(--bg-danger-subtle);
+  background: #211619;
 }
 
 .err .dot {

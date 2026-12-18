@@ -11,14 +11,20 @@
   font-family: var(--font-sans);
   font-size: var(--text-body);
   line-height: var(--leading-body);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.005em;
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background-color var(--duration-instant) var(--ease-emphasized),
-    border-color var(--duration-instant) var(--ease-emphasized),
-    color var(--duration-instant) var(--ease-emphasized),
-    filter var(--duration-instant) var(--ease-emphasized);
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
 .button:disabled {
@@ -39,29 +45,51 @@
 }
 
 .primary {
-  background: var(--bg-accent);
+  background: #eff2f7;
+  color: #121317;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.primary:hover:not(:disabled) {
+  background: #f8f9fc;
 }
 
 .nym {
   background: var(--bg-nym);
+  color: #121317;
+  box-shadow:
+    inset 0 0 0 1px rgba(52, 211, 153, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.nym svg {
+  color: #0e9f6e;
+}
+
+.nym:hover:not(:disabled) {
+  background: #f8f9fc;
+  box-shadow:
+    inset 0 0 0 1px rgba(52, 211, 153, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.primary:disabled,
+.nym:disabled {
+  background: var(--bg-accent-disabled);
+  color: var(--fg-accent-disabled);
+  box-shadow: none;
+}
+
+.nym:disabled svg {
+  color: currentColor;
 }
 
 .danger {
   background: var(--bg-danger);
 }
 
-.primary:hover:not(:disabled),
 .danger:hover:not(:disabled) {
-  filter: brightness(1.1);
-}
-
-.nym:hover:not(:disabled) {
-  filter: brightness(0.94);
-}
-
-.primary:disabled,
-.nym:disabled {
-  background: var(--bg-accent-disabled);
+  background: #f68a90;
 }
 
 .danger:disabled {
@@ -70,16 +98,19 @@
 }
 
 .secondary {
-  background: var(--bg-canvas);
+  background: #212226;
   border-color: var(--bottom-sheet-border);
   color: var(--fg-default);
 }
 
 .secondary:hover:not(:disabled) {
+  background: #282a30;
   border-color: var(--border-focus);
 }
 
 .secondary:disabled {
+  background: #1b1c20;
+  border-color: var(--border-subtle);
   color: var(--fg-muted);
 }
 
@@ -100,11 +131,12 @@
 }
 
 .text {
-  color: var(--fg-accent);
+  color: var(--fg-view-only);
 }
 
 .text:hover:not(:disabled) {
-  background: var(--bg-accent-subtle);
+  color: #a8c7fa;
+  background: var(--bg-view-only-subtle);
 }
 
 .text:disabled {
@@ -145,13 +177,18 @@
   color: var(--fg-muted);
   cursor: pointer;
   transition:
-    background-color var(--duration-instant) var(--ease-emphasized),
-    color var(--duration-instant) var(--ease-emphasized);
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
 }
 
 .iconButton:hover:not(:disabled) {
   background: var(--bg-muted-subtle);
   color: var(--fg-default);
+}
+
+.iconButton:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
 .iconButton:disabled {
@@ -160,9 +197,9 @@
 
 .chip {
   padding: var(--space-4) var(--space-12);
-  border: 1px solid var(--bottom-sheet-border);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-pill);
-  background: var(--bg-canvas);
+  background: #1b1c20;
   color: var(--fg-muted);
   font-family: var(--font-sans);
   font-size: var(--text-xs);
@@ -171,19 +208,20 @@
   white-space: nowrap;
   cursor: pointer;
   transition:
-    border-color var(--duration-instant) var(--ease-emphasized),
-    background-color var(--duration-instant) var(--ease-emphasized),
-    color var(--duration-instant) var(--ease-emphasized);
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 
 .chip:hover {
-  border-color: var(--border-focus);
+  background: #212226;
+  border-color: var(--bottom-sheet-border);
   color: var(--fg-default);
 }
 
 .chipOn,
 .chipOn:hover {
-  border-color: var(--border-accent);
-  background: var(--bg-accent-subtle);
-  color: var(--fg-accent);
+  border-color: var(--border-focus);
+  background: #2f3034;
+  color: var(--fg-default);
 }

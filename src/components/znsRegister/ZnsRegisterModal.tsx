@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeftIcon,
@@ -7,13 +7,10 @@ import {
   CheckIcon,
   ChevronDownIcon,
   ChevronUpIcon,
-  ClockIcon,
-  GlobeIcon,
   InfinityIcon,
   RefreshCwIcon,
   SearchIcon,
   SendIcon,
-  ShieldCheckIcon,
 } from "lucide-react";
 import { ContextApp } from "../../context/ContextAppState";
 import { ServerChainNameEnum, UnifiedAddressClass } from "../appstate";
@@ -24,7 +21,6 @@ import Utils from "../../utils/utils";
 import { describeSendRoute } from "../../rpc/components/mixnetPresenter";
 import { Modal } from "../ui/Modal";
 import Button from "../ui/Button";
-import { Badge } from "../ui/Badge";
 import AlertBanner from "../ui/AlertBanner";
 import TextField from "../ui/TextField";
 import Select, { SelectOption } from "../ui/Select";
@@ -213,6 +209,7 @@ const ZnsRegisterModal = ({ onClose, renameWallet, isOpen = true, initialName = 
   const { currentWallet, addressesUnified, addressBook, info, zecPrice, mixnetView, readOnly } = useContext(ContextApp);
   const { t } = useI18n();
   const navigate = useNavigate();
+  const nameHelpId = useId();
 
   const [step, setStep] = useState<StepId>(1);
   const [rawName, setRawName] = useState<string>(initialName);
@@ -376,37 +373,32 @@ const ZnsRegisterModal = ({ onClose, renameWallet, isOpen = true, initialName = 
 
   const availableInfo = availability?.ok && availability.available ? availability : null;
 
-  const activeTransportBadge = useMemo(() => {
+  const activeTransportMeta = useMemo(() => {
     if (availability && "transport" in availability) {
       return availability.transport === "nym"
         ? {
-            tone: "nym" as const,
-            icon: ShieldCheckIcon,
+            dotClass: styles.statusDotNym,
             label: t("znsRegister.badge-nym", { defaultValue: "Nym Mixnet" }),
           }
         : {
-            tone: "muted" as const,
-            icon: GlobeIcon,
+            dotClass: styles.statusDotMuted,
             label: t("znsRegister.badge-clearnet", { defaultValue: "Clearnet" }),
           };
     }
     if (mixnetView.statusKey === "mixnet.status.ready") {
       return {
-        tone: "nym" as const,
-        icon: ShieldCheckIcon,
+        dotClass: styles.statusDotNym,
         label: t("znsRegister.badge-nym", { defaultValue: "Nym Mixnet" }),
       };
     }
     if (mixnetView.statusKey === "mixnet.status.off") {
       return {
-        tone: "muted" as const,
-        icon: GlobeIcon,
+        dotClass: styles.statusDotMuted,
         label: t("znsRegister.badge-clearnet", { defaultValue: "Clearnet" }),
       };
     }
     return {
-      tone: "warning" as const,
-      icon: ClockIcon,
+      dotClass: styles.statusDotWarn,
       label: t("znsRegister.badge-nym-connecting", { defaultValue: "Nym Connecting" }),
     };
   }, [availability, mixnetView.statusKey, t]);
@@ -510,6 +502,21 @@ const ZnsRegisterModal = ({ onClose, renameWallet, isOpen = true, initialName = 
     return estimateZecForUsd(claim.termUsd, zecPrice)?.zec ?? null;
   }, [claim, zecPrice]);
 
+  const nameHelpText =
+    hasTyped && !isValidName
+      ? t("znsRegister.name-invalid", {
+          defaultValue:
+            "Use 1–62 lowercase letters and numbers (a–z, 0–9). Optional .zcash or .zec suffix is stripped automatically.",
+        })
+      : hasTyped && isValidName && rawName.trim() !== normalizedName
+        ? t("znsRegister.name-normalized", {
+            name: normalizedName,
+            defaultValue: `Canonical name: ${normalizedName}.zcash`,
+          })
+        : t("znsRegister.name-help", {
+            defaultValue: "1–62 letters or numbers. Suffixes .zcash and .zec refer to the same registration.",
+          });
+
   const footer = (() => {
     if (step === 1) {
       return (
@@ -580,16 +587,26 @@ const ZnsRegisterModal = ({ onClose, renameWallet, isOpen = true, initialName = 
       dismissible={!continuing}
       footer={footer}
     >
-      <div className={styles.headerMeta}>
-        <div className={styles.badges}>
-          <Badge tone="zns" icon={AtSignIcon}>
-            ZNS
-          </Badge>
-          {!isUnsupportedChain && <Badge tone={isTestnet ? "warning" : "accent"}>{networkLabel}</Badge>}
-          <Badge tone={activeTransportBadge.tone} icon={activeTransportBadge.icon}>
-            {activeTransportBadge.label}
-          </Badge>
-        </div>
+      <div className={styles.contextMeta}>
+        <span className={styles.contextBrand}>
+          <Icon icon={AtSignIcon} size="sm" />
+          <span>ZNS</span>
+        </span>
+        {!isUnsupportedChain && (
+          <>
+            <span className={styles.contextSep} aria-hidden="true">
+              ·
+            </span>
+            <span className={isTestnet ? styles.contextNetworkTest : styles.contextNetwork}>{networkLabel}</span>
+          </>
+        )}
+        <span className={styles.contextSep} aria-hidden="true">
+          ·
+        </span>
+        <span className={styles.contextTransport}>
+          <span className={`${styles.statusDot} ${activeTransportMeta.dotClass}`} aria-hidden="true" />
+          <span>{activeTransportMeta.label}</span>
+        </span>
       </div>
 
       <ol className={styles.stepper} aria-label={t("znsRegister.steps-label", { defaultValue: "Registration steps" })}>
@@ -642,67 +659,65 @@ const ZnsRegisterModal = ({ onClose, renameWallet, isOpen = true, initialName = 
             })}
           </p>
 
-          <div className={styles.searchRow}>
-            <div className={styles.searchField}>
-              <TextField
-                label={t("znsRegister.name-label", { defaultValue: "Desired Zcash Name" })}
-                placeholder={t("znsRegister.name-placeholder", { defaultValue: "alice or alice.zcash" })}
-                value={rawName}
-                disabled={isUnsupportedChain}
-                autoFocus
-                tone={hasTyped && !isValidName ? "invalid" : availableInfo ? "valid" : "neutral"}
-                trailing={<span className={styles.suffixHint}>.zcash</span>}
-                help={
-                  hasTyped && !isValidName
-                    ? t("znsRegister.name-invalid", {
-                        defaultValue:
-                          "Use 1–62 lowercase letters and numbers (a–z, 0–9). Optional .zcash or .zec suffix is stripped automatically.",
-                      })
-                    : hasTyped && isValidName && rawName.trim() !== normalizedName
-                      ? t("znsRegister.name-normalized", {
-                          name: normalizedName,
-                          defaultValue: `Canonical name: ${normalizedName}.zcash`,
-                        })
-                      : t("znsRegister.name-help", {
-                          defaultValue: "1–62 letters or numbers. Suffixes .zcash and .zec refer to the same registration.",
-                        })
-                }
-                onChange={(e) => handleNameChange(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && canCheck) {
-                    e.preventDefault();
-                    runAvailabilityCheck(normalizedName, true);
-                  }
-                }}
-              />
+          <div className={styles.searchBlock}>
+            <div className={styles.searchRow}>
+              <div className={styles.searchField}>
+                <TextField
+                  label={t("znsRegister.name-label", { defaultValue: "Desired Zcash Name" })}
+                  placeholder={t("znsRegister.name-placeholder", { defaultValue: "alice or alice.zcash" })}
+                  value={rawName}
+                  disabled={isUnsupportedChain}
+                  autoFocus
+                  tone={hasTyped && !isValidName ? "invalid" : "neutral"}
+                  aria-describedby={nameHelpId}
+                  trailing={<span className={styles.suffixHint}>.zcash</span>}
+                  onChange={(e) => handleNameChange(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && canCheck) {
+                      e.preventDefault();
+                      runAvailabilityCheck(normalizedName, true);
+                    }
+                  }}
+                />
+              </div>
+              <Button
+                variant="secondary"
+                icon={SearchIcon}
+                busy={checking}
+                disabled={!canCheck}
+                onClick={() => runAvailabilityCheck(normalizedName, true)}
+              >
+                {t("znsRegister.check-button", { defaultValue: "Check availability" })}
+              </Button>
             </div>
-            <Button
-              variant="secondary"
-              icon={SearchIcon}
-              busy={checking}
-              disabled={!canCheck}
-              onClick={() => runAvailabilityCheck(normalizedName, true)}
-            >
-              {t("znsRegister.check-button", { defaultValue: "Check availability" })}
-            </Button>
+            <p id={nameHelpId} className={`${styles.searchHelp} ${hasTyped && !isValidName ? styles.searchHelpInvalid : ""}`}>
+              {nameHelpText}
+            </p>
           </div>
 
           {availability?.ok && availability.available && (
             <div className={`${styles.resultCard} ${styles.resultAvailable}`} role="status">
               <div className={styles.resultHead}>
                 <span className={styles.resultName}>{availability.name}.zcash</span>
-                <div className={styles.badges}>
-                  <Badge tone="accent" icon={CheckIcon}>
-                    {t("znsRegister.status-available", { defaultValue: "Available" })}
-                  </Badge>
-                  <Badge
-                    tone={availability.transport === "nym" ? "nym" : "muted"}
-                    icon={availability.transport === "nym" ? ShieldCheckIcon : GlobeIcon}
-                  >
-                    {availability.transport === "nym"
-                      ? t("znsRegister.route-checked-nym", { defaultValue: "Checked via Nym Mixnet" })
-                      : t("znsRegister.route-checked-clearnet", { defaultValue: "Checked via Clearnet" })}
-                  </Badge>
+                <div className={styles.resultMetaRow}>
+                  <span className={styles.statusAvailable}>
+                    <Icon icon={CheckIcon} size="sm" />
+                    <span>{t("znsRegister.status-available", { defaultValue: "Available" })}</span>
+                  </span>
+                  <span className={styles.contextSep} aria-hidden="true">
+                    ·
+                  </span>
+                  <span className={styles.routeInline}>
+                    <span
+                      className={`${styles.statusDot} ${availability.transport === "nym" ? styles.statusDotNym : styles.statusDotMuted}`}
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {availability.transport === "nym"
+                        ? t("znsRegister.route-checked-nym", { defaultValue: "Checked via Nym Mixnet" })
+                        : t("znsRegister.route-checked-clearnet", { defaultValue: "Checked via Clearnet" })}
+                    </span>
+                  </span>
                 </div>
               </div>
               <p className={styles.resultSub}>
@@ -724,16 +739,24 @@ const ZnsRegisterModal = ({ onClose, renameWallet, isOpen = true, initialName = 
             <div className={`${styles.resultCard} ${styles.resultTaken}`} role="status">
               <div className={styles.resultHead}>
                 <span className={styles.resultName}>{availability.name}.zcash</span>
-                <div className={styles.badges}>
-                  <Badge tone="warning">{t("znsRegister.status-taken", { defaultValue: "Taken" })}</Badge>
-                  <Badge
-                    tone={availability.transport === "nym" ? "nym" : "muted"}
-                    icon={availability.transport === "nym" ? ShieldCheckIcon : GlobeIcon}
-                  >
-                    {availability.transport === "nym"
-                      ? t("znsRegister.route-checked-nym", { defaultValue: "Checked via Nym Mixnet" })
-                      : t("znsRegister.route-checked-clearnet", { defaultValue: "Checked via Clearnet" })}
-                  </Badge>
+                <div className={styles.resultMetaRow}>
+                  <span className={styles.statusTaken}>
+                    {t("znsRegister.status-taken", { defaultValue: "Taken" })}
+                  </span>
+                  <span className={styles.contextSep} aria-hidden="true">
+                    ·
+                  </span>
+                  <span className={styles.routeInline}>
+                    <span
+                      className={`${styles.statusDot} ${availability.transport === "nym" ? styles.statusDotNym : styles.statusDotMuted}`}
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {availability.transport === "nym"
+                        ? t("znsRegister.route-checked-nym", { defaultValue: "Checked via Nym Mixnet" })
+                        : t("znsRegister.route-checked-clearnet", { defaultValue: "Checked via Clearnet" })}
+                    </span>
+                  </span>
                 </div>
               </div>
               <p className={styles.resultSub}>
@@ -845,14 +868,17 @@ const ZnsRegisterModal = ({ onClose, renameWallet, isOpen = true, initialName = 
         <div className={styles.section}>
           <div className={styles.termSummary}>
             <span className={styles.resultName}>{availableInfo.name}.zcash</span>
-            <div className={styles.badges}>
-              <Badge tone="zns">
+            <div className={styles.termSummaryMeta}>
+              <span>
                 {t("znsRegister.tier-chars", {
                   count: availableInfo.name.length,
                   defaultValue: `${availableInfo.name.length}-character tier`,
                 })}
-              </Badge>
-              <Badge tone={isTestnet ? "warning" : "accent"}>{networkLabel}</Badge>
+              </span>
+              <span className={styles.contextSep} aria-hidden="true">
+                ·
+              </span>
+              <span className={isTestnet ? styles.contextNetworkTest : styles.contextNetwork}>{networkLabel}</span>
             </div>
           </div>
 
@@ -890,7 +916,9 @@ const ZnsRegisterModal = ({ onClose, renameWallet, isOpen = true, initialName = 
                       {t(opt.labelKey, { defaultValue: opt.defaultLabel })}
                     </span>
                     {opt.highlight && (
-                      <Badge tone="accent">{t("znsRegister.term-best-value", { defaultValue: "Best value" })}</Badge>
+                      <span className={styles.termBestTag}>
+                        {t("znsRegister.term-best-value", { defaultValue: "Best value" })}
+                      </span>
                     )}
                   </div>
                   <span className={styles.termUsd}>${usd.toLocaleString()} USD</span>
@@ -924,24 +952,33 @@ const ZnsRegisterModal = ({ onClose, renameWallet, isOpen = true, initialName = 
                 })}
           </p>
 
-          <AlertBanner
-            tone={isTestnet ? "warning" : "info"}
-            title={t("znsRegister.pricing-note-title", { defaultValue: "Pricing note" })}
-          >
-            {t("znsRegister.pricing-note-body", {
-              currency: currencySymbol,
-              defaultValue: `USD tiers are fixed by the ZNS protocol. Estimated ${currencySymbol} is for reference only — the ZNS Mint calculates the authoritative ${currencySymbol} amount on-chain at payment time.`,
-            })}
-            {isTestnet && (
-              <>
-                {" "}
-                {t("znsRegister.testnet-notice", {
+          {isTestnet ? (
+            <AlertBanner
+              tone="warning"
+              title={t("znsRegister.pricing-note-title", { defaultValue: "Pricing note" })}
+            >
+              {t("znsRegister.pricing-note-body", {
+                currency: currencySymbol,
+                defaultValue: `USD tiers are fixed by the ZNS protocol. Estimated ${currencySymbol} is for reference only — the ZNS Mint calculates the authoritative ${currencySymbol} amount on-chain at payment time.`,
+              })}{" "}
+              {t("znsRegister.testnet-notice", {
+                currency: currencySymbol,
+                defaultValue: `Testnet (${currencySymbol}) registration applies only to the Zcash Testnet ZNS registry.`,
+              })}
+            </AlertBanner>
+          ) : (
+            <div className={styles.noticeCard} role="status">
+              <div className={styles.noticeTitle}>
+                {t("znsRegister.pricing-note-title", { defaultValue: "Pricing note" })}
+              </div>
+              <span>
+                {t("znsRegister.pricing-note-body", {
                   currency: currencySymbol,
-                  defaultValue: `Testnet (${currencySymbol}) registration applies only to the Zcash Testnet ZNS registry.`,
+                  defaultValue: `USD tiers are fixed by the ZNS protocol. Estimated ${currencySymbol} is for reference only — the ZNS Mint calculates the authoritative ${currencySymbol} amount on-chain at payment time.`,
                 })}
-              </>
-            )}
-          </AlertBanner>
+              </span>
+            </div>
+          )}
         </div>
       )}
 
@@ -1058,8 +1095,8 @@ const ZnsRegisterModal = ({ onClose, renameWallet, isOpen = true, initialName = 
       )}
 
       {step === 4 && claim && (
-        <div className={styles.section}>
-          <p className={styles.intro}>
+        <div className={styles.reviewSection}>
+          <p className={styles.reviewIntro}>
             {t("znsRegister.step4-intro", {
               defaultValue: "Review your canonical ZNS claim memo and treasury destination before continuing to Send.",
             })}
@@ -1070,24 +1107,36 @@ const ZnsRegisterModal = ({ onClose, renameWallet, isOpen = true, initialName = 
               label={t("znsRegister.review-name", { defaultValue: "Zcash Name" })}
               value={
                 <span className={styles.reviewValue}>
-                  <span>{claim.normalizedName}.zcash</span>
-                  <Badge tone={claim.network === "testnet" ? "warning" : "accent"}>{networkLabel}</Badge>
+                  <span className={styles.reviewName}>{claim.normalizedName}.zcash</span>
+                  <span className={styles.contextSep} aria-hidden="true">
+                    ·
+                  </span>
+                  <span className={claim.network === "testnet" ? styles.contextNetworkTest : styles.contextNetwork}>
+                    {networkLabel}
+                  </span>
                 </span>
               }
             />
             <DetailRow
               label={t("znsRegister.review-term", { defaultValue: "Term & USD Tier" })}
-              value={`${termLabelFor(termChoice)} (${claim.termField}) · $${claim.termUsd.toLocaleString()} USD`}
+              value={
+                <span className={styles.reviewFigure}>
+                  {termLabelFor(termChoice)} ({claim.termField}) · ${claim.termUsd.toLocaleString()} USD
+                </span>
+              }
             />
             <DetailRow
               label={t("znsRegister.review-estimate", { defaultValue: "Estimated Amount" })}
-              mono={!!reviewEstimateZec}
               value={
-                reviewEstimateZec
-                  ? `≈ ${reviewEstimateZec} ${currencySymbol}`
-                  : t("znsRegister.review-estimate-unavailable", {
-                      defaultValue: "Enter current rate on Send screen",
-                    })
+                reviewEstimateZec ? (
+                  <span className={styles.reviewFigure}>
+                    ≈ {reviewEstimateZec} {currencySymbol}
+                  </span>
+                ) : (
+                  t("znsRegister.review-estimate-unavailable", {
+                    defaultValue: "Enter current rate on Send screen",
+                  })
+                )
               }
             />
             <DetailRow
@@ -1150,16 +1199,18 @@ const ZnsRegisterModal = ({ onClose, renameWallet, isOpen = true, initialName = 
               })}
             </AlertBanner>
           ) : (
-            <AlertBanner
-              tone="info"
-              title={t("znsRegister.send-info-title", { defaultValue: "Real shielded Zcash payment" })}
-            >
-              {t("znsRegister.send-info-body", {
-                defaultValue:
-                  "Continuing opens Zingo's Send screen pre-filled with the treasury address and memo so you can inspect fees and confirm a real shielded transaction.",
-              })}
+            <div className={styles.noticeCard} role="status">
+              <div className={styles.noticeTitle}>
+                {t("znsRegister.send-info-title", { defaultValue: "Real shielded Zcash payment" })}
+              </div>
+              <span>
+                {t("znsRegister.send-info-body", {
+                  defaultValue:
+                    "Continuing opens Zingo's Send screen pre-filled with the treasury address and memo so you can inspect fees and confirm a real shielded transaction.",
+                })}
+              </span>
               <p className={styles.routeNote}>{describeSendRoute(mixnetView)}</p>
-            </AlertBanner>
+            </div>
           )}
 
           {continueError && <AlertBanner tone="danger">{continueError}</AlertBanner>}

@@ -3,103 +3,102 @@
  * when to use each one, and its front matter mirrors this file
  * (src/theme/tokens.test.ts fails when the two disagree).
  *
- * The colours mirror zingo-mobile's app/theme/tokens.ts, the shared
- * source: change them there first. Mobile-only roles (tab bar, sheet
- * handle, tour, release gradient) are left out.
+ * Obsidian-slate architectural palette with bundled Google Sans Flex +
+ * Google Sans Code typography and WCAG AA verified contrast ratios.
  */
 :root {
   /* Surfaces */
-  --bg-canvas: #060B12;
-  --bg-surface: #031124;
-  --bg-chrome: #031124;
-  --bottom-sheet-border: #05234C;
-  --border-focus: #0B3A75;
-  --border-subtle: #FFFFFF0F;
-  --bg-scrim: #02060C9E;
+  --bg-canvas: #121317;
+  --bg-surface: #18191D;
+  --bg-chrome: #15161A;
+  --bottom-sheet-border: #E6EAF01F;
+  --border-focus: #E6EAF038;
+  --border-subtle: #E6EAF014;
+  --bg-scrim: #0A0B0EB8;
 
   /* Text and neutrals */
-  --fg-default: #D3E2F8;
-  --fg-muted: #8DA0B8;
-  --fg-option-icon: #B1BBC5;
-  --border-muted: #4A6487;
-  --bg-muted: #8DA0B8;
-  --bg-muted-subtle: #8DA0B81F;
+  --fg-default: #F8F9FC;
+  --fg-muted: #959CA8;
+  --fg-option-icon: #B2BBC5;
+  --border-muted: #45474D;
+  --bg-muted: #2F3034;
+  --bg-muted-subtle: #E6EAF00F;
 
-  /* Accent (the one green) */
-  --fg-accent: #149D05;
-  --border-accent: #149D05;
-  --bg-accent: #149D05;
-  --bg-accent-subtle: #149D051F;
-  --fg-on-accent: #060B12;
-  --fg-accent-disabled: #16700B;
-  --border-accent-disabled: #0D540C;
-  --bg-accent-disabled: #0D540C;
+  /* Accent (unified architectural emerald) */
+  --fg-accent: #34D399;
+  --border-accent: #34D39952;
+  --bg-accent: #34D399;
+  --bg-accent-subtle: #34D3991A;
+  --fg-on-accent: #121317;
+  --fg-accent-disabled: #6B7280;
+  --border-accent-disabled: #E6EAF01F;
+  --bg-accent-disabled: #26282E;
 
   /* Status */
-  --fg-syncing: #EBFF5A;
-  --border-syncing: #EBFF5A;
-  --fg-scan-pending: #5DBB4C;
-  --fg-warning: #F99D00;
-  --border-warning: #65491C;
-  --bg-warning: #1E1A10;
-  --bg-warning-subtle: #F99D001F;
-  --fg-danger: #E5484D;
-  --border-danger: #E5484D;
-  --bg-danger: #E5484D;
-  --bg-danger-subtle: #E5484D1F;
+  --fg-syncing: #E6C46A;
+  --border-syncing: #E6C46A4D;
+  --fg-scan-pending: #6EE7B7;
+  --fg-warning: #F5B041;
+  --border-warning: #F5B04145;
+  --bg-warning: #221D14;
+  --bg-warning-subtle: #F5B0411A;
+  --fg-danger: #F27279;
+  --border-danger: #F272794D;
+  --bg-danger: #F27279;
+  --bg-danger-subtle: #F2727918;
 
   /* Special roles */
-  --fg-view-only: #8FB4E6;
-  --bg-view-only-subtle: #8FB4E61F;
-  --bg-nym: #07FF94;
-  --fg-nym: #07FF94;
-  --bg-nym-subtle: #07FF941F;
-  --bg-switch-nym: #14E76F;
-  --bg-switch-nym-deep: #049959;
+  --fg-view-only: #8AB4F8;
+  --bg-view-only-subtle: #8AB4F81A;
+  --bg-nym: #EFF2F7;
+  --fg-nym: #34D399;
+  --bg-nym-subtle: #34D39918;
+  --bg-switch-nym: #34D399;
+  --bg-switch-nym-deep: #1E9E70;
 
   /* Switch */
-  --bg-switch-off: #7E7E7E;
-  --bg-switch-on-deep: #0A4004;
-  --fg-switch-thumb: #FFFFFF;
+  --bg-switch-off: #45474D;
+  --bg-switch-on-deep: #1E9E70;
+  --fg-switch-thumb: #F8F9FC;
 
   /* Price moves */
-  --fg-price-up: #3CC52A;
-  --fg-price-down: #F2878A;
+  --fg-price-up: #34D399;
+  --fg-price-down: #F27279;
 
   /* Pools */
-  --fg-orchard: #4E8E96;
-  --border-orchard: #2E5E66;
-  --bg-orchard: #0B1D26;
-  --fg-sapling: #8DBF7A;
-  --border-sapling: #314533;
-  --bg-sapling: #141D1C;
-  --fg-ironwood: #E4C28F;
-  --border-ironwood: #5A4630;
-  --bg-ironwood: #241A12;
+  --fg-orchard: #67B7C2;
+  --border-orchard: #67B7C238;
+  --bg-orchard: #141E22;
+  --fg-sapling: #8CC98A;
+  --border-sapling: #8CC98A38;
+  --bg-sapling: #161F19;
+  --fg-ironwood: #D9BA8C;
+  --border-ironwood: #D9BA8C38;
+  --bg-ironwood: #201B15;
   --fg-transparent: #E6C46A;
-  --bg-transparent: #E6C46A1F;
+  --bg-transparent: #E6C46A1A;
 
   /* Brand and fixed colours */
   --bg-sprout-pot: #5A3A1E;
-  --fg-swap-kit-mark: #FFFFFF;
-  --fg-qr-ink: #060B12;
+  --fg-swap-kit-mark: #F8F9FC;
+  --fg-qr-ink: #121317;
   --bg-qr-paper: #FFFFFF;
 
-  /* Categories (contact avatars, chart series) */
-  --fg-category-1: #149D05;
-  --bg-category-1: #149D051F;
-  --fg-category-2: #8FB4E6;
-  --bg-category-2: #8FB4E61F;
+  /* Categories (contact avatars, chart series, ZNS identity) */
+  --fg-category-1: #34D399;
+  --bg-category-1: #34D3991A;
+  --fg-category-2: #8AB4F8;
+  --bg-category-2: #8AB4F81A;
   --fg-category-3: #E6C46A;
-  --bg-category-3: #E6C46A1F;
-  --fg-category-4: #F07A86;
-  --bg-category-4: #F07A861F;
-  --fg-category-5: #B79CF2;
-  --bg-category-5: #B79CF21F;
+  --bg-category-3: #E6C46A1A;
+  --fg-category-4: #F27279;
+  --bg-category-4: #F272791A;
+  --fg-category-5: #A3B8FA;
+  --bg-category-5: #A3B8FA1A;
 
-  /* Fonts: the system's own UI and monospace faces */
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
-  --font-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  /* Fonts: bundled local variable sans + code faces */
+  --font-sans: "Google Sans Flex", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Google Sans Code", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
 
   /* Type scale: nine sizes, each with its line height */
   --text-2xs: 11px;
@@ -121,8 +120,8 @@
   --text-hero: 36px;
   --leading-hero: 40px;
   --weight-regular: 400;
-  --weight-semibold: 600;
-  --weight-bold: 700;
+  --weight-semibold: 500;
+  --weight-bold: 600;
 
   /* Spacing: mobile's scale plus 48 for desktop sections */
   --space-4: 4px;
@@ -153,7 +152,7 @@
   --icon-sm: 14px;
   --icon-md: 16px;
   --icon-lg: 20px;
-  --icon-stroke: 1.85;
+  --icon-stroke: 1.65;
   --modal-width: 480px;
   --drawer-width: 400px;
   --summary-width: 306px;
@@ -187,7 +186,7 @@
   --avatar-medium-size: 36px;
   --insight-bar-height: 5px;
   --progress-height: 6px;
-  --shadow-overlay: 0 24px 64px #000000B3;
+  --shadow-overlay: 0 24px 64px #00000099;
 
   /* Motion: mobile's durations and curves, plus the desktop-only ones */
   --duration-instant: 120ms;
@@ -203,7 +202,7 @@
   --ease-linear: linear;
 
   /* Keyboard focus */
-  --focus-ring: #8FB4E6;
+  --focus-ring: #8AB4F8;
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
 }

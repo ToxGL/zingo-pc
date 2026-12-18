@@ -25,7 +25,7 @@
 }
 
 .App-link {
-  color: var(--color-primary);
+  color: var(--fg-view-only);
 }
 
 @keyframes App-logo-spin {

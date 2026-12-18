@@ -46,7 +46,7 @@ const RenameWalletModal = ({ wallet, onClose, onSave }: RenameWalletModalProps) 
       <TextField
         label={t("wallets.rename-label")}
         value={alias}
-        tone={recognizedZns ? "valid" : "neutral"}
+        tone="neutral"
         help={
           recognizedZns
             ? t("wallets.rename-zns-hint", {

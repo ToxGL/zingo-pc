@@ -2,11 +2,12 @@
   background: var(--bg-surface);
   border: 1px solid var(--bottom-sheet-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-16) var(--space-20);
+  padding: var(--space-20);
 }
 
 .inset {
-  background: var(--bg-canvas);
+  background: #141519;
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: var(--space-12) var(--space-16);
 }
@@ -28,7 +29,7 @@
 
 button.row {
   cursor: pointer;
-  transition: background-color var(--duration-instant) var(--ease-emphasized);
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 
 button.row:hover {
@@ -73,18 +74,21 @@ button.row:hover {
   display: inline-flex;
   align-items: center;
   gap: var(--space-4);
-  padding: 2px var(--space-8);
-  font-size: var(--text-2xs);
-  line-height: var(--leading-2xs);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
   font-weight: var(--weight-semibold);
   white-space: nowrap;
 }
 
 .badge {
-  border-radius: var(--radius-sm);
+  padding: 2px 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
 }
 
 .pill {
+  padding: 2px 9px;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
   border-radius: var(--radius-pill);
 }
 
@@ -127,7 +131,7 @@ button.row:hover {
   display: flex;
   align-items: flex-start;
   gap: var(--space-8);
-  padding: var(--space-8) var(--space-12);
+  padding: var(--space-12) var(--space-16);
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   font-size: var(--text-xs);
@@ -154,7 +158,7 @@ button.row:hover {
 }
 
 .bannerDanger {
-  background: var(--bg-danger-subtle);
+  background: #211619;
   border-color: var(--border-danger);
 }
 
@@ -163,7 +167,7 @@ button.row:hover {
 }
 
 .bannerInfo {
-  background: var(--bg-muted-subtle);
+  background: #1b1c20;
   border-color: var(--bottom-sheet-border);
 }
 
@@ -284,13 +288,13 @@ button.row:hover {
   align-items: center;
   gap: 2px;
   padding: 3px;
-  border: 1px solid var(--bottom-sheet-border);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-pill);
-  background: var(--bg-canvas);
+  background: #141519;
 }
 
 .segment {
-  height: 26px;
+  height: 28px;
   padding: 0 var(--space-12);
   border: none;
   border-radius: var(--radius-pill);
@@ -302,8 +306,8 @@ button.row:hover {
   white-space: nowrap;
   cursor: pointer;
   transition:
-    color var(--duration-fast) var(--ease-emphasized),
-    background-color var(--duration-fast) var(--ease-emphasized);
+    color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
 }
 
 .segment:hover {
@@ -319,16 +323,17 @@ button.row:hover {
 }
 
 .segmentOn {
-  background: var(--bg-muted-subtle);
+  background: #282a30;
   color: var(--fg-default);
+  box-shadow: inset 0 1px 0 rgba(248, 249, 252, 0.06);
 }
 
 .detailList {
   margin: 0;
-  padding: 2px var(--space-12);
-  border: 1px solid var(--bottom-sheet-border);
+  padding: var(--space-4) var(--space-16);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  background: var(--bg-canvas);
+  background: #141519;
 }
 
 .detailRow {
@@ -336,7 +341,7 @@ button.row:hover {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-8);
-  padding: var(--space-8) 0;
+  padding: 10px 0;
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -347,7 +352,7 @@ button.row:hover {
 .detailStack {
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  gap: var(--space-4);
 }
 
 .detailLabel {
@@ -379,10 +384,10 @@ button.row:hover {
 .screen {
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
+  gap: var(--space-20);
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: var(--canvas-pad-y) var(--canvas-pad-x) var(--canvas-pad-x);
+  padding: var(--space-24) var(--space-32) var(--space-32);
 }
 
 .screenHead {
@@ -394,9 +399,11 @@ button.row:hover {
 
 .screenTitle {
   margin: 0;
-  font-size: var(--text-lg);
-  line-height: var(--leading-lg);
-  font-weight: var(--weight-bold);
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  color: var(--fg-default);
 }
 
 /* ---------- A value that copies itself ---------- */
@@ -415,6 +422,7 @@ button.row:hover {
   font: inherit;
   text-align: right;
   cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 
 .copyInline:hover {
