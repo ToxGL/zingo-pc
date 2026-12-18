@@ -212,8 +212,10 @@ yarn neon
 # Build the production frontend bundle (SES 2.3.0 + LavaMoat Compartments)
 yarn script:build
 
-# Launch Zingo PC (production bundle or dev mode)
+# Build once & launch Zeno (production bundle; on Linux/WSL2 root pass --no-sandbox)
 yarn start:prod
+# Fast relaunch of an already-built bundle inside WSL2/WSLg (PowerShell):
+# wsl -d zcash-build -- bash -lc 'cd /root/work/zingo-pc; python3 -m http.server 3000 --directory build --bind 127.0.0.1 >/dev/null 2>&1 & PID=$!; sleep 1; ELECTRON_DISABLE_SANDBOX=1 ./node_modules/.bin/electron --no-sandbox .; kill $PID 2>/dev/null'
 # or: yarn start
 ```
 
@@ -344,7 +346,7 @@ node scripts/verify-nym-zns-e2e.js
 ### AI Assistance Disclosure (Per `zingolib/AI_POLICY.md`)
 - **AI Tools Used:** **Antigravity (Google DeepMind, Gemini 4 Neon)** assisted with architecture design, Rust/TypeScript implementation, unit/integration/security test authoring, code review checks, and documentation drafting.
 - **Human-in-the-Loop Ownership:** Emir (`@ToxGL`) directed all requirements, reviewed the architecture, privacy boundaries, diffs, tests, and verified builds, and takes full responsibility for understanding and maintaining all submitted code.
-- **Transparent Media & Asset Disclosure:** The `ToxGL/zingolib` Rust repository contains **zero AI-generated media** (strictly complying with `zingolib/AI_POLICY.md`). In the `ToxGL/zingo-pc` hackathon fork, the custom Zeno ceramic origami Z-shield desktop app icon (`src/assets/img/zeno-icon.png`, `src/assets/img/logobig.png`, `resources/icon.png`) was designed using **Nano Banana (Google DeepMind image generation)** and cropped/masked locally. All 9 screenshots in `docs/screenshots/` are genuine live captures of the compiled production Electron application, and the demo video is a genuine human screen recording.
+- **Transparent Media & Asset Disclosure:** The `ToxGL/zingolib` Rust repository contains **zero AI-generated media** (strictly complying with `zingolib/AI_POLICY.md`). In the `ToxGL/zingo-pc` hackathon fork, the custom Zeno ceramic origami Z-shield desktop app icon (`src/assets/img/zeno-icon.png`, `src/assets/img/logobig.png`, `resources/icon.png`) was designed using **Nano Banana (Google DeepMind image generation)** and cropped/masked locally. All 9 screenshots in `docs/screenshots/` are genuine live captures of the compiled production Electron application, and the demo video is a genuine screen capture of the working application (any AI-assisted voiceover, if used, is disclosed separately in the submission post; Zcash Build Weekend rules allow AI tools with disclosure).
 
 ---
 

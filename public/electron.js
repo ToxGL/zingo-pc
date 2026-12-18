@@ -943,7 +943,7 @@ async function confirmPresence(reason, { message, detail, button }) {
     defaultId: 0,
     cancelId: 0,
     noLink: true,
-    title: "Zingo PC",
+    title: "Zeno",
     message,
     detail,
   };

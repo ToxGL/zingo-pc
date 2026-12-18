@@ -39,7 +39,11 @@
 }
 
 .clickable:hover {
-  background: rgba(255, 255, 255, 0.56);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.clickable:active {
+  background: rgba(255, 255, 255, 0.84);
 }
 
 .active,

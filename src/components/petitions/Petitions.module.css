@@ -68,6 +68,17 @@
   min-width: 0;
 }
 
+.sidebarCol {
+  position: sticky;
+  top: var(--space-20);
+}
+
+@media (max-width: 960px) {
+  .sidebarCol {
+    position: static;
+  }
+}
+
 .cardHeader {
   display: flex;
   flex-wrap: wrap;

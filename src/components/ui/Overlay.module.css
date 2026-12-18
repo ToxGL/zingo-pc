@@ -127,7 +127,7 @@
 .drawer .body {
   flex: 1;
   overflow-y: auto;
-  padding: var(--space-16) var(--space-20);
+  padding: var(--space-16) var(--space-20) var(--space-24);
 }
 
 .foot {
