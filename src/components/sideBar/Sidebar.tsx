@@ -64,7 +64,7 @@ function mixnetIndicator(view: MixnetView): {
 } {
   switch (view.statusKey) {
     case "mixnet.status.ready":
-      return { tone: "ok", icon: CheckIcon, label: "Mixnet ready" };
+      return { tone: "ok", icon: CheckIcon, label: "Mixnet ready", hint: "Nym 4.0 · Fail-closed" };
     case "mixnet.status.bootstrapping":
       return { tone: "warn", icon: RefreshCwIcon, label: "Mixnet connecting" };
     case "mixnet.status.retrying":
@@ -465,7 +465,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   const walletReady = currentWallet !== null && !currentWalletOpenError;
 
   return (
-    <aside className={`${styles.sidebar} ${rail ? styles.rail : ""}`} aria-label={t("sidebar.main")}>
+    <aside className={`${styles.sidebar} zeno-glass-chrome ${rail ? styles.rail : ""}`} aria-label={t("sidebar.main")}>
       <PayURIModal
         initialValue={payURIModalInputValue}
         isOpen={payURIModalIsOpen}
@@ -597,7 +597,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         {currentWallet && (
           <button
             type="button"
-            className={`${styles.status} ${styles.statusButton} ${styles.nymButton} ${toneClass[mixnetInd.tone]}`}
+            className={`${styles.status} ${styles.statusButton} ${styles.nymButton} ${toneClass[mixnetInd.tone]} ${mixnetInd.tone === "ok" ? "zeno-glass-obsidian" : ""}`}
             onClick={() => setMixnetModalIsOpen(true)}
             title="Nym mixnet settings"
             aria-label="Nym mixnet settings"

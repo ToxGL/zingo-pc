@@ -26,9 +26,14 @@
   width: 100%;
   height: var(--control-height);
   padding: 0 var(--space-12);
-  border: 1px solid var(--bottom-sheet-border);
-  border-radius: var(--radius-md);
-  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.11);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  box-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, 0.04),
+    0 1px 0 rgba(255, 255, 255, 0.85);
   color: var(--fg-default);
   font-family: var(--font-sans);
   font-size: var(--text-body);
@@ -47,16 +52,19 @@
 }
 
 .input:hover:not(:disabled):not(:focus) {
-  border-color: var(--border-focus);
+  border-color: rgba(15, 23, 42, 0.2);
+  background: rgba(255, 255, 255, 0.84);
 }
 
 .input:focus {
   border-color: var(--focus-ring);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
 }
 
 .input:disabled {
   color: var(--fg-muted);
+  background: rgba(240, 243, 249, 0.68);
   cursor: not-allowed;
 }
 
@@ -67,7 +75,7 @@
 .invalid,
 .invalid:focus {
   border-color: var(--border-danger);
-  box-shadow: 0 0 0 3px rgba(185, 28, 46, 0.13);
+  box-shadow: 0 0 0 3px rgba(185, 28, 46, 0.14);
 }
 
 .mono {
@@ -115,7 +123,7 @@ select.input {
 }
 
 .helpInvalid {
-  color: var(--fg-danger);
+  color: var(--glass-danger-fg);
 }
 
 .helpWarning {
@@ -152,7 +160,7 @@ select.input {
   margin: 0;
   flex-shrink: 0;
   border: 1.5px solid var(--border-muted);
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.85);
   cursor: inherit;
   transition:
     background-color var(--duration-fast) var(--ease-out),
@@ -164,8 +172,8 @@ select.input {
 }
 
 .checkbox:checked {
-  border-color: #121317;
-  background: #121317;
+  border-color: #0d1117;
+  background: #0d1117;
 }
 
 .checkbox:checked::after {
@@ -183,7 +191,7 @@ select.input {
 }
 
 .radio:checked {
-  border-color: #121317;
+  border-color: #0d1117;
 }
 
 .radio::after {
@@ -191,7 +199,7 @@ select.input {
   width: var(--space-8);
   height: var(--space-8);
   border-radius: var(--radius-pill);
-  background: #121317;
+  background: #0d1117;
   transform: scale(0);
   transition: transform var(--duration-fast) var(--ease-out);
 }
@@ -242,7 +250,7 @@ select.input {
   filter: saturate(0.4);
 }
 
-/* ---------- Search: a pill with the loupe inside ---------- */
+/* ---------- Search: architectural frosted crystal input with loupe ---------- */
 
 .search {
   position: relative;
@@ -261,9 +269,14 @@ select.input {
   width: 100%;
   height: 36px;
   padding: 0 var(--space-12) 0 32px;
-  border: 1px solid var(--bottom-sheet-border);
-  border-radius: var(--radius-pill);
-  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.11);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px) saturate(165%);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
+  box-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, 0.04),
+    0 1px 0 rgba(255, 255, 255, 0.85);
   color: var(--fg-default);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
@@ -271,6 +284,7 @@ select.input {
   outline: none;
   transition:
     border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
     box-shadow var(--duration-fast) var(--ease-out);
 }
 
@@ -279,10 +293,12 @@ select.input {
 }
 
 .searchInput:hover:not(:focus) {
-  border-color: var(--border-focus);
+  border-color: rgba(15, 23, 42, 0.2);
+  background: rgba(255, 255, 255, 0.86);
 }
 
 .searchInput:focus {
   border-color: var(--focus-ring);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
 }

@@ -3,38 +3,37 @@
  * root explains when to use each one, and its front matter mirrors this file
  * (src/theme/tokens.test.ts fails when the two disagree).
  *
- * Light ceramic & obsidian-ink architectural palette inspired by clean
- * weightless spatial craft, calibrated for a shielded Zcash + Nym privacy
- * wallet with bundled Google Sans Flex + Google Sans Code typography and
- * WCAG AA verified contrast ratios.
+ * Luxury Liquid Glass & Swiss private-vault material palette calibrated for a
+ * shielded Zcash + Nym privacy wallet with bundled Google Sans Flex + Google
+ * Sans Code typography and WCAG AA verified contrast ratios.
  */
 :root {
   /* Surfaces */
-  --bg-canvas: #FFFFFF;
-  --bg-surface: #F7F8FB;
-  --bg-chrome: #F6F7FA;
-  --bottom-sheet-border: #1213171A;
-  --border-focus: #12131733;
-  --border-subtle: #1213170F;
-  --bg-scrim: #12131738;
+  --bg-canvas: #EEF2F8;
+  --bg-surface: #F7F9FD;
+  --bg-chrome: #EDF1F8;
+  --bottom-sheet-border: #0F172A1A;
+  --border-focus: #0F172A33;
+  --border-subtle: #0F172A12;
+  --bg-scrim: #0D11173D;
 
   /* Text and neutrals */
-  --fg-default: #121317;
-  --fg-muted: #5C616D;
-  --fg-option-icon: #5C616D;
-  --border-muted: #C8CDD8;
-  --bg-muted: #EBEEF4;
-  --bg-muted-subtle: #1213170A;
+  --fg-default: #0D1117;
+  --fg-muted: #525B6B;
+  --fg-option-icon: #525B6B;
+  --border-muted: #C4CBD8;
+  --bg-muted: #E6EBF3;
+  --bg-muted-subtle: #0F172A0A;
 
   /* Accent (refined pine-emerald semantic ink + obsidian primary controls) */
   --fg-accent: #0D7A56;
   --border-accent: #0D7A5638;
-  --bg-accent: #121317;
+  --bg-accent: #0E1118;
   --bg-accent-subtle: #0D7A5612;
   --fg-on-accent: #FFFFFF;
-  --fg-accent-disabled: #9AA0AD;
-  --border-accent-disabled: #12131712;
-  --bg-accent-disabled: #ECEEF3;
+  --fg-accent-disabled: #959DAB;
+  --border-accent-disabled: #0F172A14;
+  --bg-accent-disabled: #E9EDF4;
 
   /* Status */
   --fg-syncing: #9A6008;
@@ -52,7 +51,7 @@
   /* Special roles */
   --fg-view-only: #2563EB;
   --bg-view-only-subtle: #2563EB12;
-  --bg-nym: #121317;
+  --bg-nym: #0E1118;
   --fg-nym: #0D7A56;
   --bg-nym-subtle: #0D7A5612;
   --bg-switch-nym: #0D7A56;
@@ -82,8 +81,8 @@
 
   /* Brand and fixed colours */
   --bg-sprout-pot: #8A5A1A;
-  --fg-swap-kit-mark: #121317;
-  --fg-qr-ink: #121317;
+  --fg-swap-kit-mark: #0D1117;
+  --fg-qr-ink: #0D1117;
   --bg-qr-paper: #FFFFFF;
 
   /* Categories (contact avatars, chart series, ZNS identity) */
@@ -97,6 +96,43 @@
   --bg-category-4: #B91C2E14;
   --fg-category-5: #3B49DF;
   --bg-category-5: #3B49DF12;
+
+  /* Liquid Glass 3-tier optical material system */
+  --glass-canvas-gradient: linear-gradient(148deg, #EDF1F7 0%, #F6F8FC 46%, #E5ECF5 100%);
+  --glass-caustic-cool: rgba(99, 134, 214, 0.16);
+  --glass-caustic-warm: rgba(218, 198, 168, 0.18);
+  --glass-caustic-pearl: rgba(255, 255, 255, 0.88);
+  --glass-chrome-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.78) 0%, rgba(244, 248, 255, 0.56) 100%);
+  --glass-chrome-blur: blur(28px) saturate(185%);
+  --glass-chrome-border: rgba(255, 255, 255, 0.84);
+  --glass-chrome-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(15, 23, 42, 0.04), 0 16px 40px -12px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --glass-vault-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.74) 0%, rgba(247, 250, 255, 0.58) 100%);
+  --glass-vault-blur: blur(32px) saturate(195%);
+  --glass-vault-border: rgba(255, 255, 255, 0.88);
+  --glass-vault-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 0 rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(15, 23, 42, 0.05), 0 20px 50px -14px rgba(15, 23, 42, 0.11), 0 2px 8px rgba(15, 23, 42, 0.04);
+  --glass-sheet-bg: linear-gradient(162deg, rgba(255, 255, 255, 0.88) 0%, rgba(246, 249, 255, 0.76) 100%);
+  --glass-sheet-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 0 0 1px rgba(15, 23, 42, 0.06), 0 28px 72px -12px rgba(15, 23, 42, 0.18), 0 4px 16px rgba(15, 23, 42, 0.06);
+  --glass-inset-bg: linear-gradient(180deg, rgba(241, 245, 252, 0.64) 0%, rgba(248, 250, 255, 0.48) 100%);
+  --glass-hairline: rgba(15, 23, 42, 0.075);
+  --glass-specular-edge: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.96) 28%, rgba(255, 255, 255, 0.96) 72%, rgba(255, 255, 255, 0) 100%);
+  --glass-hover-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.88) 0%, rgba(248, 251, 255, 0.72) 100%);
+  --glass-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 0 0 1px rgba(15, 23, 42, 0.07), 0 22px 54px -12px rgba(15, 23, 42, 0.13), 0 3px 10px rgba(15, 23, 42, 0.05);
+  --glass-obsidian-bg: linear-gradient(160deg, rgba(14, 17, 24, 0.93) 0%, rgba(22, 27, 38, 0.86) 100%);
+  --glass-obsidian-blur: blur(24px) saturate(165%);
+  --glass-obsidian-border: rgba(255, 255, 255, 0.14);
+  --glass-obsidian-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 18px 40px -10px rgba(10, 14, 24, 0.42), 0 2px 8px rgba(10, 14, 24, 0.24);
+  --glass-obsidian-fg: #F4F7FC;
+  --glass-obsidian-muted: rgba(226, 232, 244, 0.68);
+  --glass-danger-bg: linear-gradient(160deg, rgba(255, 245, 246, 0.88) 0%, rgba(254, 234, 237, 0.72) 100%);
+  --glass-danger-border: rgba(185, 28, 46, 0.28);
+  --glass-danger-fg: #9F1224;
+  --glass-danger-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 12px 30px -10px rgba(159, 18, 36, 0.14);
+  --glass-warning-bg: linear-gradient(160deg, rgba(255, 251, 242, 0.84) 0%, rgba(252, 243, 224, 0.68) 100%);
+  --glass-warning-border: rgba(180, 118, 28, 0.24);
+  --glass-warning-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 10px 26px -10px rgba(154, 96, 8, 0.09);
+  --glass-facet-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(242, 246, 253, 0.58) 100%);
+  --glass-facet-border: rgba(15, 23, 42, 0.09);
+  --glass-facet-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 1px 2px rgba(15, 23, 42, 0.04);
 
   /* Fonts: bundled local variable sans + code faces */
   --font-sans: "Google Sans Flex", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
@@ -143,6 +179,7 @@
   --radius-pill: 999px;
 
   /* Desktop sizes */
+  --menu-bar-height: 36px;
   --control-height: 38px;
   --control-height-sm: 32px;
   --content-max: 1120px;
@@ -187,8 +224,8 @@
   --seed-done-size: 72px;
   --avatar-medium-size: 36px;
   --insight-bar-height: 5px;
-  --progress-height: 6px;
-  --shadow-overlay: 0 20px 60px #1213171F;
+  --progress-height: 3px;
+  --shadow-overlay: 0 28px 72px -12px rgba(15, 23, 42, 0.16), 0 4px 16px rgba(15, 23, 42, 0.06);
 
   /* Motion: mobile's durations and curves, plus the desktop-only ones */
   --duration-instant: 120ms;

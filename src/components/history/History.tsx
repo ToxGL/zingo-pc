@@ -255,6 +255,8 @@ const History: React.FC<HistoryProps> = ({ resumeSwapDeposit }) => {
     setFilter("all");
   };
 
+  const drawerOpen: boolean = !!openItem && (!openSwap || !swapDetail);
+
   const rows: React.ReactNode[] = [];
   let lastMonth = "";
   for (const item of shown) {
@@ -262,7 +264,7 @@ const History: React.FC<HistoryProps> = ({ resumeSwapDeposit }) => {
     if (month !== lastMonth) {
       rows.push(
         <tr key={`month-${month}-${item.key}`} className={tableStyles.month}>
-          <td colSpan={5}>{month}</td>
+          <td colSpan={drawerOpen ? 3 : 5}>{month}</td>
         </tr>,
       );
       lastMonth = month;
@@ -286,12 +288,10 @@ const History: React.FC<HistoryProps> = ({ resumeSwapDeposit }) => {
     );
   }
 
-  const drawerOpen: boolean = !!openItem && (!openSwap || !swapDetail);
-
   return (
     <Screen title={t("history.title")}>
       {!!fetchError?.error && <AlertBanner tone="danger">{`${fetchError.command}: ${fetchError.error}`}</AlertBanner>}
-      <div className={`${styles.toolbar} ${drawerOpen ? styles.toolbarDrawerOpen : ""}`}>
+      <div className={`${styles.toolbar} zeno-glass-chrome ${drawerOpen ? styles.toolbarDrawerOpen : ""}`}>
         <SearchField
           className={styles.search}
           label={t("history.search")}
@@ -353,7 +353,7 @@ const History: React.FC<HistoryProps> = ({ resumeSwapDeposit }) => {
         )}
       </div>
 
-      <Card className={styles.listCard}>
+      <Card className={`${styles.listCard} zeno-glass-vault ${drawerOpen ? styles.listCardDrawerOpen : ""}`}>
         {mergedValueTransfers.length === 0 ? (
           <EmptyState
             icon={HistoryIcon}

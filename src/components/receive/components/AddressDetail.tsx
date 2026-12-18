@@ -10,7 +10,7 @@ import { useI18n } from "../../../i18n/i18n";
 import { useCopy } from "../../common/useCopy";
 import { composeQrWithTitle, downloadQrCanvas, qrFileName } from "../../common/downloadQr";
 import { Card } from "../../ui/Card";
-import { Badge } from "../../ui/Badge";
+import { StatusInline } from "../../ui/Badge";
 import Button from "../../ui/Button";
 import TextField from "../../ui/TextField";
 import { showSnackbar } from "../../ui/Snackbar";
@@ -155,9 +155,9 @@ const AddressDetail: React.FC<AddressDetailProps> = ({
           <div className={styles.addressBlock}>
             <div className={styles.addressLabel}>
               <span>{t("receive.address")}</span>
-              <Badge tone={transparent ? "transparent" : "accent"}>
+              <StatusInline tone={transparent ? "transparent" : "accent"}>
                 {transparent ? t("receive.public") : t("receive.group-shielded")}
-              </Badge>
+              </StatusInline>
             </div>
             {/* The ends in bold: they are what a user compares with what the payer reads back. */}
             <button
@@ -178,9 +178,9 @@ const AddressDetail: React.FC<AddressDetailProps> = ({
               )}
             </button>
           </div>
-          {transparent && <div className={styles.noteWarn}>{t("receive.transparent-warning")}</div>}
-          {kind === "swaps" && <div className={styles.noteWarn}>{t("receive.swap-warning")}</div>}
-          {!!swap?.note && <div className={styles.noteWarn}>{swap.note}</div>}
+          {transparent && <div className={`${styles.noteWarn} zeno-glass-warning`}>{t("receive.transparent-warning")}</div>}
+          {kind === "swaps" && <div className={`${styles.noteWarn} zeno-glass-warning`}>{t("receive.swap-warning")}</div>}
+          {!!swap?.note && <div className={`${styles.noteWarn} zeno-glass-warning`}>{swap.note}</div>}
 
           <div className={styles.actions}>
             <Button

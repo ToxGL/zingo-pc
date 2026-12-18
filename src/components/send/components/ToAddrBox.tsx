@@ -43,7 +43,7 @@ import {
 import Icon from "../../ui/Icon";
 import IconButton from "../../ui/IconButton";
 import Button from "../../ui/Button";
-import { Badge } from "../../ui/Badge";
+import { Facet } from "../../ui/Badge";
 import { Card } from "../../ui/Card";
 import TextField, { FieldTone, TextArea } from "../../ui/TextField";
 import { useI18n } from "../../../i18n/i18n";
@@ -419,11 +419,11 @@ const ToAddrBox = ({
   // The label's tag says who or what the address is; the help line under the
   // field says what paying it means.
   const tag: React.ReactNode = showZns ? (
-    <Badge tone="zns">{isSlashAlias ? `Zcash.me · ${znsAlias}` : `ZNS · ${znsAlias}`}</Badge>
+    <Facet tone="zns">{isSlashAlias ? `Zcash.me · ${znsAlias}` : `ZNS · ${znsAlias}`}</Facet>
   ) : shownContactLabel ? (
-    <Badge tone="contact">{t("sendscreen.contact-tag", { name: shownContactLabel })}</Badge>
+    <Facet tone="contact">{t("sendscreen.contact-tag", { name: shownContactLabel })}</Facet>
   ) : addressKind !== undefined ? (
-    <Badge tone={shielded ? "accent" : "transparent"}>{ADDRESS_KIND_LABEL[addressKind]}</Badge>
+    <Facet tone={shielded ? "accent" : "transparent"}>{ADDRESS_KIND_LABEL[addressKind]}</Facet>
   ) : null;
 
   const saveLink: React.ReactNode = canSave && (

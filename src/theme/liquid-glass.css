@@ -1,0 +1,314 @@
+/*
+ * Zeno Liquid Glass & Swiss Private-Vault Material System.
+ *
+ * Three optical tiers calibrated over the luminous pearl-alabaster architectural
+ * atmosphere + cursor-reactive MixnetField optical canvas:
+ *   Tier 1 (.zeno-glass-chrome)   : Floating Sidebar, Top Liquid Menu Bar, Wallet Bar
+ *   Tier 2 (.zeno-glass-vault /   : Hero Balance Vault, Workspace Panes, Modals,
+ *           .zeno-glass-sheet)      Verification Cards, Drawers, Dropdown Menus
+ *   Tier 3 (.zeno-glass-obsidian) : Targeted Cryptographic Islands ONLY (Mixnet Ready
+ *                                   dock, Canonical Shielded Memo strips, Primary CTAs)
+ *
+ * Anti-slop primitives:
+ *   .zeno-status-inline : Borderless Swiss horological telemetry (zero capsule pills!)
+ *   .zeno-facet         : Sharp 6px frosted glass structural micro-facet
+ *   .zeno-glass-danger  : Translucent crimson-pearl frosted guardrail
+ *   .zeno-glass-warning : Whisper-refined warm brushed-champagne frosted strip
+ */
+
+/* ---------- Living Architectural Atmosphere ---------- */
+
+.zeno-backdrop {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(62% 54% at 84% 14%, var(--glass-caustic-cool) 0%, rgba(99, 134, 214, 0) 70%),
+    radial-gradient(56% 52% at 14% 86%, var(--glass-caustic-warm) 0%, rgba(218, 198, 168, 0) 68%),
+    radial-gradient(48% 44% at 24% 12%, var(--glass-caustic-pearl) 0%, rgba(255, 255, 255, 0) 72%),
+    var(--glass-canvas-gradient);
+}
+
+/* ---------- Tier 1: Floating Liquid Glass Chrome ---------- */
+
+.zeno-glass-chrome {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.94) 24%,
+      rgba(255, 255, 255, 0.94) 76%,
+      rgba(255, 255, 255, 0) 100%
+    )
+      top / 100% 1px no-repeat,
+    var(--glass-chrome-bg);
+  backdrop-filter: var(--glass-chrome-blur);
+  -webkit-backdrop-filter: var(--glass-chrome-blur);
+  border: 1px solid var(--glass-chrome-border);
+  box-shadow: var(--glass-chrome-shadow);
+}
+
+/* ---------- Tier 2: Liquid Glass Vault (Hero Panels, Split Workspaces) ---------- */
+
+.zeno-glass-vault {
+  background:
+    var(--glass-specular-edge) top / 100% 1px no-repeat,
+    var(--glass-vault-bg);
+  backdrop-filter: var(--glass-vault-blur);
+  -webkit-backdrop-filter: var(--glass-vault-blur);
+  border: 1px solid var(--glass-vault-border);
+  box-shadow: var(--glass-vault-shadow);
+}
+
+/* ---------- Tier 2B: High-Luminance Liquid Glass Sheet (Modals, Drawers, Menus) ---------- */
+
+.zeno-glass-sheet {
+  background:
+    var(--glass-specular-edge) top / 100% 1px no-repeat,
+    var(--glass-sheet-bg);
+  backdrop-filter: var(--glass-vault-blur);
+  -webkit-backdrop-filter: var(--glass-vault-blur);
+  border: 1px solid var(--glass-vault-border);
+  box-shadow: var(--glass-sheet-shadow);
+}
+
+/* ---------- Subtle Optical Hover Light-Lift Modifier ---------- */
+
+.zeno-glass-interactive {
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+}
+
+.zeno-glass-interactive:hover {
+  background:
+    var(--glass-specular-edge) top / 100% 1px no-repeat,
+    var(--glass-hover-bg);
+  box-shadow: var(--glass-hover-shadow);
+}
+
+/* ---------- Recessed Translucent Crystal Tray (Inner Detail Strips) ---------- */
+
+.zeno-glass-inset {
+  background: var(--glass-inset-bg);
+  border: 1px solid var(--glass-hairline);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+/* ---------- Tier 3: Smoked Obsidian Optical Glass Island ---------- */
+
+.zeno-glass-obsidian {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.28) 24%,
+      rgba(255, 255, 255, 0.28) 76%,
+      rgba(255, 255, 255, 0) 100%
+    )
+      top / 100% 1px no-repeat,
+    var(--glass-obsidian-bg);
+  backdrop-filter: var(--glass-obsidian-blur);
+  -webkit-backdrop-filter: var(--glass-obsidian-blur);
+  border: 1px solid var(--glass-obsidian-border);
+  box-shadow: var(--glass-obsidian-shadow);
+  color: var(--glass-obsidian-fg);
+}
+
+/* ---------- Semantic Frosted Guardrails (Crimson Danger & Champagne Warning) ---------- */
+
+.zeno-glass-danger {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.86) 28%,
+      rgba(255, 255, 255, 0.86) 72%,
+      rgba(255, 255, 255, 0) 100%
+    )
+      top / 100% 1px no-repeat,
+    var(--glass-danger-bg);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid var(--glass-danger-border);
+  box-shadow: var(--glass-danger-shadow);
+  color: var(--glass-danger-fg);
+}
+
+.zeno-glass-warning {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.92) 28%,
+      rgba(255, 255, 255, 0.92) 72%,
+      rgba(255, 255, 255, 0) 100%
+    )
+      top / 100% 1px no-repeat,
+    var(--glass-warning-bg);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid var(--glass-warning-border);
+  box-shadow: var(--glass-warning-shadow);
+  color: var(--fg-default);
+}
+
+/* ---------- Anti-Slop Status Primitive: Swiss Horological Telemetry ---------- */
+
+.zeno-status-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.005em;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.zeno-status-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.zeno-status-dotted::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.zeno-status-accent {
+  color: var(--fg-accent);
+}
+
+.zeno-status-warning {
+  color: var(--fg-warning);
+}
+
+.zeno-status-danger {
+  color: var(--glass-danger-fg);
+}
+
+.zeno-status-muted {
+  color: var(--fg-muted);
+}
+
+.zeno-status-nym {
+  color: var(--fg-nym);
+}
+
+.zeno-status-viewonly {
+  color: var(--fg-view-only);
+}
+
+.zeno-status-zns {
+  color: var(--fg-category-5);
+}
+
+.zeno-meta-sep {
+  color: rgba(15, 23, 42, 0.24);
+  font-weight: var(--weight-regular);
+  user-select: none;
+}
+
+/* ---------- Anti-Slop Structural Micro-Facet (6px Frosted Crystal Tag) ---------- */
+
+.zeno-facet {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border: 1px solid var(--glass-facet-border);
+  border-radius: 6px;
+  background: var(--glass-facet-bg);
+  backdrop-filter: blur(12px) saturate(165%);
+  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  box-shadow: var(--glass-facet-shadow);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.005em;
+  color: var(--fg-default);
+  white-space: nowrap;
+}
+
+.zeno-facet-zns {
+  color: var(--fg-category-5);
+  border-color: rgba(59, 73, 223, 0.18);
+}
+
+.zeno-facet-accent {
+  color: var(--fg-accent);
+  border-color: rgba(13, 122, 86, 0.2);
+}
+
+.zeno-facet-warning {
+  color: var(--fg-warning);
+  border-color: rgba(154, 96, 8, 0.2);
+}
+
+.zeno-facet-danger {
+  color: var(--glass-danger-fg);
+  border-color: rgba(159, 18, 36, 0.22);
+}
+
+.zeno-facet-contact {
+  color: var(--fg-category-2);
+  border-color: rgba(37, 99, 235, 0.18);
+}
+
+.zeno-facet-muted {
+  color: var(--fg-muted);
+}
+
+/* ---------- Precision Hairline Progress & Optical Dividers ---------- */
+
+.zeno-hairline-progress {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.zeno-hairline-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(82, 95, 118, 0.55) 0%, #0D1117 100%);
+  transition: width var(--duration-medium) var(--ease-out);
+}
+
+.zeno-hairline-progress-fill-syncing {
+  background: linear-gradient(90deg, rgba(154, 96, 8, 0.5) 0%, #9A6008 100%);
+}
+
+.zeno-divider {
+  height: 1px;
+  width: 100%;
+  border: 0;
+  margin: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(15, 23, 42, 0.02) 0%,
+    var(--glass-hairline) 18%,
+    var(--glass-hairline) 82%,
+    rgba(15, 23, 42, 0.02) 100%
+  );
+}

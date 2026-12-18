@@ -49,7 +49,7 @@ import Icon from "../../ui/Icon";
 import IconButton from "../../ui/IconButton";
 import Button from "../../ui/Button";
 import Avatar, { type AvatarTone } from "../../ui/Avatar";
-import { Badge, StatusPill, type Tone } from "../../ui/Badge";
+import { StatusInline, type Tone } from "../../ui/Badge";
 import { Checkbox } from "../../ui/Choice";
 import { DetailList, DetailRow } from "../../ui/DetailList";
 import { Modal } from "../../ui/Modal";
@@ -762,7 +762,7 @@ const SendConfirmModal: React.FC<SendConfirmModalProps> = ({
         <TxidList
           txids={txids}
           onOpen={canExplore ? openTxid : undefined}
-          status={<StatusPill tone="accent">{t("history.confirmed")}</StatusPill>}
+          status={<StatusInline tone="accent">{t("history.confirmed")}</StatusInline>}
         />
       </div>
     );
@@ -912,7 +912,7 @@ const RecipientVerificationCard: React.FC<RecipientVerificationCardProps> = ({
 
   const isMismatch = verdict?.status === "address-mismatch";
   const cardToneClass = isMismatch
-    ? styles.verifyCardDanger
+    ? `zeno-glass-danger ${styles.verifyCardDanger}`
     : verdict?.status === "unverified-profile" || verdict?.status === "mixnet-wait"
       ? styles.verifyCardWarning
       : verdict?.status === "verified-match"
@@ -1182,11 +1182,11 @@ const RecipientVerificationCard: React.FC<RecipientVerificationCardProps> = ({
   );
 };
 
-/** A privacy level as its badge; a verdict not reached yet, or not reachable, as plain text. */
+/** A privacy level as clean borderless Swiss telemetry; an unknown verdict as plain text. */
 const PrivacyBadge: React.FC<{ level: string }> = ({ level }) => {
   const { t } = useI18n();
   const look = PRIVACY_LOOK[level];
-  return look ? <Badge tone={look.tone}>{t(look.key)}</Badge> : <>{level}</>;
+  return look ? <StatusInline tone={look.tone}>{t(look.key)}</StatusInline> : <>{level}</>;
 };
 
 type RecipientSummaryProps = {

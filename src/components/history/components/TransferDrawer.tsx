@@ -15,7 +15,7 @@ import { getZnsReverseSummary, type ZnsReverseEntry, type ZnsReverseTransport } 
 import SaveContact from "../../common/SaveContact";
 import { Drawer } from "../../ui/Modal";
 import { DetailList, DetailRow } from "../../ui/DetailList";
-import { StatusPill } from "../../ui/Badge";
+import { StatusInline } from "../../ui/Badge";
 import { StepIndicator, type StepState } from "../../ui/Progress";
 import AlertBanner from "../../ui/AlertBanner";
 import Button from "../../ui/Button";
@@ -300,9 +300,9 @@ const TransferDrawer: React.FC<TransferDrawerProps> = ({
           </div>
         )}
         <div className={styles.heroPill}>
-          <StatusPill tone={failed ? "danger" : state === "confirmed" ? "accent" : "warning"}>
+          <StatusInline tone={failed ? "danger" : state === "confirmed" ? "accent" : "warning"}>
             {t(transferStateKey(vt))}
-          </StatusPill>
+          </StatusInline>
         </div>
       </div>
 
@@ -361,18 +361,23 @@ const TransferDrawer: React.FC<TransferDrawerProps> = ({
                     ))}
                   </span>
                   {znsRouteMeta && (
-                    <span
-                      className={`${styles.znsDetailRoute} ${
-                        znsRouteMeta.tone === "nym"
-                          ? styles.znsDetailRouteNym
-                          : znsRouteMeta.tone === "warning"
-                            ? styles.znsDetailRouteWarn
-                            : styles.znsDetailRouteMuted
-                      }`}
-                      title={znsRouteMeta.tooltip}
-                    >
-                      {znsRouteMeta.shortLabel || znsRouteMeta.label}
-                    </span>
+                    <>
+                      <span className={styles.znsDetailSep} aria-hidden="true">
+                        ·
+                      </span>
+                      <span
+                        className={`${styles.znsDetailRoute} ${
+                          znsRouteMeta.tone === "nym"
+                            ? styles.znsDetailRouteNym
+                            : znsRouteMeta.tone === "warning"
+                              ? styles.znsDetailRouteWarn
+                              : styles.znsDetailRouteMuted
+                        }`}
+                        title={znsRouteMeta.tooltip}
+                      >
+                        {znsRouteMeta.shortLabel || znsRouteMeta.label}
+                      </span>
+                    </>
                   )}
                 </span>
               }

@@ -15,6 +15,7 @@ const cssVars = (): Map<string, string> => {
 /** Each front matter section maps its keys onto the custom properties of tokens.css. */
 const prefixes: Record<string, string> = {
   colors: "--",
+  glass: "--glass-",
   fonts: "--font-",
   weights: "--weight-",
   spacing: "--space-",

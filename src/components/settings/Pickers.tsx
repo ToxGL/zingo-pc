@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { ContextApp } from "../../context/ContextAppState";
 import { useI18n, LANGUAGES, Language } from "../../i18n/i18n";
 import { FIAT_NAMES, FiatCode, fiatsFor, regionFiats } from "../../price/fiatCurrencies";
-import { Badge } from "../ui/Badge";
+import { StatusInline } from "../ui/Badge";
 import { Modal } from "../ui/Modal";
 import SearchField from "../ui/SearchField";
 import { PickerRow } from "./parts";
@@ -74,7 +74,7 @@ export const CurrencyPicker = ({ isOpen, onClose }: { isOpen: boolean; onClose: 
             }}
           >
             <span>{fiatLabel(code)}</span>
-            {recommended.includes(code) && <Badge tone="accent">{t("settings.recommended")}</Badge>}
+            {recommended.includes(code) && <StatusInline tone="accent">{t("settings.recommended")}</StatusInline>}
           </PickerRow>
         ))}
         {shown.length === 0 && <div className={styles.pickerEmpty}>{t("settings.no-currency")}</div>}

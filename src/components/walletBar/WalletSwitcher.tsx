@@ -26,7 +26,7 @@ import { ipcRenderer } from "../../electronBridge";
 import { useI18n } from "../../i18n/i18n";
 import routes from "../../constants/routes.json";
 import Avatar from "../ui/Avatar";
-import { Badge } from "../ui/Badge";
+import { Facet } from "../ui/Badge";
 import Icon from "../ui/Icon";
 import RenameWalletModal from "./RenameWalletModal";
 import { runAfterSwitch, runMenuAction, WalletAction } from "../sideBar/menuBridge";
@@ -199,9 +199,9 @@ const WalletSwitcher = ({
               <span className={styles.nameRow}>
                 <span className={styles.name}>{currentWallet.alias}</span>
                 {activeHasZns && (
-                  <Badge tone="zns" className={styles.znsBadge}>
+                  <Facet tone="zns" className={styles.znsBadge}>
                     ZNS
-                  </Badge>
+                  </Facet>
                 )}
               </span>
               <span className={styles.sub}>
@@ -228,7 +228,7 @@ const WalletSwitcher = ({
         createPortal(
           <div
             ref={panel}
-            className={styles.panel}
+            className={`${styles.panel} zeno-glass-sheet`}
             role="group"
             aria-label={t("wallets.title")}
             style={at ?? undefined}
@@ -263,9 +263,9 @@ const WalletSwitcher = ({
                             <span className={styles.optionNameRow}>
                               <span className={styles.optionName}>{w.alias}</span>
                               {isZnsAlias(w.alias) && (
-                                <Badge tone="zns" className={styles.znsBadge}>
+                                <Facet tone="zns" className={styles.znsBadge}>
                                   ZNS
-                                </Badge>
+                                </Facet>
                               )}
                             </span>
                             <span className={styles.optionSub}>

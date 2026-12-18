@@ -7,7 +7,7 @@ import { ipcRenderer, isSandboxed } from "../../electronBridge";
 import { FIAT_CODES } from "../../price/fiatCurrencies";
 import Utils from "../../utils/utils";
 import Button from "../ui/Button";
-import { Badge } from "../ui/Badge";
+import { Facet } from "../ui/Badge";
 import { useCopy } from "../common/useCopy";
 import { runMenuAction } from "../sideBar/menuBridge";
 import { PrefRow, SectionHead, SettingRow } from "./parts";
@@ -32,7 +32,7 @@ const WalletsFolderRow = () => {
       title={
         <>
           <span>{t("settings.wallets-folder")}</span>
-          <Badge tone="contact">Mac App Store</Badge>
+          <Facet tone="contact">Mac App Store</Facet>
         </>
       }
       subtitle={

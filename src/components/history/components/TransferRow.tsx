@@ -16,7 +16,7 @@ import Utils from "../../../utils/utils";
 import { formatWhen } from "../../../utils/dates";
 import type { ZnsTransport } from "../../../utils/zns";
 import { getZnsReverseSummary, type ZnsReverseEntry, type ZnsReverseTransport } from "../../../utils/znsReverse";
-import { StatusPill } from "../../ui/Badge";
+import { StatusInline } from "../../ui/Badge";
 import Icon from "../../ui/Icon";
 import ProviderIcon from "../../swap/ProviderIcon";
 import TokenLogo from "../../swap/TokenLogo";
@@ -212,7 +212,7 @@ const TransferRow = ({
                   </span>
                   {znsSummary.extraCount > 0 && (
                     <span
-                      className={styles.znsExtra}
+                      className={`zeno-facet ${styles.znsExtra}`}
                       title={t("history.zns-more-names", {
                         defaultValue: "{n} more Zcash Names point to this address: {names}",
                         n: znsSummary.extraCount,
@@ -223,18 +223,23 @@ const TransferRow = ({
                     </span>
                   )}
                   {routeMeta && routeMeta.shortLabel && (
-                    <span
-                      className={`${styles.znsRoute} ${
-                        routeMeta.tone === "nym"
-                          ? styles.znsRouteNym
-                          : routeMeta.tone === "warning"
-                            ? styles.znsRouteClearnet
-                            : styles.znsRouteMuted
-                      }`}
-                      title={routeMeta.tooltip}
-                    >
-                      {routeMeta.shortLabel}
-                    </span>
+                    <>
+                      <span className={styles.znsSep} aria-hidden="true">
+                        ·
+                      </span>
+                      <span
+                        className={`${styles.znsRoute} ${
+                          routeMeta.tone === "nym"
+                            ? styles.znsRouteNym
+                            : routeMeta.tone === "warning"
+                              ? styles.znsRouteClearnet
+                              : styles.znsRouteMuted
+                        }`}
+                        title={routeMeta.tooltip}
+                      >
+                        {routeMeta.shortLabel}
+                      </span>
+                    </>
                   )}
                 </span>
               ) : (
@@ -256,9 +261,9 @@ const TransferRow = ({
       </td>
       <td className={styles.date}>{vt.time ? formatWhen(vt.time, language, t) : ""}</td>
       <td>
-        <StatusPill tone={state === "failed" ? "danger" : state === "confirmed" ? "accent" : "warning"}>
+        <StatusInline dot={false} tone={state === "failed" ? "danger" : state === "confirmed" ? "accent" : "warning"}>
           ● {t(transferStateKey(vt))}
-        </StatusPill>
+        </StatusInline>
       </td>
       <td>
         {/* The amount is never red, not even for a failed transfer: the pill

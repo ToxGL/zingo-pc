@@ -11,7 +11,7 @@ import { ValueTransferKindEnum } from "../../appstate";
 import type ValueTransferClass from "../../appstate/classes/ValueTransferClass";
 import { useDiscreet } from "../../common/useDiscreet";
 import SwapRecordHero from "../../swap/SwapRecordHero";
-import { StatusPill } from "../../ui/Badge";
+import { StatusInline } from "../../ui/Badge";
 import Button from "../../ui/Button";
 import { DetailList, DetailRow } from "../../ui/DetailList";
 import Icon from "../../ui/Icon";
@@ -119,9 +119,9 @@ const SwapDrawer: React.FC<SwapDrawerProps> = ({
       <SwapRecordHero
         record={record}
         badge={
-          <StatusPill tone={state === "failed" ? "danger" : state === "confirmed" ? "accent" : "warning"}>
+          <StatusInline dot={false} tone={state === "failed" ? "danger" : state === "confirmed" ? "accent" : "warning"}>
             ● {t(transferStateKey(vt))}
-          </StatusPill>
+          </StatusInline>
         }
       />
 

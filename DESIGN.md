@@ -3,37 +3,38 @@ version: alpha
 name: Zeno
 description: >-
   The design system of Zeno (powered by ZingoLib), the shielded Zcash desktop
-  wallet. It pairs a luminous ceramic-alabaster light canvas with deep obsidian
-  ink, crisp monochrome pill controls, bundled Google Sans Flex and Google Sans
-  Code typography, and tactile obsidian cryptographic islands for Nym Mixnet
-  and shielded ZNS flows.
+  wallet. It pairs a luminous pearl-alabaster optical atmosphere with a 3-tier
+  Liquid Glass material system, crisp architectural typography in Google Sans
+  Flex and Google Sans Code, borderless Swiss horological telemetry (zero
+  rounded-full pastel status pills), and smoked-obsidian optical glass islands
+  for Nym Mixnet and shielded ZNS cryptographic flows.
 # Values mirror src/theme/tokens.css; src/theme/tokens.test.ts fails when
 # the two disagree.
 colors:
   # Surfaces
-  bgCanvas: "#FFFFFF"
-  bgSurface: "#F7F8FB"
-  bgChrome: "#F6F7FA"
-  bottomSheetBorder: "#1213171A"
-  borderFocus: "#12131733"
-  borderSubtle: "#1213170F"
-  bgScrim: "#12131738"
+  bgCanvas: "#EEF2F8"
+  bgSurface: "#F7F9FD"
+  bgChrome: "#EDF1F8"
+  bottomSheetBorder: "#0F172A1A"
+  borderFocus: "#0F172A33"
+  borderSubtle: "#0F172A12"
+  bgScrim: "#0D11173D"
   # Text and neutrals
-  fgDefault: "#121317"
-  fgMuted: "#5C616D"
-  fgOptionIcon: "#5C616D"
-  borderMuted: "#C8CDD8"
-  bgMuted: "#EBEEF4"
-  bgMutedSubtle: "#1213170A"
+  fgDefault: "#0D1117"
+  fgMuted: "#525B6B"
+  fgOptionIcon: "#525B6B"
+  borderMuted: "#C4CBD8"
+  bgMuted: "#E6EBF3"
+  bgMutedSubtle: "#0F172A0A"
   # Accent
   fgAccent: "#0D7A56"
   borderAccent: "#0D7A5638"
-  bgAccent: "#121317"
+  bgAccent: "#0E1118"
   bgAccentSubtle: "#0D7A5612"
   fgOnAccent: "#FFFFFF"
-  fgAccentDisabled: "#9AA0AD"
-  borderAccentDisabled: "#12131712"
-  bgAccentDisabled: "#ECEEF3"
+  fgAccentDisabled: "#959DAB"
+  borderAccentDisabled: "#0F172A14"
+  bgAccentDisabled: "#E9EDF4"
   # Status
   fgSyncing: "#9A6008"
   borderSyncing: "#9A600838"
@@ -49,7 +50,7 @@ colors:
   # Special roles
   fgViewOnly: "#2563EB"
   bgViewOnlySubtle: "#2563EB12"
-  bgNym: "#121317"
+  bgNym: "#0E1118"
   fgNym: "#0D7A56"
   bgNymSubtle: "#0D7A5612"
   bgSwitchNym: "#0D7A56"
@@ -75,8 +76,8 @@ colors:
   bgTransparent: "#B4530912"
   # Brand and fixed colours
   bgSproutPot: "#8A5A1A"
-  fgSwapKitMark: "#121317"
-  fgQrInk: "#121317"
+  fgSwapKitMark: "#0D1117"
+  fgQrInk: "#0D1117"
   bgQrPaper: "#FFFFFF"
   # Categories (contact avatars, chart series, ZNS identity)
   fgCategory1: "#0D7A56"
@@ -89,6 +90,42 @@ colors:
   bgCategory4: "#B91C2E14"
   fgCategory5: "#3B49DF"
   bgCategory5: "#3B49DF12"
+glass:
+  canvasGradient: "linear-gradient(148deg, #EDF1F7 0%, #F6F8FC 46%, #E5ECF5 100%)"
+  causticCool: "rgba(99, 134, 214, 0.16)"
+  causticWarm: "rgba(218, 198, 168, 0.18)"
+  causticPearl: "rgba(255, 255, 255, 0.88)"
+  chromeBg: "linear-gradient(160deg, rgba(255, 255, 255, 0.78) 0%, rgba(244, 248, 255, 0.56) 100%)"
+  chromeBlur: "blur(28px) saturate(185%)"
+  chromeBorder: "rgba(255, 255, 255, 0.84)"
+  chromeShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(15, 23, 42, 0.04), 0 16px 40px -12px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04)"
+  vaultBg: "linear-gradient(160deg, rgba(255, 255, 255, 0.74) 0%, rgba(247, 250, 255, 0.58) 100%)"
+  vaultBlur: "blur(32px) saturate(195%)"
+  vaultBorder: "rgba(255, 255, 255, 0.88)"
+  vaultShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 0 rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(15, 23, 42, 0.05), 0 20px 50px -14px rgba(15, 23, 42, 0.11), 0 2px 8px rgba(15, 23, 42, 0.04)"
+  sheetBg: "linear-gradient(162deg, rgba(255, 255, 255, 0.88) 0%, rgba(246, 249, 255, 0.76) 100%)"
+  sheetShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 0 0 1px rgba(15, 23, 42, 0.06), 0 28px 72px -12px rgba(15, 23, 42, 0.18), 0 4px 16px rgba(15, 23, 42, 0.06)"
+  insetBg: "linear-gradient(180deg, rgba(241, 245, 252, 0.64) 0%, rgba(248, 250, 255, 0.48) 100%)"
+  hairline: "rgba(15, 23, 42, 0.075)"
+  specularEdge: "linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.96) 28%, rgba(255, 255, 255, 0.96) 72%, rgba(255, 255, 255, 0) 100%)"
+  hoverBg: "linear-gradient(160deg, rgba(255, 255, 255, 0.88) 0%, rgba(248, 251, 255, 0.72) 100%)"
+  hoverShadow: "inset 0 1px 0 rgba(255, 255, 255, 1), 0 0 0 1px rgba(15, 23, 42, 0.07), 0 22px 54px -12px rgba(15, 23, 42, 0.13), 0 3px 10px rgba(15, 23, 42, 0.05)"
+  obsidianBg: "linear-gradient(160deg, rgba(14, 17, 24, 0.93) 0%, rgba(22, 27, 38, 0.86) 100%)"
+  obsidianBlur: "blur(24px) saturate(165%)"
+  obsidianBorder: "rgba(255, 255, 255, 0.14)"
+  obsidianShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 18px 40px -10px rgba(10, 14, 24, 0.42), 0 2px 8px rgba(10, 14, 24, 0.24)"
+  obsidianFg: "#F4F7FC"
+  obsidianMuted: "rgba(226, 232, 244, 0.68)"
+  dangerBg: "linear-gradient(160deg, rgba(255, 245, 246, 0.88) 0%, rgba(254, 234, 237, 0.72) 100%)"
+  dangerBorder: "rgba(185, 28, 46, 0.28)"
+  dangerFg: "#9F1224"
+  dangerShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 12px 30px -10px rgba(159, 18, 36, 0.14)"
+  warningBg: "linear-gradient(160deg, rgba(255, 251, 242, 0.84) 0%, rgba(252, 243, 224, 0.68) 100%)"
+  warningBorder: "rgba(180, 118, 28, 0.24)"
+  warningShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 10px 26px -10px rgba(154, 96, 8, 0.09)"
+  facetBg: "linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(242, 246, 253, 0.58) 100%)"
+  facetBorder: "rgba(15, 23, 42, 0.09)"
+  facetShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 1px 2px rgba(15, 23, 42, 0.04)"
 fonts:
   sans: "\"Google Sans Flex\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif"
   mono: "\"Google Sans Code\", \"SF Mono\", ui-monospace, Menlo, Consolas, monospace"
@@ -122,6 +159,7 @@ rounded:
   lg: "16px"
   pill: "999px"
 sizes:
+  menuBarHeight: "36px"
   controlHeight: "38px"
   controlHeightSm: "32px"
   contentMax: "1120px"
@@ -166,8 +204,8 @@ sizes:
   avatarMediumSize: "36px"
   insightBarHeight: "5px"
   tooltipWidth: "280px"
-  progressHeight: "6px"
-  shadowOverlay: "0 20px 60px #1213171F"
+  progressHeight: "3px"
+  shadowOverlay: "0 28px 72px -12px rgba(15, 23, 42, 0.16), 0 4px 16px rgba(15, 23, 42, 0.06)"
 motion:
   durationInstant: "120ms"
   durationFast: "140ms"
@@ -210,6 +248,33 @@ change, as zingo-adrs record 0023 sets for zingo-mobile.
    in the same commit.
 4. Departures from the system are listed under Exceptions, each one approved
    by the designer.
+
+## Liquid Glass Material System (`src/theme/liquid-glass.css`)
+
+Zeno uses a disciplined 3-tier optical Liquid Glass hierarchy layered over a
+luminous pearl-alabaster architectural atmosphere (`.zeno-backdrop`) and the
+cursor-reactive `MixnetField` optical refraction canvas:
+
+- **Tier 1 — `.zeno-glass-chrome`:** Floating Sidebar, Top Liquid Menu Bar
+  (`--menu-bar-height: 36px`), and Wallet Bar (`blur(28px) saturate(185%)`,
+  luminous top specular rim, crisp white optical edge).
+- **Tier 2 — `.zeno-glass-vault` & `.zeno-glass-sheet`:** Hero Balance Vault,
+  workspace split panels, Modals, Verification Cards, Drawers, and Dropdown
+  Menus (`blur(32px) saturate(195%)`, hairline top light-edge sheen, refined
+  `--glass-hairline` inner dividers).
+- **Tier 3 — `.zeno-glass-obsidian`:** Targeted cryptographic islands ONLY
+  (Mixnet Ready dock, Canonical Shielded Memo strips, Primary CTAs). Smoked
+  sapphire-obsidian optical glass with crisp inner top light rim.
+- **Anti-Slop Telemetry & Micro-Facets:** Rounded-full pastel status pills are
+  forbidden. Status states (`StatusPill` / `.zeno-status-inline`) render as
+  borderless Swiss horological telemetry (5px solid optical dot + crisp ink,
+  zero capsule border, zero pastel fill). Structural tags (`Badge` /
+  `.zeno-facet`) render as sharp 6px frosted glass micro-facets with subtle
+  specular edges.
+- **Semantic Guardrails:** `.zeno-glass-danger` (translucent crimson-pearl
+  frosted glass, `#9F1224` ink) for critical security guardrails such as
+  Address Mismatch; `.zeno-glass-warning` (warm brushed-champagne frosted
+  glass) for calm notices such as seed backup reminders.
 
 ## Colors
 

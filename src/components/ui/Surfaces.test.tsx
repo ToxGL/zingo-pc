@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ArrowDownLeftIcon, InboxIcon } from "lucide-react";
 import { Card, Inset } from "./Card";
-import { Badge, StatusPill } from "./Badge";
+import { Badge, Facet, StatusInline, StatusPill } from "./Badge";
 import AlertBanner from "./AlertBanner";
 import { EmptyState, Skeleton } from "./EmptyState";
 import Avatar from "./Avatar";
@@ -34,7 +34,22 @@ describe("Badge and StatusPill", () => {
       </>,
     );
     expect(screen.getByText("Nym")).toHaveClass("badge", "toneNym");
-    expect(screen.getByText("Pending")).toHaveClass("pill", "toneWarning");
+    expect(screen.getByText("Pending")).toHaveClass("pill", "toneWarning", "pillDot");
+  });
+  it("Tests that StatusPill adds an optical dot only when text lacks a leading bullet", () => {
+    render(
+      <>
+        <StatusPill tone="accent">Confirmed</StatusPill>
+        <StatusPill tone="accent">● Synced</StatusPill>
+        <StatusInline tone="nym">Mixnet ready</StatusInline>
+        <Facet tone="zns">yoshi.zcash</Facet>
+      </>,
+    );
+    expect(screen.getByText("Confirmed")).toHaveClass("pill", "toneAccent", "pillDot");
+    expect(screen.getByText("● Synced")).toHaveClass("pill", "toneAccent");
+    expect(screen.getByText("● Synced")).not.toHaveClass("pillDot");
+    expect(screen.getByText("Mixnet ready")).toHaveClass("zeno-status-inline", "zeno-status-nym");
+    expect(screen.getByText("yoshi.zcash")).toHaveClass("zeno-facet", "zeno-facet-zns");
   });
 });
 

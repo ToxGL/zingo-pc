@@ -1,6 +1,8 @@
 import React, { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+  ArrowDownLeftIcon,
+  ArrowUpRightIcon,
   ChevronDownIcon,
   ClockIcon,
   EyeIcon,
@@ -19,7 +21,7 @@ import routes from "../../../constants/routes.json";
 import Utils from "../../../utils/utils";
 import { ironwoodReady } from "../../../constants/ironwood";
 import { Card } from "../../ui/Card";
-import { Badge, StatusPill } from "../../ui/Badge";
+import { StatusInline, StatusPill } from "../../ui/Badge";
 import Button from "../../ui/Button";
 import Icon from "../../ui/Icon";
 import IconButton from "../../ui/IconButton";
@@ -61,7 +63,7 @@ type BalanceCardProps = {
   headerEnd?: React.ReactNode;
 };
 
-/** Total balance, fiat, shield, and the pools drawer with the four balance figures. */
+/** Total balance, fiat, vault actions, shield, and the pools drawer with the four balance figures. */
 const BalanceCard = ({
   syncPill,
   onSyncPill,
@@ -85,6 +87,13 @@ const BalanceCard = ({
   const zec = (n: number): string => hide(`${Utils.maxPrecisionTrimmed(n)} ${currency}`);
   const fiatOf = (n: number): string => hide(Utils.getZecToFiatString(fiat, n));
   const total: number = TotalBalanceClass.total(totalBalance);
+
+  // Split integer and fractional digits for Swiss private-vault legibility
+  // while keeping textContent identical ("2.5ZEC").
+  const formattedTotal: string = Utils.maxPrecisionTrimmed(total);
+  const decimalIdx: number = formattedTotal.indexOf(".");
+  const intPart: string = decimalIdx === -1 ? formattedTotal : formattedTotal.slice(0, decimalIdx);
+  const fracPart: string = decimalIdx === -1 ? "" : formattedTotal.slice(decimalIdx);
 
   // The Orchard balance is all dust when the drain plan can migrate nothing yet
   // has stranded value. -1 migratable means not checked yet, which is not dust.
@@ -208,7 +217,7 @@ const BalanceCard = ({
   const share = (p: Pool): string => `${total > 0 ? Math.round((p.total / total) * 100) : 0}%`;
 
   return (
-    <Card>
+    <Card className={`${styles.balanceVault} zeno-glass-vault`}>
       <div className={styles.headerRow}>
         <div className={styles.kicker}>
           <span>{t("header.total-balance")}</span>
@@ -218,6 +227,9 @@ const BalanceCard = ({
             aria-pressed={discreet}
             onClick={() => setDiscreet(!discreet)}
           />
+          <span className="zeno-meta-sep" aria-hidden="true">
+            ·
+          </span>
           <button
             type="button"
             className={styles.pillButton}
@@ -225,40 +237,20 @@ const BalanceCard = ({
             title={t("dashboard.sync-details")}
             aria-label={`${syncPill.label} — ${t("dashboard.sync-details")}`}
           >
-            <StatusPill tone={syncPill.tone}>● {syncPill.label}</StatusPill>
+            <StatusPill tone={syncPill.tone} className={styles.syncTelemetry}>
+              ● {syncPill.label}
+            </StatusPill>
           </button>
-          {readOnly && <Badge tone="viewOnly">{t("dashboard.view-only")}</Badge>}
-        </div>
-        {headerEnd}
-      </div>
-
-      <div className={styles.mainRow}>
-        <div>
-          <div className={styles.amount} data-testid="total-balance">
-            {discreet ? `${MASK}${MASK.slice(0, 2)}` : Utils.maxPrecisionTrimmed(total)}
-            <span className={styles.unit}>{currency}</span>
-          </div>
-          {/* TAZ and regtest coins have no price. */}
-          {currency === "ZEC" && (
-            <button type="button" className={styles.fiat} onClick={onFiat} title={t("dashboard.change-fiat")}>
-              {discreet ? `${MASK} ${fiat.currency}` : Utils.getZecToFiatString(fiat, total)}
-              <Icon icon={ChevronDownIcon} size="sm" />
-            </button>
-          )}
-        </div>
-
-        <div className={styles.actions}>
-          {shield.worthQuoting && (
+          {readOnly && (
             <>
-              <Button variant="primary" size="small" disabled={!shield.canShield} onClick={shield.handleShieldButton}>
-                {t("dashboard.shield-amount", { amount: zec(shield.confirmedTransparent) })}
-              </Button>
-              <InfoTip label={t("dashboard.shield-info")}>
-                {t("dashboard.shield-why")}
-                {shield.priced && ` ${t("dashboard.shield-fee", { fee: zec(shield.shieldFee) })}.`} {shield.heldBack}
-              </InfoTip>
+              <span className="zeno-meta-sep" aria-hidden="true">
+                ·
+              </span>
+              <StatusInline tone="viewOnly">{t("dashboard.view-only")}</StatusInline>
             </>
           )}
+        </div>
+        <div className={styles.headerEnd}>
           <button
             type="button"
             className={styles.poolsToggle}
@@ -273,6 +265,52 @@ const BalanceCard = ({
             <span className={styles.poolsCount}>{pools.length}</span>
             <Icon icon={ChevronDownIcon} size="sm" className={styles.chevron} />
           </button>
+          {headerEnd}
+        </div>
+      </div>
+
+      <div className={styles.mainRow}>
+        <div className={styles.balanceFigure}>
+          <div className={styles.amount} data-testid="total-balance">
+            {discreet ? (
+              `${MASK}${MASK.slice(0, 2)}`
+            ) : (
+              <>
+                <span className={styles.amountInt}>{intPart}</span>
+                {fracPart && <span className={styles.amountFrac}>{fracPart}</span>}
+              </>
+            )}
+            <span className={styles.unit}>{currency}</span>
+          </div>
+          {/* TAZ and regtest coins have no price. */}
+          {currency === "ZEC" && (
+            <button type="button" className={styles.fiat} onClick={onFiat} title={t("dashboard.change-fiat")}>
+              {discreet ? `${MASK} ${fiat.currency}` : Utils.getZecToFiatString(fiat, total)}
+              <Icon icon={ChevronDownIcon} size="sm" />
+            </button>
+          )}
+        </div>
+
+        <div className={styles.actions}>
+          {shield.worthQuoting && (
+            <>
+              <Button variant="secondary" size="small" disabled={!shield.canShield} onClick={shield.handleShieldButton}>
+                {t("dashboard.shield-amount", { amount: zec(shield.confirmedTransparent) })}
+              </Button>
+              <InfoTip label={t("dashboard.shield-info")}>
+                {t("dashboard.shield-why")}
+                {shield.priced && ` ${t("dashboard.shield-fee", { fee: zec(shield.shieldFee) })}.`} {shield.heldBack}
+              </InfoTip>
+            </>
+          )}
+          {!readOnly && (
+            <Button variant="primary" icon={ArrowUpRightIcon} onClick={() => navigate(routes.SEND)}>
+              {t("send.title")}
+            </Button>
+          )}
+          <Button variant="secondary" icon={ArrowDownLeftIcon} onClick={() => navigate(routes.RECEIVE)}>
+            {t("receive.title")}
+          </Button>
         </div>
       </div>
 
@@ -353,7 +391,9 @@ const BalanceCard = ({
         </div>
       )}
 
-      {priceNeedsMixnet && <div className={styles.priceNotice}>{t("dashboard.price-mixnet")}</div>}
+      {priceNeedsMixnet && (
+        <div className={`${styles.priceNotice} zeno-glass-warning`}>{t("dashboard.price-mixnet")}</div>
+      )}
     </Card>
   );
 };

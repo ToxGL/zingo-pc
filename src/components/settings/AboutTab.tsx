@@ -4,7 +4,7 @@ import { isSandboxed, shell } from "../../electronBridge";
 import { useI18n } from "../../i18n/i18n";
 import APP_VERSION from "../../version";
 import Button from "../ui/Button";
-import { Badge } from "../ui/Badge";
+import { Facet } from "../ui/Badge";
 import { DetailList, DetailRow } from "../ui/DetailList";
 import { runMenuAction } from "../sideBar/menuBridge";
 import { SectionHead, SettingRow } from "./parts";
@@ -16,7 +16,7 @@ const AboutTab = () => {
       <SectionHead
         title={t("settings.about-title")}
         subtitle={t("settings.about-sub")}
-        aside={<Badge tone="contact">{APP_VERSION}</Badge>}
+        aside={<Facet tone="contact">{APP_VERSION}</Facet>}
       />
       <DetailList>
         <DetailRow label="Zingo PC" value={APP_VERSION} mono />

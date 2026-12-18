@@ -41,36 +41,39 @@ Zcash delivers strong on-chain financial privacy through Orchard and Sapling shi
 
 ### Verified UI Walkthrough (Production Electron + SES + LavaMoat Build)
 
-All 8 screenshots below are genuine 1279×792 captures of the compiled production **Zeno** (`zingo-pc` fork) Electron app (`build/` + `build/preload.js`, SES 2.3.0 & LavaMoat Compartments active) featuring our **Light Ceramic & Obsidian-Island** design system, custom ceramic origami Z-shield app icon, interactive cursor-reactive **`MixnetField`** orbital lattice canvas, and offline CSP-safe **`Google Sans Flex`** & **`Google Sans Code`** variable fonts (zero external font CDN requests):
+All 9 screenshots below are genuine 1279×792 full-window captures of the compiled production **Zeno** (`zingo-pc` fork) Electron app (`build/` + `build/preload.js`, SES 2.3.0 & LavaMoat Compartments active) featuring our **Liquid Glass × Swiss Private-Vault** design system (3-tier refractive frosted surfaces, smoked-obsidian cryptographic islands, and borderless Swiss horological telemetry with zero pastel status pills), bespoke zero-overlap **`LiquidMenuBar`** application menu bar, interactive cursor-reactive **`MixnetField`** silk-caustic & hexagonal optical refraction canvas, custom ceramic origami Z-shield app icon, and offline CSP-safe **`Google Sans Flex`** & **`Google Sans Code`** variable fonts (zero external font CDN requests):
 
-#### 0. Zeno Light Ceramic Workspace & Live Nym Mixnet Island
-![Zeno Dashboard — Light Ceramic Workspace and Obsidian Nym Island](./docs/screenshots/screenshot-dashboard.png)
-*Zeno desktop workspace powered by ZingoLib: ceramic alabaster canvas with subtle cursor-reactive `MixnetField` filaments, crisp monochrome pill controls, custom origami Z-shield icon, and a tactile obsidian `Mixnet ready` privacy engine island.*
+#### 0. Zeno Liquid Glass Workspace, Optical `MixnetField` & Zero-Overlap Application Menu Bar
+![Zeno Dashboard — Liquid Glass Private Vault and Smoked Obsidian Nym Island](./docs/screenshots/screenshot-dashboard.png)
+*Zeno desktop workspace powered by ZingoLib: pearl-alabaster caustic backdrop with cursor-reactive hexagonal `MixnetField` optical refraction, floating Liquid Glass sidebar, frosted Hero Balance Vault with borderless Swiss telemetry (`Total balance · ● Synced`), hairline sync progress bar, warm-champagne seed backup strip, and smoked-obsidian `Mixnet ready` privacy engine island.*
+
+![Zeno Custom Liquid Glass Application Menu Bar — Zero-Overlap Hover Switching](./docs/screenshots/screenshot-menubar-hover.png)
+*Bespoke `36px` `LiquidMenuBar` replacing the native OS menu bar on Linux/Windows via allowlisted IPC (`menu:get-model`, `menu:invoke`, `menu:updated`): strict single-open state guarantees clicking `Wallet` and sweeping onto `Settings` immediately dismisses `Wallet` and opens only the frosted `Settings` dropdown with zero menu overlap.*
 
 #### Integration #2 — Payment History Reverse Lookup over Nym
 ![Payment History ZNS Reverse Lookup via Nym](./docs/screenshots/screenshot-history-zns.png)
-*Counterparty UAs automatically resolve to ZNS names (`yoshi.zcash · Nym`, `alice.zcash +1 · Nym`, `bob.zcash · Nym`) with quiet inline Nym indicators, unclipped 2-row filter bar, crisp unblurred table rows beside the Transfer Drawer, and searchable ZNS names.*
+*Counterparty UAs automatically resolve to ZNS names (`yoshi.zcash`, `alice.zcash +1`, `bob.zcash`) with borderless inline Nym telemetry, floating Liquid Glass filter toolbar, crisp unclipped table rows beside the unblurred Liquid Glass `TransferDrawer`, and searchable ZNS names.*
 
 #### Integration #3 — Zcash.me Profile Verification & Address-Mismatch Guardrail
 ![SendConfirmModal Verified Zcash.me Profile Card](./docs/screenshots/screenshot-send-zcashme-verified.png)
-*Light ceramic Recipient Identity & Verification Card in `SendConfirmModal` framed with a warm champagne-emerald aura: inline `Verified on Zcash.me · ZNS Active` status, HTTPS-sanitized social chips, privacy-preserving initials fallback in Mixnet Mode, solid obsidian primary CTA, and `Fetched via Nym Mixnet` indicator.*
+*Liquid Glass Recipient Identity & Verification Card in `SendConfirmModal`: borderless `Verified on Zcash.me · ZNS Active` telemetry, frosted `6px` HTTPS-sanitized social facets, privacy-preserving initials fallback in Mixnet Mode, smoked-obsidian primary CTA, and `Fetched via Nym Mixnet` indicator.*
 
-![SendConfirmModal Red Address Mismatch Guardrail](./docs/screenshots/screenshot-send-zcashme-mismatch.png)
-*Unified red Address Mismatch Warning card comparing the on-chain ZNS address vs. the `zcash.me` directory address, disabling Confirm until the user checks the explicit acknowledgment box — fitting cleanly inside a 792px viewport with zero scrollbar clipping.*
+![SendConfirmModal Liquid Crimson Address Mismatch Guardrail](./docs/screenshots/screenshot-send-zcashme-mismatch.png)
+*Liquid Crimson frosted Address Mismatch Warning card comparing the on-chain ZNS address vs. the `zcash.me` directory address, disabling Confirm until the user checks the explicit acknowledgment box — fitting cleanly inside a 792px viewport with zero scrollbar clipping.*
 
 #### Integration #4 — In-App ZNS Registration & Wallet Naming
 ![ZnsRegisterModal Step 1 Availability over Nym](./docs/screenshots/screenshot-zns-register-step1.png)
-*`WalletSwitcher` ZNS entry point and `ZnsRegisterModal` Step 1 borderless progress rail + tactile light-ceramic Zcash Name Identity Pass (`satoshi2026.zcash`, Available via Nym, exact USD pricing tiers, obsidian CTA).*
+*`WalletSwitcher` ZNS entry point and `ZnsRegisterModal` Step 1 hairline progress rail + frosted crystal Zcash Name Identity Pass (`satoshi2026.zcash`, borderless `Available · Checked via Nym Mixnet` telemetry, exact USD pricing tiers, smoked-obsidian CTA).*
 
 ![ZnsRegisterModal Step 4 Claim Review & Send Handoff](./docs/screenshots/screenshot-zns-register-review.png)
-*Step 4 review showing the canonical `ZNS:claim:1y:...` memo in `Google Sans Code`, ZNS Mint Treasury address, `tabular-nums` ZEC estimate, optional wallet rename toggle, and `Back` / alabaster `Continue to Send` footer fitting cleanly inside 792px.*
+*Step 4 review showing the canonical `ZNS:claim:1y:...` memo in a smoked-obsidian `Google Sans Code` island, ZNS Mint Treasury address, `tabular-nums` ZEC estimate, optional wallet rename toggle, and `Back` / `Continue to Send` footer fitting cleanly inside 792px.*
 
 #### Integration #5 — Verifiable ZNS Name-Holder Petitions
 ![ZNS Name-Holder Petitions Overview & Ownership Check](./docs/screenshots/screenshot-zns-petitions.png)
-*Dedicated `/petitions` split view with single-line 16-char SHA-256 Petition ID (`c2d55376b62f6730`), hairline list navigation, sole alabaster `+ New Petition` CTA, Nym-routed ZNS ownership check, and explicit Trust Model card.*
+*Dedicated `/petitions` Liquid Glass split view with single-line 16-char SHA-256 Petition ID (`c2d55376b62f6730`), clean vertical selection indicator, `+ New Petition` CTA, Nym-routed ZNS ownership check, and explicit Trust Model panel.*
 
 ![ZNS Petitions Verifiable Signature Ledger](./docs/screenshots/screenshot-zns-petitions-ledger.png)
-*Verified Ownership panel (`Sign with Shielded Tx` alabaster CTA) and hairline-divided Verifiable Signature Ledger with normalized duplicate prevention, live Nym re-verification, and tamper-checked JSON proof export/import.*
+*Verified Ownership panel (`Sign with Shielded Tx` CTA), smoked-obsidian `ZNS:petition:sign:...` memo strip, and hairline-divided Verifiable Signature Ledger with normalized duplicate prevention, live Nym re-verification, and tamper-checked JSON proof export/import.*
 
 ---
 
@@ -260,7 +263,7 @@ cd /path/to/zingo-pc
 yarn lint:main
 npx tsc --noEmit
 
-# Full Jest suite (all 183 suites / 2259 tests)
+# Full Jest suite (all 184 suites / 2,268 tests)
 CI=true node scripts/test.js --watchAll=false
 
 # Production SES 2.3.0 / LavaMoat build check
@@ -268,7 +271,7 @@ yarn script:build
 ```
 
 **Independently Verified JS/TS Results:**
-- **Full Jest suite:** **183/183 suites passed, 2,259/2,259 tests passed** (flag-free `CI=true node scripts/test.js --watchAll=false`, including IPC security/transport 44/44, ZNS & Payment History reverse lookup 179/179, Zcash.me & Send flow 210/210, ZNS Registration & WalletSwitcher 37/37, Petitions 25/25, Sidebar & I18n regression tests, `src/theme/tokens.test.ts` verifying 1:1 `tokens.css` <-> `DESIGN.md` parity, and `src/utils/uris.test.js` loading final `src/native.node`)
+- **Full Jest suite:** **184/184 suites passed, 2,268/2,268 tests passed** (flag-free `CI=true node scripts/test.js --watchAll=false --maxWorkers=50%`, including IPC security/transport 44/44, ZNS & Payment History reverse lookup 179/179, Zcash.me & Send flow 210/210, ZNS Registration & WalletSwitcher 37/37, Petitions 25/25, `LiquidMenuBar.test.tsx` zero-overlap & keyboard/modality focus tests, Sidebar & I18n regression tests, `src/theme/tokens.test.ts` verifying 1:1 `tokens.css` <-> `DESIGN.md` parity, and `src/utils/uris.test.js` loading final `src/native.node`)
 - **`yarn lint:main`:** **0 errors**
 - **`NODE_ENV=production npx eslint --max-warnings=0 . --ext .js,.jsx,.ts,.tsx`:** **0 errors, 0 warnings**
 - **`npx tsc --noEmit`:** **0 errors**
@@ -336,12 +339,12 @@ node scripts/verify-nym-zns-e2e.js
 - **Zcash.me Profile Verification & Send Flow (`src/utils/` & `src/components/send/`):** Added `src/utils/zcashMe.{ts,test.ts}`; updated `NameResult.tsx`, `ToAddrBox.{tsx,test.tsx}`, `SendConfirmModal.{tsx,module.css,test.tsx}`, `Send.{tsx,module.css,test.tsx}`, `src/components/send/index.ts`.
 - **In-App ZNS Registration & Wallet Naming (`src/components/znsRegister/` & `src/components/walletBar/`):** Added `ZnsRegisterModal.{tsx,module.css,test.tsx}`, `index.ts`; updated `WalletSwitcher.{tsx,module.css,test.tsx}`, `RenameWalletModal.tsx`.
 - **Verifiable ZNS Name-Holder Petitions (`src/components/petitions/`):** Added `petitionLogic.ts`, `Petitions.{tsx,module.css,test.tsx}`, `index.ts`.
-- **App Integration, Zeno Light Ceramic Design System, `MixnetField`, App Icon, i18n & Documentation:** Updated `DESIGN.md`, `src/theme/tokens.css`, `src/index.{css,tsx}`, `src/App.css`, `public/index.html`, `src/components/ui/{Button,Field,Overlay,Snackbar,Surface}.module.css`, `src/components/sideBar/Sidebar.{tsx,module.css,test.tsx}`, `src/constants/routes.json`, `src/root/Routes.{tsx,module.css}`, `src/i18n/{translations/en.json,translations/ru.json,I18nProvider.test.tsx}`, `package.json`, `.gitattributes`, `README.md`; added `src/components/ui/MixnetField.{tsx,module.css}` (cursor-reactive shielded orbital lattice canvas), `src/assets/img/zeno-icon.png` (and updated `src/assets/img/logobig.png` & `resources/icon.png`), `src/theme/fonts.css`, `src/assets/fonts/{GoogleSansFlex,GoogleSansCode}-{latin,latin-ext}.woff2`, `docs/UPSTREAM_README.md`, and 8 verified screenshots in `docs/screenshots/`.
+- **App Integration, Zeno Liquid Glass Design System, Zero-Overlap `LiquidMenuBar`, `MixnetField`, App Icon, i18n & Documentation:** Updated `DESIGN.md`, `src/theme/tokens.css`, `src/theme/tokens.test.ts`, `src/index.{css,tsx}`, `src/App.css`, `public/index.html`, `public/{electron,preload}.js`, `src/electron-api.d.ts`, `src/components/ui/{Badge.tsx,Progress.tsx,Surfaces.test.tsx,Button.module.css,Field.module.css,Overlay.module.css,Snackbar.module.css,Surface.module.css}`, `src/components/{dashboard,receive,settings,sideBar,walletBar}/*`, `src/constants/routes.json`, `src/root/Routes.{tsx,module.css}`, `src/i18n/{translations/en.json,translations/ru.json,I18nProvider.test.tsx}`, `package.json`, `.gitattributes`, `README.md`; added `src/theme/liquid-glass.css` (3-tier Liquid Glass utilities + borderless Swiss telemetry), `src/components/menuBar/LiquidMenuBar.{tsx,module.css,test.tsx}` (custom zero-overlap application menu bar), `src/components/ui/MixnetField.{tsx,module.css}` (cursor-reactive silk-caustic & hexagonal optical refraction canvas), `src/assets/img/zeno-icon.png` (and updated `src/assets/img/logobig.png` & `resources/icon.png`), `src/theme/fonts.css`, `src/assets/fonts/{GoogleSansFlex,GoogleSansCode}-{latin,latin-ext}.woff2`, `docs/UPSTREAM_README.md`, and 9 verified screenshots in `docs/screenshots/`.
 
 ### AI Assistance Disclosure (Per `zingolib/AI_POLICY.md`)
 - **AI Tools Used:** **Antigravity (Google DeepMind, Gemini 4 Neon)** assisted with architecture design, Rust/TypeScript implementation, unit/integration/security test authoring, code review checks, and documentation drafting.
 - **Human-in-the-Loop Ownership:** Emir (`@ToxGL`) directed all requirements, reviewed the architecture, privacy boundaries, diffs, tests, and verified builds, and takes full responsibility for understanding and maintaining all submitted code.
-- **Transparent Media & Asset Disclosure:** The `ToxGL/zingolib` Rust repository contains **zero AI-generated media** (strictly complying with `zingolib/AI_POLICY.md`). In the `ToxGL/zingo-pc` hackathon fork, the custom Zeno ceramic origami Z-shield desktop app icon (`src/assets/img/zeno-icon.png`, `src/assets/img/logobig.png`, `resources/icon.png`) was designed using **Nano Banana (Google DeepMind image generation)** and cropped/masked locally. All 8 screenshots in `docs/screenshots/` are genuine live captures of the compiled production Electron application, and the demo video is a genuine human screen recording.
+- **Transparent Media & Asset Disclosure:** The `ToxGL/zingolib` Rust repository contains **zero AI-generated media** (strictly complying with `zingolib/AI_POLICY.md`). In the `ToxGL/zingo-pc` hackathon fork, the custom Zeno ceramic origami Z-shield desktop app icon (`src/assets/img/zeno-icon.png`, `src/assets/img/logobig.png`, `resources/icon.png`) was designed using **Nano Banana (Google DeepMind image generation)** and cropped/masked locally. All 9 screenshots in `docs/screenshots/` are genuine live captures of the compiled production Electron application, and the demo video is a genuine human screen recording.
 
 ---
 

@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import "./theme/fonts.css";
 import "./theme/tokens.css";
+import "./theme/liquid-glass.css";
 import "./index.css";
 import Root from "./root/Root";
 
@@ -11,7 +12,7 @@ if (process.env.NODE_ENV !== "development") {
   // Silence all console output in production. The main process's
   // console-message listener writes everything (any level) to startup.log on
   // disk, so leaving error/warn/info/trace active would risk a future
-  // `console.error(\`bad seed ${seedStr}\`)` (or similar) leaking sensitive
+  // `console.error(`bad seed ${seedStr}`)` (or similar) leaking sensitive
   // material to a persistent log file.
   const noop = () => {};
   console.log = noop;

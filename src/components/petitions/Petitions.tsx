@@ -22,7 +22,7 @@ import { formatDateTime } from "../../utils/dates";
 import Utils from "../../utils/utils";
 import { ServerChainNameEnum } from "../appstate";
 import AlertBanner from "../ui/AlertBanner";
-import { StatusPill, Tone } from "../ui/Badge";
+import { Facet, StatusInline, Tone } from "../ui/Badge";
 import Button from "../ui/Button";
 import { Card } from "../ui/Card";
 import CopyInline from "../ui/CopyInline";
@@ -840,19 +840,13 @@ export const Petitions: React.FC = () => {
       title={t("petitions.title", { defaultValue: "ZNS Petitions" })}
       aside={
         <div className={styles.headAside}>
-          <span className={styles.inlineStatus}>
-            <span
-              className={`${styles.statusDot} ${
-                mixnetReady ? styles.dotNym : mixnetOff ? styles.dotWarning : styles.dotMuted
-              }`}
-              aria-hidden="true"
-            />
+          <StatusInline tone={mixnetReady ? "nym" : mixnetOff ? "warning" : "muted"}>
             {mixnetReady
               ? t("petitions.mixnetReady", { defaultValue: "Nym Mixnet Ready" })
               : mixnetOff
                 ? t("petitions.clearnetMode", { defaultValue: "Clearnet Mode" })
                 : t("petitions.waitingMixnet", { defaultValue: "Waiting for Nym" })}
-          </span>
+          </StatusInline>
           <Button
             variant="secondary"
             size="small"
@@ -888,7 +882,7 @@ export const Petitions: React.FC = () => {
       <div className={styles.layout}>
         {/* Left sidebar: hairline-divided petitions list */}
         <div className={styles.sidebarCol}>
-          <Card className={styles.panelCard}>
+          <Card className={`${styles.panelCard} zeno-glass-vault`}>
             <div className={styles.cardHeader}>
               <div className={styles.cardTitleRow}>
                 <h2 className={styles.cardTitle}>
@@ -986,7 +980,7 @@ export const Petitions: React.FC = () => {
           {selectedPetition ? (
             <>
               {/* 1. Petition header & details */}
-              <Card className={styles.panelCard}>
+              <Card className={`${styles.panelCard} zeno-glass-vault`}>
                 <div className={styles.cardHeader}>
                   <div className={styles.cardTitleRow}>
                     <h2 className={styles.petitionTitle}>{selectedPetition.title}</h2>
@@ -1144,7 +1138,7 @@ export const Petitions: React.FC = () => {
               </Card>
 
               {/* 2. Sign Petition card */}
-              <Card className={styles.panelCard}>
+              <Card className={`${styles.panelCard} zeno-glass-vault`}>
                 <div className={styles.cardHeader}>
                   <div className={styles.cardTitleRow}>
                     <h3 className={styles.cardTitle}>
@@ -1267,45 +1261,47 @@ export const Petitions: React.FC = () => {
                 {ownershipState.kind === "owned" && (
                   <div className={styles.verifiedPanel}>
                     <div className={styles.verifiedHeader}>
-                      <span className={styles.verifiedLead}>
-                        <Icon icon={CheckCircle2Icon} size="sm" />
-                        {t("petitions.ownershipVerified", { defaultValue: "Wallet Ownership Verified" })}
-                      </span>
-                      <span className={styles.metaDot} aria-hidden="true">
-                        ·
-                      </span>
-                      <span className={styles.znsHandle}>{formatZnsDisplay(ownershipState.normalizedName)}</span>
-                      <span className={styles.metaDot} aria-hidden="true">
-                        ·
-                      </span>
-                      <span
-                        className={
-                          ownershipState.transport === "nym" ? styles.inlineRouteNym : styles.inlineRouteClearnet
-                        }
-                      >
-                        {ownershipState.transport === "nym"
-                          ? t("petitions.viaNym", { defaultValue: "Resolved via Nym Mixnet" })
-                          : t("petitions.viaClearnet", { defaultValue: "Resolved via Clearnet" })}
-                      </span>
-                      {zcashMeBadges[ownershipState.normalizedName]?.addressVerified &&
-                        zcashMeBadges[ownershipState.normalizedName]?.addressMatches && (
-                          <>
-                            <span className={styles.metaDot} aria-hidden="true">
-                              ·
-                            </span>
+                      <div className={styles.verifiedPrimaryGroup}>
+                        <span className={styles.verifiedLead}>
+                          <Icon icon={CheckCircle2Icon} size="sm" />
+                          {t("petitions.ownershipVerified", { defaultValue: "Wallet Ownership Verified" })}
+                        </span>
+                        <span className={styles.metaDot} aria-hidden="true">
+                          ·
+                        </span>
+                        <span className={styles.znsHandle}>{formatZnsDisplay(ownershipState.normalizedName)}</span>
+                      </div>
+                      <div className={styles.verifiedMetaGroup}>
+                        <span
+                          className={
+                            ownershipState.transport === "nym" ? styles.inlineRouteNym : styles.inlineRouteClearnet
+                          }
+                        >
+                          <span
+                            className={`${styles.statusDot} ${
+                              ownershipState.transport === "nym" ? styles.dotNym : styles.dotWarning
+                            }`}
+                            aria-hidden="true"
+                          />
+                          {ownershipState.transport === "nym"
+                            ? t("petitions.viaNym", { defaultValue: "Resolved via Nym Mixnet" })
+                            : t("petitions.viaClearnet", { defaultValue: "Resolved via Clearnet" })}
+                        </span>
+                        {zcashMeBadges[ownershipState.normalizedName]?.addressVerified &&
+                          zcashMeBadges[ownershipState.normalizedName]?.addressMatches && (
                             <span className={styles.inlineZcashMe}>
                               <Icon icon={BadgeCheckIcon} size="sm" />
                               {t("petitions.zcashMeVerified", { defaultValue: "Zcash.me Verified" })}
                             </span>
-                          </>
-                        )}
+                          )}
+                      </div>
                     </div>
 
                     <div className={styles.memoPreview}>
                       <span className={styles.fieldLabelSmall}>
                         {t("petitions.canonicalMemoLabel", { defaultValue: "Canonical Shielded Memo" })}
                       </span>
-                      <div className={styles.memoCodeStrip}>
+                      <div className={`${styles.memoCodeStrip} zeno-glass-obsidian`}>
                         <MixnetField variant="obsidian" density="compact" className={styles.memoFieldCanvas} />
                         <div className={styles.memoStripInner}>
                           <CopyInline
@@ -1400,7 +1396,7 @@ export const Petitions: React.FC = () => {
 
               {/* 3. Detected on-chain wallet transfers matching this petition */}
               {unrecordedTransfers.length > 0 && (
-                <Card className={styles.panelCard}>
+                <Card className={`${styles.panelCard} zeno-glass-vault`}>
                   <div className={styles.cardHeader}>
                     <div className={styles.cardTitleRow}>
                       <h3 className={styles.cardTitle}>
@@ -1452,7 +1448,7 @@ export const Petitions: React.FC = () => {
               )}
 
               {/* 4. Editorial Verifiable Signature Ledger */}
-              <Card className={styles.panelCard}>
+              <Card className={`${styles.panelCard} zeno-glass-vault`}>
                 <div className={styles.cardHeader}>
                   <div className={styles.cardTitleRow}>
                     <h3 className={styles.cardTitle}>
@@ -1537,31 +1533,21 @@ export const Petitions: React.FC = () => {
                           <div className={styles.sigHead}>
                             <div className={styles.sigIdentity}>
                               <span className={styles.sigName}>{formatZnsDisplay(normSigner)}</span>
-                              <span className={styles.inlineMetaTag}>ZNS</span>
+                              <Facet tone="zns">ZNS</Facet>
                               {zcashMe && zcashMe.addressVerified && zcashMe.addressMatches && (
-                                <>
-                                  <span className={styles.metaDot} aria-hidden="true">
-                                    ·
-                                  </span>
-                                  <span className={styles.inlineZcashMe}>
-                                    <Icon icon={BadgeCheckIcon} size="sm" />
-                                    {t("petitions.zcashMeVerified", { defaultValue: "Zcash.me Verified" })}
-                                  </span>
-                                </>
+                                <span className={styles.inlineZcashMe}>
+                                  <Icon icon={BadgeCheckIcon} size="sm" />
+                                  {t("petitions.zcashMeVerified", { defaultValue: "Zcash.me Verified" })}
+                                </span>
                               )}
                               {zcashMe && zcashMe.address && !zcashMe.addressMatches && (
-                                <>
-                                  <span className={styles.metaDot} aria-hidden="true">
-                                    ·
-                                  </span>
-                                  <span className={styles.inlineZcashMeWarn}>
-                                    <Icon icon={ShieldAlertIcon} size="sm" />
-                                    {t("petitions.zcashMeMismatch", { defaultValue: "Zcash.me Address Differs" })}
-                                  </span>
-                                </>
+                                <span className={styles.inlineZcashMeWarn}>
+                                  <Icon icon={ShieldAlertIcon} size="sm" />
+                                  {t("petitions.zcashMeMismatch", { defaultValue: "Zcash.me Address Differs" })}
+                                </span>
                               )}
                             </div>
-                            <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
+                            <StatusInline tone={pill.tone}>{pill.label}</StatusInline>
                           </div>
 
                           <div className={styles.sigGrid}>
@@ -1742,7 +1728,7 @@ export const Petitions: React.FC = () => {
               </Card>
 
               {/* 5. Honest Trust Model info box */}
-              <Card className={styles.panelCard}>
+              <Card className={`${styles.panelCard} zeno-glass-vault`}>
                 <div className={styles.cardHeader}>
                   <div className={styles.cardTitleRow}>
                     <h3 className={styles.cardTitle}>
@@ -1788,7 +1774,7 @@ export const Petitions: React.FC = () => {
               </Card>
             </>
           ) : (
-            <Card className={styles.panelCard}>
+            <Card className={`${styles.panelCard} zeno-glass-vault`}>
               <EmptyState
                 icon={ScrollTextIcon}
                 title={t("petitions.selectPromptTitle", { defaultValue: "Select or create a petition" })}

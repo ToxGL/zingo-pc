@@ -40,6 +40,8 @@ import { bookWithTags, readAddressTags, writeAddressTags } from "../components/a
 import OwnSwapTags from "../components/swap/OwnSwapTags";
 import { Sidebar } from "../components/sideBar";
 import MixnetField from "../components/ui/MixnetField";
+import LiquidMenuBar from "../components/menuBar/LiquidMenuBar";
+import menuBarStyles from "../components/menuBar/LiquidMenuBar.module.css";
 import { SyncAllBanner, SyncAllWallets } from "../components/syncAllWallets";
 import { SeedBackup } from "../components/seedBackup";
 import { SyncAllContext, SyncAllRun, useAutoSyncAll, useSyncAllRun } from "../syncAll";
@@ -1021,23 +1023,28 @@ const AppRoutes: React.FC = () => {
         >
           <SwapExpiryNotice />
           <OwnSwapTags claim={claimSwapTags} />
-          <div className={styles.frame}>
-            {location.pathname !== "/" && !location.pathname.toLowerCase().includes("zingo") && (
-              <Sidebar
-                doRescan={runRPCRescan}
-                navigateToLoadingScreenChangingWallet={navigateToLoadingScreenChangingWallet}
-                renameWallet={renameWallet}
-                onOpenZnsRegister={handleOpenZnsRegister}
-              />
-            )}
+          <div className={menuBarStyles.appShell}>
+            <MixnetField variant="light" density="full" fixed />
+            <LiquidMenuBar
+              chainName={currentWallet?.chain_name}
+              mixnetReady={mixnetView.statusKey === "mixnet.status.ready"}
+            />
+            <div className={menuBarStyles.workspaceFrame}>
+              {location.pathname !== "/" && !location.pathname.toLowerCase().includes("zingo") && (
+                <Sidebar
+                  doRescan={runRPCRescan}
+                  navigateToLoadingScreenChangingWallet={navigateToLoadingScreenChangingWallet}
+                  renameWallet={renameWallet}
+                  onOpenZnsRegister={handleOpenZnsRegister}
+                />
+              )}
 
-            <div className={styles.mainColumn}>
-              <MixnetField variant="light" density="full" />
-              {/* Over every screen, so a run in the background is in sight wherever
-                  the user is. Not on its own detail screen, which says all of it
-                  and more. */}
-              {location.pathname !== routes.LOADING && location.pathname !== routes.SYNCALL && <SyncAllBanner />}
-              <main className={styles.main}>
+              <div className={menuBarStyles.workspaceMainColumn}>
+                {/* Over every screen, so a run in the background is in sight wherever
+                    the user is. Not on its own detail screen, which says all of it
+                    and more. */}
+                {location.pathname !== routes.LOADING && location.pathname !== routes.SYNCALL && <SyncAllBanner />}
+                <main className={styles.main}>
                 <Routes>
                   <Route
                     path={routes.SEND}
@@ -1131,7 +1138,8 @@ const AppRoutes: React.FC = () => {
                     }
                   />
                 </Routes>
-              </main>
+                </main>
+              </div>
             </div>
           </div>
         </SwapServiceProvider>

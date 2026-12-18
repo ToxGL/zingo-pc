@@ -47,7 +47,7 @@ type ProgressRingProps = {
 };
 
 export const ProgressRing = ({ label, value, size = 20, tone = "accent" }: ProgressRingProps) => {
-  const stroke = 2;
+  const stroke = 1.5;
   const r = (size - stroke) / 2;
   const length = 2 * Math.PI * r;
   const shown = value === undefined ? 0.25 : clamp(value);

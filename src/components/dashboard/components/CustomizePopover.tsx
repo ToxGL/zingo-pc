@@ -66,7 +66,7 @@ const CustomizePopover = ({ layout, onChange, readOnly, chain }: CustomizePopove
       </button>
 
       {open && (
-        <div className={styles.popover} role="dialog" aria-label={t("dashboard.customize")}>
+        <div className={`${styles.popover} zeno-glass-sheet`} role="dialog" aria-label={t("dashboard.customize")}>
           <div>
             <div className={styles.popoverTitle}>{t("dashboard.customize-modules")}</div>
             {toggles.map((x) => (

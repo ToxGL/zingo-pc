@@ -124,12 +124,15 @@ const ALLOWED_RECEIVE = new Set([
   "language",
   "backupseed",
   "migration",
+  "menu:updated",
 ]);
 
 // Allowed IPC channels that renderer → main can invoke/send.
 const ALLOWED_INVOKE = new Set([
   "menu:labels",
   "menu:migration",
+  "menu:get-model",
+  "menu:invoke",
   "loadSettings",
   "saveSettings",
   "wallets:all",
@@ -196,9 +199,23 @@ const ALLOWED_INVOKE = new Set([
 
 contextBridge.exposeInMainWorld("electronAPI", {
   native: nativeForRenderer,
+  platform: process.platform,
   isSandboxed: process.platform === "darwin" && process.mas === true,
   // Flatpak, sandboxed too: Import Data is offered there as on the Mac App Store.
   isFlatpak: !!(process.env && process.env.FLATPAK_ID),
+
+  menu: {
+    getModel: () => ipcRenderer.invoke("menu:get-model"),
+    invoke: (id) => ipcRenderer.invoke("menu:invoke", id),
+    onUpdate: (listener) => {
+      if (typeof listener !== "function") {
+        return () => {};
+      }
+      const registered = (_event, model) => listener(model);
+      ipcRenderer.on("menu:updated", registered);
+      return () => ipcRenderer.off("menu:updated", registered);
+    },
+  },
 
   clipboard: {
     writeText: (text) => ipcRenderer.invoke("clipboard:writeText", text),

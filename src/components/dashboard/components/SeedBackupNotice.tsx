@@ -1,11 +1,10 @@
 import React, { useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import { KeyRoundIcon } from "lucide-react";
+import { ArrowRightIcon, KeyRoundIcon } from "lucide-react";
 import { ContextApp } from "../../../context/ContextAppState";
 import { useI18n } from "../../../i18n/i18n";
 import routes from "../../../constants/routes.json";
-import Button from "../../ui/Button";
-import { IconTile } from "../../seedBackup/SeedParts";
+import Icon from "../../ui/Icon";
 import styles from "../Dashboard.module.css";
 
 /**
@@ -21,18 +20,21 @@ const SeedBackupNotice = () => {
   if (readOnly || currentWallet?.backedUp !== false) return null;
 
   return (
-    <div className={`${styles.notice} ${styles.noticePlain}`} role="status">
+    <div className={`${styles.seedStrip} zeno-glass-warning`} role="status">
       <span className={styles.noticeBody}>
-        <IconTile icon={KeyRoundIcon} accent />
+        <span className={styles.seedIconLens} aria-hidden="true">
+          <Icon icon={KeyRoundIcon} size="sm" />
+        </span>
         <span className={styles.noticeText}>
-          <strong>{t("seedbackup.notice-title")}</strong>
+          <strong className={styles.seedTitle}>{t("seedbackup.notice-title")}</strong>
           <span className={styles.noticeSub}>{t("seedbackup.notice-text")}</span>
         </span>
       </span>
       <span className={styles.noticeActions}>
-        <Button variant="primary" size="small" onClick={() => navigate(routes.SEEDBACKUP)}>
-          {t("seedbackup.notice-button")}
-        </Button>
+        <button type="button" className={styles.seedAction} onClick={() => navigate(routes.SEEDBACKUP)}>
+          <span>{t("seedbackup.notice-button")}</span>
+          <Icon icon={ArrowRightIcon} size="sm" />
+        </button>
       </span>
     </div>
   );

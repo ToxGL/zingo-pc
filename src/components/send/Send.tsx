@@ -39,7 +39,7 @@ import IconButton from "../ui/IconButton";
 import Screen from "../ui/Screen";
 import { Card } from "../ui/Card";
 import Button from "../ui/Button";
-import { Badge } from "../ui/Badge";
+import { Facet, StatusInline } from "../ui/Badge";
 import InfoTip from "../ui/InfoTip";
 import AlertBanner from "../ui/AlertBanner";
 import { useI18n } from "../../i18n/i18n";
@@ -485,11 +485,11 @@ const Send: React.FC<SendProps> = ({ sendTransaction, setSendPageState, addAddre
         <div className={styles.prefillBanner} role="status" data-testid="send-prefill-banner">
           <div className={styles.prefillBannerBody}>
             <div className={styles.prefillBannerHead}>
-              <Badge tone="zns" icon={prefillContext.kind === "zns-claim" ? SparklesIcon : FileSignatureIcon}>
+              <Facet tone="zns" icon={prefillContext.kind === "zns-claim" ? SparklesIcon : FileSignatureIcon}>
                 {prefillContext.kind === "zns-claim"
                   ? t("sendscreen.prefill-claim-badge", { defaultValue: "ZNS Claim" })
                   : t("sendscreen.prefill-petition-badge", { defaultValue: "ZNS Petition" })}
-              </Badge>
+              </Facet>
               <span>
                 {prefillContext.label ||
                   (prefillContext.kind === "zns-claim"
@@ -651,7 +651,7 @@ const Send: React.FC<SendProps> = ({ sendTransaction, setSendPageState, addAddre
                   >
                     <span className={styles.rowKey}>{t("sendscreen.privacy")}</span>
                     <span className={styles.privacyValue}>
-                      <Badge tone="transparent">{t("sendscreen.privacy-mixed", { n: transparentRecipients })}</Badge>
+                      <StatusInline tone="transparent">{t("sendscreen.privacy-mixed", { n: transparentRecipients })}</StatusInline>
                       <Icon icon={privacyOpen ? ChevronUpIcon : ChevronDownIcon} size="sm" />
                     </span>
                   </button>
@@ -683,9 +683,9 @@ const Send: React.FC<SendProps> = ({ sendTransaction, setSendPageState, addAddre
                     <span className={styles.rowKey}>{t("sendscreen.privacy")}</span>
                     <span className={styles.rowValue}>
                       {transparentRecipients > 0 ? (
-                        <Badge tone="transparent">{t("sendscreen.public-recipient")}</Badge>
+                        <StatusInline tone="transparent">{t("sendscreen.public-recipient")}</StatusInline>
                       ) : (
-                        <Badge tone="accent">{t("sendscreen.fully-shielded")}</Badge>
+                        <StatusInline tone="accent">{t("sendscreen.fully-shielded")}</StatusInline>
                       )}
                     </span>
                   </div>

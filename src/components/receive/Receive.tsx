@@ -20,7 +20,7 @@ import Segmented from "../ui/Segmented";
 import Icon from "../ui/Icon";
 import AlertBanner from "../ui/AlertBanner";
 import SearchField from "../ui/SearchField";
-import { Badge } from "../ui/Badge";
+import { Facet } from "../ui/Badge";
 
 /** One address as the list and the detail show it. */
 type Entry = {
@@ -207,9 +207,9 @@ const Receive: React.FC<ReceiveProps> = ({ tagOwnAddress }) => {
                   <span className={styles.rowName}>
                     {e.name}
                     {e.receivers.length === 1 && e.receivers[0] === "Sapling" && (
-                      <Badge tone="warning" className={styles.legacy}>
+                      <Facet tone="warning" className={styles.legacy}>
                         {t("receive.legacy")}
-                      </Badge>
+                      </Facet>
                     )}
                   </span>
                   <span className={styles.rowAddress}>{Utils.trimToSmall(e.address, 9)}</span>

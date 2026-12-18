@@ -1,18 +1,21 @@
 .card {
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid var(--border-subtle);
-  border-radius: 20px;
-  padding: var(--space-20);
-  box-shadow:
-    0 1px 2px rgba(18, 19, 23, 0.03),
-    0 6px 20px rgba(18, 19, 23, 0.03);
+  background:
+    var(--glass-specular-edge) top / 100% 1px no-repeat,
+    var(--glass-vault-bg);
+  backdrop-filter: var(--glass-vault-blur);
+  -webkit-backdrop-filter: var(--glass-vault-blur);
+  border: 1px solid var(--glass-vault-border);
+  border-radius: 22px;
+  padding: var(--space-24);
+  box-shadow: var(--glass-vault-shadow);
 }
 
 .inset {
-  background: #f5f6fa;
-  border: 1px solid var(--border-subtle);
+  background: var(--glass-inset-bg);
+  border: 1px solid var(--glass-hairline);
   border-radius: 14px;
   padding: var(--space-12) var(--space-16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
 }
 
 .row {
@@ -23,7 +26,7 @@
   min-height: calc(var(--control-height) + var(--space-12));
   padding: var(--space-8) var(--space-12);
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   background: transparent;
   color: var(--fg-default);
   font-family: var(--font-sans);
@@ -36,7 +39,7 @@ button.row {
 }
 
 button.row:hover {
-  background: var(--bg-muted-subtle);
+  background: rgba(255, 255, 255, 0.62);
 }
 
 .rowText {
@@ -72,29 +75,52 @@ button.row:hover {
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- Anti-Slop Micro-Facet (Badge) & Borderless Telemetry (StatusPill) ---------- */
+
 .badge,
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: 5px;
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   font-weight: var(--weight-semibold);
   white-space: nowrap;
 }
 
+/* Architectural 6px frosted-crystal micro-facet (never pastel capsule bubbles). */
 .badge {
   padding: 2px 7px;
-  border: 1px solid transparent;
+  border: 1px solid var(--glass-facet-border);
   border-radius: 6px;
+  background: var(--glass-facet-bg);
+  backdrop-filter: blur(12px) saturate(165%);
+  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  box-shadow: var(--glass-facet-shadow);
+  letter-spacing: -0.005em;
 }
 
+/* Borderless Swiss horological telemetry (zero capsule border, zero pastel fill). */
 .pill {
-  padding: 2px 9px;
-  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-  border-radius: var(--radius-pill);
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  gap: 6px;
+  letter-spacing: 0.005em;
 }
 
+.pillDot::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Shared semantic tones (used by Avatar, overridden cleanly for .badge & .pill below). */
 .toneAccent {
   background: var(--bg-accent-subtle);
   color: var(--fg-accent);
@@ -107,7 +133,7 @@ button.row:hover {
 
 .toneDanger {
   background: var(--bg-danger-subtle);
-  color: var(--fg-danger);
+  color: var(--glass-danger-fg);
 }
 
 .toneMuted {
@@ -130,13 +156,67 @@ button.row:hover {
   color: var(--fg-transparent);
 }
 
+/* Enforce zero pastel fill on .pill regardless of tone */
+.pill.toneAccent,
+.pill.toneWarning,
+.pill.toneDanger,
+.pill.toneMuted,
+.pill.toneNym,
+.pill.toneViewOnly,
+.pill.toneTransparent,
+.pill.category1,
+.pill.category2,
+.pill.category3,
+.pill.category4,
+.pill.category5 {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* Enforce frosted-crystal micro-facet fill + hairline tint on .badge */
+.badge.toneAccent,
+.badge.toneNym {
+  background: var(--glass-facet-bg);
+  border-color: rgba(13, 122, 86, 0.2);
+}
+
+.badge.toneWarning,
+.badge.toneTransparent {
+  background: var(--glass-facet-bg);
+  border-color: rgba(154, 96, 8, 0.2);
+}
+
+.badge.toneDanger {
+  background: var(--glass-facet-bg);
+  border-color: rgba(159, 18, 36, 0.22);
+}
+
+.badge.toneMuted {
+  background: var(--glass-facet-bg);
+  border-color: var(--glass-facet-border);
+}
+
+.badge.toneViewOnly,
+.badge.category2 {
+  background: var(--glass-facet-bg);
+  border-color: rgba(37, 99, 235, 0.18);
+}
+
+.badge.category5 {
+  background: var(--glass-facet-bg);
+  border-color: rgba(59, 73, 223, 0.2);
+}
+
+/* ---------- Frosted Glass Alert Banners ---------- */
+
 .banner {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-8);
+  gap: var(--space-12);
   padding: var(--space-12) var(--space-16);
   border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: 14px;
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   color: var(--fg-default);
@@ -152,8 +232,14 @@ button.row:hover {
 }
 
 .bannerWarning {
-  background: var(--bg-warning);
-  border-color: var(--border-warning);
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92) 30%, rgba(255, 255, 255, 0.92) 70%, rgba(255, 255, 255, 0))
+      top / 100% 1px no-repeat,
+    var(--glass-warning-bg);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border-color: var(--glass-warning-border);
+  box-shadow: var(--glass-warning-shadow);
 }
 
 .bannerWarning > svg {
@@ -161,17 +247,27 @@ button.row:hover {
 }
 
 .bannerDanger {
-  background: #fff5f6;
-  border-color: var(--border-danger);
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.86) 30%, rgba(255, 255, 255, 0.86) 70%, rgba(255, 255, 255, 0))
+      top / 100% 1px no-repeat,
+    var(--glass-danger-bg);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  border-color: var(--glass-danger-border);
+  box-shadow: var(--glass-danger-shadow);
+  color: var(--glass-danger-fg);
 }
 
 .bannerDanger > svg {
-  color: var(--fg-danger);
+  color: var(--glass-danger-fg);
 }
 
 .bannerInfo {
-  background: #f5f6fa;
-  border-color: var(--border-subtle);
+  background: var(--glass-chrome-bg);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  border-color: var(--glass-chrome-border);
+  box-shadow: var(--glass-facet-shadow);
 }
 
 .bannerInfo > svg {
@@ -222,6 +318,8 @@ button.row:hover {
   width: var(--space-32);
   height: var(--space-32);
   border-radius: var(--radius-pill);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);
 }
@@ -282,25 +380,33 @@ button.row:hover {
 }
 
 .avatarNeutral {
-  background: var(--bg-muted-subtle);
+  background: rgba(255, 255, 255, 0.72);
   color: var(--fg-default);
 }
+
+/* ---------- Liquid Glass Segmented Control (Architectural 10px/7px geometry) ---------- */
 
 .segmented {
   display: inline-flex;
   align-items: center;
   gap: 3px;
   padding: 3px;
-  border: 1px solid rgba(18, 19, 23, 0.07);
-  border-radius: var(--radius-pill);
-  background: rgba(244, 245, 249, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.52);
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  box-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, 0.05),
+    0 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 1px rgba(15, 23, 42, 0.05);
 }
 
 .segment {
   height: 28px;
   padding: 0 var(--space-12);
-  border: none;
-  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  border-radius: 7px;
   background: transparent;
   color: var(--fg-muted);
   font-family: var(--font-sans);
@@ -310,11 +416,13 @@ button.row:hover {
   cursor: pointer;
   transition:
     color var(--duration-fast) var(--ease-out),
-    background-color var(--duration-fast) var(--ease-out);
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .segment:hover {
   color: var(--fg-default);
+  background: rgba(255, 255, 255, 0.45);
 }
 
 .segmentedFill {
@@ -326,21 +434,28 @@ button.row:hover {
 }
 
 .segmentOn {
-  background: #121317;
+  background: var(--glass-obsidian-bg);
+  border-color: rgba(255, 255, 255, 0.14);
   color: #ffffff;
-  box-shadow: 0 1px 3px rgba(18, 19, 23, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 3px 10px -2px rgba(13, 17, 23, 0.28);
 }
 
 .segmentOn:hover {
+  background: var(--glass-obsidian-bg);
   color: #ffffff;
 }
+
+/* ---------- Detail List (Recessed Translucent Crystal) ---------- */
 
 .detailList {
   margin: 0;
   padding: var(--space-4) var(--space-16);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--glass-hairline);
   border-radius: 14px;
-  background: #f8f9fc;
+  background: var(--glass-inset-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .detailRow {
@@ -349,7 +464,7 @@ button.row:hover {
   justify-content: space-between;
   gap: var(--space-8);
   padding: 10px 0;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--glass-hairline);
 }
 
 .detailRow:last-child {
@@ -408,8 +523,8 @@ button.row:hover {
   margin: 0;
   font-size: 26px;
   line-height: 32px;
-  font-weight: 450;
-  letter-spacing: -0.025em;
+  font-weight: 500;
+  letter-spacing: -0.028em;
   color: var(--fg-default);
 }
 
@@ -423,7 +538,7 @@ button.row:hover {
   margin: -2px -4px;
   padding: 2px var(--space-4);
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 6px;
   background: none;
   color: inherit;
   font: inherit;
@@ -433,7 +548,7 @@ button.row:hover {
 }
 
 .copyInline:hover {
-  background: var(--bg-muted-subtle);
+  background: rgba(15, 23, 42, 0.055);
 }
 
 .copyInline svg {

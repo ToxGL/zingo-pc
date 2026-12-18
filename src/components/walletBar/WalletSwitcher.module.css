@@ -2,31 +2,38 @@
   position: relative;
 }
 
+/* Frosted Liquid Glass Wallet Trigger */
 .head {
   display: flex;
   align-items: center;
   gap: var(--space-8);
   width: 100%;
-  padding: 10px;
-  border: 1px solid rgba(18, 19, 23, 0.07);
-  border-radius: 14px;
-  background: #FFFFFF;
+  padding: 7px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: 12px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(246, 249, 255, 0.5) 100%);
   color: var(--fg-default);
   font-family: var(--font-sans);
   text-align: left;
   cursor: pointer;
-  box-shadow: 0 1px 3px rgba(18, 19, 23, 0.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 0 0 1px rgba(15, 23, 42, 0.055),
+    0 4px 14px -6px rgba(15, 23, 42, 0.08);
   transition:
-    background-color var(--duration-instant) var(--ease-out),
-    border-color var(--duration-instant) var(--ease-out),
-    box-shadow var(--duration-instant) var(--ease-out);
+    background var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .head:hover,
 .head[aria-expanded="true"] {
-  background: #F1F3F8;
-  border-color: rgba(18, 19, 23, 0.13);
-  box-shadow: 0 2px 6px rgba(18, 19, 23, 0.06);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 251, 255, 0.76) 100%);
+  border-color: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1px rgba(15, 23, 42, 0.09),
+    0 6px 18px -6px rgba(15, 23, 42, 0.11);
 }
 
 .compact {
@@ -44,7 +51,7 @@
 .nameRow {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: 6px;
   min-width: 0;
 }
 
@@ -61,10 +68,8 @@
 .znsBadge {
   flex-shrink: 0;
   padding: 1px 6px;
-  border-radius: 5px;
   font-size: var(--text-2xs);
   line-height: var(--leading-2xs);
-  font-weight: var(--weight-semibold);
 }
 
 .claimHint {
@@ -72,11 +77,11 @@
   align-items: center;
   gap: 6px;
   width: 100%;
-  margin-top: 6px;
-  padding: 7px 10px;
-  border: 1px solid rgba(18, 19, 23, 0.08);
+  margin-top: 5px;
+  padding: 5px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.78);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.44);
   color: var(--fg-muted);
   font-family: var(--font-sans);
   font-size: var(--text-xs);
@@ -84,11 +89,14 @@
   font-weight: var(--weight-semibold);
   text-align: left;
   cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 0 0 1px rgba(15, 23, 42, 0.05);
   transition:
-    color var(--duration-instant) var(--ease-out),
-    border-color var(--duration-instant) var(--ease-out),
-    background-color var(--duration-instant) var(--ease-out),
-    box-shadow var(--duration-instant) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
     transform var(--duration-instant) var(--ease-out);
 }
 
@@ -97,10 +105,13 @@
 }
 
 .claimHint:hover {
-  border-color: rgba(18, 19, 23, 0.15);
-  background: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.84);
   color: var(--fg-default);
-  box-shadow: 0 1px 4px rgba(18, 19, 23, 0.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1px rgba(15, 23, 42, 0.09),
+    0 4px 12px -4px rgba(15, 23, 42, 0.08);
 }
 
 .claimHint:active {
@@ -129,7 +140,7 @@
   color: var(--fg-muted);
 }
 
-/* Portalled to the body and placed under the head, so the sidebar's scroll box cannot clip it. */
+/* Portalled to the body and placed under the head, rendered as a Tier 2B Liquid Glass Sheet. */
 .panel {
   position: fixed;
   z-index: 50;
@@ -137,36 +148,32 @@
   flex-direction: column;
   gap: var(--space-4);
   width: var(--wallet-panel-width);
-  padding: 6px;
-  border: 1px solid rgba(18, 19, 23, 0.09);
+  padding: 7px;
   border-radius: 16px;
-  background: #FFFFFF;
-  box-shadow:
-    0 20px 56px rgba(18, 19, 23, 0.14),
-    0 4px 14px rgba(18, 19, 23, 0.06);
 }
 
 .filter {
   height: var(--control-height-sm);
-  padding: 0 var(--space-8);
-  border: 1px solid rgba(18, 19, 23, 0.09);
-  border-radius: var(--radius-sm);
-  background: #F7F8FB;
+  padding: 0 10px;
+  border: 1px solid var(--glass-hairline);
+  border-radius: 9px;
+  background: var(--glass-inset-bg);
   color: var(--fg-default);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: var(--weight-regular);
   outline: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
   transition:
-    border-color var(--duration-instant) var(--ease-out),
-    background-color var(--duration-instant) var(--ease-out),
-    box-shadow var(--duration-instant) var(--ease-out);
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .filter:focus {
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.92);
   border-color: var(--focus-ring);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
 }
 
 .list {
@@ -189,29 +196,36 @@
   width: 100%;
   min-height: var(--control-height-sm);
   padding: 6px var(--space-8);
-  border: none;
-  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  border-radius: 9px;
   background: transparent;
   color: var(--fg-default);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--duration-instant) var(--ease-out);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .option:hover {
-  background: #F5F6FA;
+  background: rgba(255, 255, 255, 0.62);
 }
 
 .option[aria-current="true"] {
-  background: #F3F5F9;
+  background: rgba(255, 255, 255, 0.84);
+  border-color: rgba(255, 255, 255, 0.94);
   color: var(--fg-default);
   font-weight: var(--weight-semibold);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1px rgba(15, 23, 42, 0.055);
 }
 
 .option[aria-current="true"]:hover {
-  background: #ECEFF5;
+  background: rgba(255, 255, 255, 0.94);
 }
 
 .optionText {
@@ -224,7 +238,7 @@
 .optionNameRow {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: 6px;
   min-width: 0;
 }
 
@@ -262,22 +276,25 @@
   align-items: center;
   gap: var(--space-8);
   width: 100%;
-  padding: var(--space-8) 10px;
-  border: 1px solid rgba(18, 19, 23, 0.08);
+  padding: 9px 10px;
+  border: 1px solid var(--glass-hairline);
   border-radius: 10px;
-  background: #F7F8FB;
+  background: var(--glass-inset-bg);
   color: var(--fg-default);
   font-family: var(--font-sans);
   text-align: left;
   cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
   transition:
-    border-color var(--duration-instant) var(--ease-out),
-    background-color var(--duration-instant) var(--ease-out);
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .znsPrompt:hover {
-  border-color: rgba(18, 19, 23, 0.14);
-  background: #EFF2F8;
+  border-color: rgba(15, 23, 42, 0.14);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96);
 }
 
 .znsPromptIcon {
@@ -286,8 +303,9 @@
   width: var(--space-24);
   height: var(--space-24);
   flex-shrink: 0;
-  border-radius: 6px;
-  background: var(--bg-category-5);
+  border: 1px solid rgba(59, 73, 223, 0.16);
+  border-radius: 7px;
+  background: var(--glass-facet-bg);
   color: var(--fg-category-5);
 }
 
@@ -317,8 +335,8 @@
   gap: var(--space-8);
   height: var(--control-height-sm);
   border: none;
-  border-top: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
+  border-top: 1px solid var(--glass-hairline);
+  border-radius: 8px;
   background: transparent;
   color: var(--fg-muted);
   font-family: var(--font-sans);
@@ -326,12 +344,12 @@
   font-weight: var(--weight-semibold);
   cursor: pointer;
   transition:
-    background-color var(--duration-instant) var(--ease-out),
-    color var(--duration-instant) var(--ease-out);
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 
 .znsManage:hover {
-  background: #F3F5F9;
+  background: rgba(255, 255, 255, 0.72);
   color: var(--fg-default);
 }
 
@@ -342,19 +360,19 @@
   gap: var(--space-8);
   height: var(--control-height-sm);
   border: none;
-  border-top: 1px solid var(--border-subtle);
-  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  border-top: 1px solid var(--glass-hairline);
+  border-radius: 0 0 10px 10px;
   background: transparent;
   color: var(--fg-default);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   cursor: pointer;
-  transition: background-color var(--duration-instant) var(--ease-out);
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 
 .add:hover {
-  background: #F3F5F9;
+  background: rgba(255, 255, 255, 0.72);
 }
 
 .row {
@@ -383,33 +401,34 @@
   width: var(--space-24);
   height: var(--space-24);
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 7px;
   background: transparent;
   color: var(--fg-muted);
   cursor: pointer;
   opacity: 0.45;
   transition:
-    opacity var(--duration-instant) var(--ease-out),
-    background-color var(--duration-instant) var(--ease-out),
-    color var(--duration-instant) var(--ease-out);
+    opacity var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 
 .more:hover,
 .more:focus-visible {
   opacity: 1;
-  background: var(--bg-muted-subtle);
+  background: rgba(15, 23, 42, 0.055);
   color: var(--fg-default);
 }
 
 .menu {
   display: flex;
   flex-direction: column;
-  gap: 0;
-  margin: 0 var(--space-4) var(--space-4) var(--space-24);
+  gap: 1px;
+  margin: 2px var(--space-4) var(--space-4) var(--space-24);
   padding: var(--space-4);
-  border: 1px solid rgba(18, 19, 23, 0.08);
-  border-radius: var(--radius-sm);
-  background: #F7F8FB;
+  border: 1px solid var(--glass-hairline);
+  border-radius: 10px;
+  background: var(--glass-inset-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
 }
 
 .menuItem {
@@ -419,7 +438,7 @@
   width: 100%;
   padding: 6px var(--space-8);
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 7px;
   background: transparent;
   color: var(--fg-default);
   font-family: var(--font-sans);
@@ -427,17 +446,17 @@
   font-weight: var(--weight-semibold);
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--duration-instant) var(--ease-out);
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 
 .menuItem:hover {
-  background: #ECEFF5;
+  background: rgba(255, 255, 255, 0.76);
 }
 
 .menuDanger {
-  color: var(--fg-danger);
+  color: var(--glass-danger-fg);
 }
 
 .menuDanger:hover {
-  background: var(--bg-danger-subtle);
+  background: var(--glass-danger-bg);
 }

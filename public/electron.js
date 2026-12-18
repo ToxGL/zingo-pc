@@ -211,11 +211,99 @@ ipcMain.handle("menu:labels", (_e, raw) => {
   return { applied: true };
 });
 
+ipcMain.handle("menu:get-model", () => {
+  if (!menuBuilder) return [];
+  return menuBuilder.getModel();
+});
+
+ipcMain.handle("menu:invoke", (_e, id) => {
+  if (!menuBuilder) return { ok: false, reason: "not-ready" };
+  return menuBuilder.invokeItem(id);
+});
+
+/** Removes native GTK/Windows '&' mnemonic markers while keeping literal '&&'. */
+function stripMenuMnemonic(label) {
+  if (typeof label !== "string") return "";
+  return label.replace(/&(.)/g, (_m, ch) => (ch === "&" ? "&" : ch));
+}
+
+/** Normalizes Electron accelerator strings for clean renderer display. */
+function formatMenuAccelerator(accel) {
+  if (typeof accel !== "string" || accel.trim() === "") return null;
+  const cmdCtrl = process.platform === "darwin" ? "Cmd" : "Ctrl";
+  return accel
+    .replace(/CommandOrControl/g, cmdCtrl)
+    .replace(/CmdOrCtrl/g, cmdCtrl);
+}
+
+/**
+ * Serializes a live Electron MenuItem list into a sanitized JSON model for the
+ * renderer while recording every invokable item in `actionMap`.
+ */
+function serializeMenuItems(items, actionMap, prefix) {
+  if (!Array.isArray(items)) return [];
+  const raw = [];
+  for (let i = 0; i < items.length; i += 1) {
+    const item = items[i];
+    if (!item || item.visible === false) continue;
+
+    const itemId = typeof item.id === "string" && item.id.trim() !== "" ? item.id : `${prefix}${i}`;
+    if (item.type === "separator") {
+      raw.push({
+        id: `${prefix}sep-${i}`,
+        label: "",
+        type: "separator",
+        accelerator: null,
+        enabled: false,
+      });
+      continue;
+    }
+
+    const hasSubmenu = !!(item.submenu && Array.isArray(item.submenu.items));
+    const entry = {
+      id: itemId,
+      label: stripMenuMnemonic(item.label),
+      type: hasSubmenu ? "submenu" : item.type || "normal",
+      accelerator: formatMenuAccelerator(item.accelerator),
+      enabled: item.enabled !== false,
+    };
+
+    if (item.type === "checkbox" || item.type === "radio") {
+      entry.checked = Boolean(item.checked);
+    }
+
+    if (hasSubmenu) {
+      entry.submenu = serializeMenuItems(item.submenu.items, actionMap, `${itemId}.`);
+    } else {
+      actionMap.set(itemId, item);
+    }
+
+    raw.push(entry);
+  }
+
+  // Collapse leading, trailing, and consecutive separators caused by hidden entries.
+  const cleaned = [];
+  for (const entry of raw) {
+    if (entry.type === "separator") {
+      if (cleaned.length === 0 || cleaned[cleaned.length - 1].type === "separator") continue;
+    }
+    cleaned.push(entry);
+  }
+  while (cleaned.length > 0 && cleaned[cleaned.length - 1].type === "separator") {
+    cleaned.pop();
+  }
+  return cleaned;
+}
+
 class MenuBuilder {
   mainWindow;
+  actionMap;
+  serializedModel;
 
   constructor(mainWindow) {
     this.mainWindow = mainWindow;
+    this.actionMap = new Map();
+    this.serializedModel = [];
     // Built when they open, so a change of language reaches them too.
     this.mainWindow.webContents.on("context-menu", (_e, props) => this.popupContextMenu(props));
   }
@@ -225,7 +313,55 @@ class MenuBuilder {
 
     const menu = Menu.buildFromTemplate(template);
     Menu.setApplicationMenu(menu);
+
+    // Keep the native GTK/Win menu bar hidden on non-macOS even after rebuilds;
+    // native accelerators remain active through Menu.setApplicationMenu(menu).
+    if (process.platform !== "darwin" && this.mainWindow && !this.mainWindow.isDestroyed()) {
+      this.mainWindow.setMenuBarVisibility(false);
+    }
+
+    const nextActionMap = new Map();
+    const nextModel = serializeMenuItems(menu.items, nextActionMap, "");
+    this.actionMap = nextActionMap;
+    this.serializedModel = nextModel;
+
+    if (
+      this.mainWindow &&
+      !this.mainWindow.isDestroyed() &&
+      this.mainWindow.webContents &&
+      !this.mainWindow.webContents.isDestroyed()
+    ) {
+      this.mainWindow.webContents.send("menu:updated", this.serializedModel);
+    }
+
     return menu;
+  }
+
+  getModel() {
+    return this.serializedModel;
+  }
+
+  invokeItem(id) {
+    if (typeof id !== "string" || id.length === 0 || id.length > 128) {
+      return { ok: false, reason: "invalid-id" };
+    }
+    const item = this.actionMap.get(id);
+    if (!item || item.visible === false || item.enabled === false) {
+      return { ok: false, reason: "not-found" };
+    }
+    if (item.type === "separator" || item.type === "submenu") {
+      return { ok: false, reason: "not-invokable" };
+    }
+    if (item.role === "quit") {
+      app.quit();
+      return { ok: true };
+    }
+    if (typeof item.click === "function") {
+      const win = this.mainWindow && !this.mainWindow.isDestroyed() ? this.mainWindow : null;
+      item.click(item, win, {});
+      return { ok: true };
+    }
+    return { ok: false, reason: "no-handler" };
   }
 
   popupContextMenu(props) {
@@ -268,20 +404,21 @@ class MenuBuilder {
   walletMenu() {
     const send = (channel) => () => this.mainWindow.webContents.send(channel);
     return {
+      id: "wallet",
       label: L("wallet"),
       submenu: [
-        { label: L("add-wallet"), accelerator: "CommandOrControl+Shift+N", click: send("addnewwallet") },
+        { id: "wallet.add-wallet", label: L("add-wallet"), accelerator: "CommandOrControl+Shift+N", click: send("addnewwallet") },
         { type: "separator" },
-        { label: L("seed"), accelerator: "CommandOrControl+Shift+K", click: send("seed") },
-        { label: L("wallet-settings"), accelerator: "CommandOrControl+Shift+W", click: send("settingswallet") },
-        { label: L("rescan"), accelerator: "CommandOrControl+Shift+R", click: send("rescan") },
-        { label: L("migration"), visible: menuMigration, click: send("migration") },
-        { label: L("delete-wallet"), accelerator: "CommandOrControl+Shift+D", click: send("deletewallet") },
+        { id: "wallet.seed", label: L("seed"), accelerator: "CommandOrControl+Shift+K", click: send("seed") },
+        { id: "wallet.wallet-settings", label: L("wallet-settings"), accelerator: "CommandOrControl+Shift+W", click: send("settingswallet") },
+        { id: "wallet.rescan", label: L("rescan"), accelerator: "CommandOrControl+Shift+R", click: send("rescan") },
+        { label: L("migration"), visible: menuMigration, id: "wallet.migration", click: send("migration") },
+        { id: "wallet.delete-wallet", label: L("delete-wallet"), accelerator: "CommandOrControl+Shift+D", click: send("deletewallet") },
         { type: "separator" },
-        { label: L("pay-uri"), accelerator: "CommandOrControl+Shift+P", click: send("payuri") },
-        { label: L("shield"), accelerator: "CommandOrControl+Shift+H", click: send("shield") },
-        { label: L("sync-all"), accelerator: "CommandOrControl+Shift+Y", click: send("syncallwallets") },
-        { label: L("insight"), accelerator: "CommandOrControl+Shift+F", click: send("insight") },
+        { id: "wallet.pay-uri", label: L("pay-uri"), accelerator: "CommandOrControl+Shift+P", click: send("payuri") },
+        { id: "wallet.shield", label: L("shield"), accelerator: "CommandOrControl+Shift+H", click: send("shield") },
+        { id: "wallet.sync-all", label: L("sync-all"), accelerator: "CommandOrControl+Shift+Y", click: send("syncallwallets") },
+        { id: "wallet.insight", label: L("insight"), accelerator: "CommandOrControl+Shift+F", click: send("insight") },
       ],
     };
   }
@@ -289,25 +426,28 @@ class MenuBuilder {
   settingsMenu(withOpen) {
     const send = (channel) => () => this.mainWindow.webContents.send(channel);
     return {
+      id: "settings",
       label: L("settings"),
       submenu: [
         // On macOS this one sits in the application menu, where the system puts it.
         ...(withOpen
-          ? [{ label: L("open-settings"), accelerator: "CommandOrControl+,", click: send("opensettings") }, { type: "separator" }]
+          ? [{ id: "settings.open-settings", label: L("open-settings"), accelerator: "CommandOrControl+,", click: send("opensettings") }, { type: "separator" }]
           : []),
-        { label: L("currency"), click: send("fiatcurrency") },
-        { label: L("language"), click: send("language") },
-        { label: L("nym"), accelerator: "CommandOrControl+Shift+M", click: send("mixnet-settings") },
+        { id: "settings.currency", label: L("currency"), click: send("fiatcurrency") },
+        { id: "settings.language", label: L("language"), click: send("language") },
+        { id: "settings.nym", label: L("nym"), accelerator: "CommandOrControl+Shift+M", click: send("mixnet-settings") },
         {
+          id: "settings.wallets-folder",
           label: L("wallets-folder"),
           visible: process.mas === true,
           click: send("change-wallet-dir"),
         },
         { type: "separator" },
-        { label: L("explorers"), accelerator: "CommandOrControl+Shift+E", click: send("blockexplorer") },
-        { label: L("security"), accelerator: "CommandOrControl+Shift+S", click: send("appsecurity") },
-        { label: L("background-sync"), accelerator: "CommandOrControl+B", click: send("syncall-settings") },
+        { id: "settings.explorers", label: L("explorers"), accelerator: "CommandOrControl+Shift+E", click: send("blockexplorer") },
+        { id: "settings.security", label: L("security"), accelerator: "CommandOrControl+Shift+S", click: send("appsecurity") },
+        { id: "settings.background-sync", label: L("background-sync"), accelerator: "CommandOrControl+B", click: send("syncall-settings") },
         {
+          id: "settings.import-data",
           label: L("import-data"),
           visible: process.mas === true || !!process.env.FLATPAK_ID,
           click: send("import-data"),
@@ -318,13 +458,15 @@ class MenuBuilder {
 
   helpMenu() {
     return {
+      id: "help",
       label: L("help"),
       submenu: [
-        { label: L("about"), click: () => this.mainWindow.webContents.send("about") },
+        { id: "help.about", label: L("about"), click: () => this.mainWindow.webContents.send("about") },
         { type: "separator" },
         {
           // The App Store build updates through the App Store, and pointing at
           // another channel is what guideline 2.4.5(vii) forbids.
+          id: "help.check-updates",
           label: L("check-updates"),
           visible: process.mas !== true,
           click() {
@@ -332,6 +474,7 @@ class MenuBuilder {
           },
         },
         {
+          id: "help.report-bug",
           label: L("report-bug"),
           click() {
             shell.openExternal("https://github.com/zingolabs/zingo-pc/issues");
@@ -430,7 +573,11 @@ class MenuBuilder {
   buildDefaultTemplate() {
     return [
       // Alt+F4 closes the window as the system does; Ctrl+Q quits.
-      { label: L("file"), submenu: [{ label: L("quit"), accelerator: "Ctrl+Q", role: "quit" }] },
+      {
+        id: "file",
+        label: L("file"),
+        submenu: [{ id: "file.quit", label: L("quit"), accelerator: "Ctrl+Q", role: "quit" }],
+      },
       this.walletMenu(),
       this.settingsMenu(true),
       this.helpMenu(),
@@ -2512,6 +2659,7 @@ function createWindow() {
     minHeight: 600,
     maxWidth: 1500,
     maxHeight: 800,
+    ...(process.platform !== "darwin" ? { autoHideMenuBar: true } : {}),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -2540,8 +2688,12 @@ function createWindow() {
     },
   });
 
-  const ignore = process.platform !== "darwin";
-  mainWindow.webContents.setIgnoreMenuShortcuts(ignore);
+  if (process.platform !== "darwin") {
+    mainWindow.setMenuBarVisibility(false);
+  }
+  // Keep application menu accelerators (Ctrl+,, Ctrl+Shift+M, Ctrl+Shift+N, etc.)
+  // working natively via Menu.setApplicationMenu while the native OS bar is hidden.
+  mainWindow.webContents.setIgnoreMenuShortcuts(false);
 
   // Block new windows — open https:// URLs in the system browser instead.
   // Prevents a compromised renderer from spawning a window that inherits the preload.

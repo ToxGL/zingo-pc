@@ -43,12 +43,14 @@
   flex-shrink: 0;
   width: 20px;
   height: 20px;
-  border: 1px solid rgba(18, 19, 23, 0.08);
-  border-radius: var(--radius-pill);
-  background: #f4f5f9;
+  border: 1px solid var(--glass-facet-border);
+  border-radius: 6px;
+  background: var(--glass-facet-bg);
+  box-shadow: var(--glass-facet-shadow);
   color: var(--fg-default);
   font-size: var(--text-2xs);
   font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
 }
 
 .requestLine {
@@ -108,31 +110,41 @@
   color: var(--fg-muted);
 }
 
-/* ---------- Amount card ---------- */
+/* ---------- Amount well (luminous frosted glass input) ---------- */
 
 .amountCard {
   padding: var(--space-12) 14px var(--space-8);
-  border: 1px solid var(--bottom-sheet-border);
+  border: 1px solid var(--glass-hairline);
   border-radius: 14px;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px) saturate(165%);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 1px 2px rgba(15, 23, 42, 0.03);
   transition:
-    border-color 160ms var(--ease-out),
-    box-shadow 160ms var(--ease-out);
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .amountCard:hover:not(:focus-within) {
   border-color: var(--border-focus);
+  background: rgba(255, 255, 255, 0.86);
 }
 
 .amountCard:focus-within {
   border-color: var(--focus-ring);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 3px rgba(37, 99, 235, 0.14);
 }
 
 .amountCardInvalid,
 .amountCardInvalid:focus-within {
-  border-color: var(--border-danger);
-  box-shadow: 0 0 0 3px rgba(185, 28, 46, 0.13);
+  border-color: var(--glass-danger-border);
+  box-shadow: 0 0 0 3px rgba(159, 18, 36, 0.14);
 }
 
 .amountRow {
@@ -213,7 +225,7 @@
   gap: var(--space-4) var(--space-8);
   margin-top: var(--space-8);
   padding-top: var(--space-8);
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid var(--glass-hairline);
   font-size: var(--text-xs);
   color: var(--fg-muted);
   font-variant-numeric: tabular-nums;
@@ -305,26 +317,29 @@
   gap: var(--space-12);
   min-width: 0;
   padding: 11px 14px;
-  border: 1px solid rgba(18, 19, 23, 0.08);
+  border: 1px solid var(--glass-chrome-border);
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--glass-chrome-bg);
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
   color: var(--fg-muted);
   font-family: var(--font-sans);
   text-align: left;
-  box-shadow: 0 1px 2px rgba(18, 19, 23, 0.03);
+  box-shadow: var(--glass-facet-shadow);
   cursor: pointer;
   transition:
     border-color var(--duration-fast) var(--ease-out),
-    background-color var(--duration-fast) var(--ease-out);
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .collapsedButton:hover {
   border-color: var(--border-focus);
-  background: #f7f8fb;
+  background: var(--glass-hover-bg);
 }
 
 .collapsedBad .collapsedButton {
-  border-color: var(--border-danger);
+  border-color: var(--glass-danger-border);
 }
 
 .collapsedMain {
@@ -370,9 +385,11 @@
   gap: var(--space-8);
   width: 100%;
   height: 40px;
-  border: 1px dashed rgba(18, 19, 23, 0.18);
+  border: 1px dashed rgba(15, 23, 42, 0.18);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.46);
+  backdrop-filter: blur(16px) saturate(165%);
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
   color: var(--fg-muted);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
@@ -386,7 +403,7 @@
 
 .addRecipient:hover:not(:disabled) {
   border-color: var(--border-focus);
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.78);
   color: var(--fg-default);
 }
 
@@ -424,7 +441,7 @@
 
 .summaryHeadRule {
   padding-bottom: var(--space-8);
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--glass-hairline);
 }
 
 .summaryTitle {
@@ -433,14 +450,14 @@
   color: var(--fg-default);
 }
 
+/* Open balance readout inside Liquid Glass summary vault (zero nested box cage). */
 .from {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-12) 14px;
-  border: 1px solid rgba(18, 19, 23, 0.06);
-  border-radius: 14px;
-  background: #f7f8fb;
+  padding: var(--space-4) 0 0;
+  border-top: 1px solid var(--glass-hairline);
+  background: transparent;
 }
 
 .fromName {
@@ -479,12 +496,13 @@
 }
 
 .noteWarn {
-  padding: var(--space-8) var(--space-12);
-  border: 1px solid var(--border-warning);
-  border-radius: var(--radius-md);
-  background: var(--bg-warning);
+  padding: 10px var(--space-12);
+  border: 1px solid var(--glass-warning-border);
+  border-radius: 12px;
+  background: var(--glass-warning-bg);
+  box-shadow: var(--glass-warning-shadow);
   font-size: var(--text-xs);
-  line-height: var(--leading-xs);
+  line-height: 1.45;
   color: var(--fg-default);
 }
 
@@ -515,7 +533,7 @@
   justify-content: space-between;
   gap: var(--space-8);
   padding: 7px 0;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--glass-hairline);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
 }
@@ -583,35 +601,48 @@
   align-items: flex-start;
   gap: var(--space-8);
   padding: 9px 12px;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--glass-hairline);
   border-radius: 12px;
   font-size: var(--text-xs);
-  line-height: var(--leading-xs);
+  line-height: 1.4;
   font-weight: var(--weight-regular);
 }
 
 .routeNym {
-  background: #f2fbf7;
-  border-color: rgba(13, 122, 86, 0.16);
-  color: #0d7a56;
+  position: relative;
+  padding-left: 16px;
+  background: var(--glass-inset-bg);
+  border-color: var(--glass-hairline);
+  color: var(--fg-nym);
   font-weight: var(--weight-semibold);
 }
 
+.routeNym::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 8px;
+  bottom: 8px;
+  width: 2.5px;
+  border-radius: 2px;
+  background: var(--fg-nym);
+}
+
 .routeNym > svg {
-  color: #0d7a56;
+  color: var(--fg-nym);
   flex-shrink: 0;
   margin-top: 1px;
 }
 
 .routeDirect {
-  background: #f5f6fa;
-  border-color: var(--border-subtle);
+  background: var(--glass-inset-bg);
+  border-color: var(--glass-hairline);
   color: var(--fg-muted);
 }
 
 .routeWait {
-  background: var(--bg-warning);
-  border-color: var(--border-warning);
+  background: var(--glass-warning-bg);
+  border-color: var(--glass-warning-border);
   color: var(--fg-syncing);
   font-weight: var(--weight-semibold);
 }
@@ -641,8 +672,8 @@
 /* A send with shielded and transparent recipients: what each side shows. */
 .privacy {
   border-radius: 12px;
-  background: #f7f8fb;
-  border: 1px solid rgba(18, 19, 23, 0.06);
+  background: var(--glass-inset-bg);
+  border: 1px solid var(--glass-hairline);
   overflow: hidden;
 }
 
@@ -673,7 +704,7 @@
   flex-direction: column;
   gap: var(--space-8);
   padding: var(--space-8) var(--space-12) var(--space-12);
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid var(--glass-hairline);
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   color: var(--fg-muted);
@@ -702,60 +733,74 @@
 .privacyNote {
   margin: 0;
   padding-top: var(--space-8);
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid var(--glass-hairline);
 }
 
-/* ---------- Live ZNS & Zcash.me lookup preview ---------- */
+/* ---------- Live ZNS & Zcash.me lookup preview (Liquid Glass sheets) ---------- */
 
 .nameResult {
   display: flex;
   flex-direction: column;
   gap: 6px;
   width: 100%;
-  padding: 10px 14px;
-  border: 1px solid rgba(18, 19, 23, 0.07);
+  padding: 11px 14px;
+  border: 1px solid var(--glass-vault-border);
   border-radius: 14px;
-  background: #f7f8fb;
+  background:
+    var(--glass-specular-edge) top / 100% 1px no-repeat,
+    var(--glass-sheet-bg);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 0 0 1px rgba(15, 23, 42, 0.05),
+    0 8px 22px -10px rgba(15, 23, 42, 0.08);
   color: var(--fg-default);
   font-family: var(--font-sans);
   text-align: left;
 }
 
 .nameResultButton {
-  background: #ffffff;
-  border-color: rgba(18, 19, 23, 0.1);
-  box-shadow: 0 1px 2px rgba(18, 19, 23, 0.03);
   cursor: pointer;
   transition:
-    border-color 160ms var(--ease-out),
-    background-color 160ms var(--ease-out),
-    box-shadow 160ms var(--ease-out);
+    border-color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .nameResultButton:hover {
   border-color: var(--border-focus);
-  background: #f7f8fb;
-  box-shadow: 0 3px 10px rgba(18, 19, 23, 0.05);
+  background:
+    var(--glass-specular-edge) top / 100% 1px no-repeat,
+    var(--glass-hover-bg);
+  box-shadow: var(--glass-hover-shadow);
 }
 
 .nameResultVerified {
-  border-color: rgba(13, 122, 86, 0.2);
-  background: linear-gradient(155deg, #ffffff 0%, #f8fbf9 65%, #fcfaf3 100%);
+  border-color: rgba(13, 122, 86, 0.22);
+  background:
+    var(--glass-specular-edge) top / 100% 1px no-repeat,
+    linear-gradient(155deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 251, 248, 0.72) 62%, rgba(250, 246, 236, 0.68) 100%);
 }
 
 .nameResultVerified:hover {
-  border-color: rgba(13, 122, 86, 0.34);
-  background: linear-gradient(155deg, #ffffff 0%, #f2fbf7 65%, #faf6eb 100%);
+  border-color: rgba(13, 122, 86, 0.36);
+  background:
+    var(--glass-specular-edge) top / 100% 1px no-repeat,
+    linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(240, 250, 246, 0.8) 62%, rgba(250, 245, 232, 0.76) 100%);
 }
 
 .nameResultDanger {
-  border-color: rgba(185, 28, 46, 0.3);
-  background: #fff6f7;
+  border-color: var(--glass-danger-border);
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.86) 30%, rgba(255, 255, 255, 0.86) 70%, rgba(255, 255, 255, 0))
+      top / 100% 1px no-repeat,
+    var(--glass-danger-bg);
+  box-shadow: var(--glass-danger-shadow);
 }
 
 .nameResultDanger:hover {
-  border-color: rgba(185, 28, 46, 0.45);
-  background: #ffedf0;
+  border-color: rgba(159, 18, 36, 0.42);
 }
 
 .nameResultHead {
@@ -814,18 +859,19 @@
 }
 
 .inlineMetaDanger {
-  color: var(--fg-danger);
+  color: var(--glass-danger-fg);
   font-weight: var(--weight-semibold);
 }
 
 .inlineMetaSep {
-  color: var(--border-muted);
+  color: rgba(15, 23, 42, 0.24);
+  user-select: none;
 }
 
 .nymDot {
   width: 5px;
   height: 5px;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   background: var(--fg-nym);
   flex-shrink: 0;
 }
@@ -833,7 +879,7 @@
 .warnDot {
   width: 5px;
   height: 5px;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   background: var(--fg-warning);
   flex-shrink: 0;
 }
@@ -863,35 +909,49 @@
   font-size: var(--text-xs);
   line-height: 1.4;
   font-weight: var(--weight-semibold);
-  color: var(--fg-danger);
+  color: var(--glass-danger-fg);
 }
 
-/* ---------- Compact Zcash.me live recipient card (selected handle) ---------- */
+/* ---------- Compact Zcash.me live recipient card (Liquid Glass sheet) ---------- */
 
 .profilePreview {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 10px 14px;
-  border: 1px solid rgba(18, 19, 23, 0.07);
+  padding: 11px 14px;
+  border: 1px solid var(--glass-vault-border);
   border-radius: 14px;
-  background: #f7f8fb;
+  background:
+    var(--glass-specular-edge) top / 100% 1px no-repeat,
+    var(--glass-sheet-bg);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 0 0 1px rgba(15, 23, 42, 0.05),
+    0 8px 22px -10px rgba(15, 23, 42, 0.07);
 }
 
 .profilePreviewVerified {
-  border-color: rgba(13, 122, 86, 0.18);
-  background: linear-gradient(155deg, #ffffff 0%, #f8fbf9 65%, #fcfaf3 100%);
-  box-shadow: 0 1px 2px rgba(18, 19, 23, 0.03);
+  border-color: rgba(13, 122, 86, 0.22);
+  background:
+    var(--glass-specular-edge) top / 100% 1px no-repeat,
+    linear-gradient(155deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 251, 248, 0.72) 62%, rgba(250, 246, 236, 0.68) 100%);
 }
 
 .profilePreviewWarning {
-  border-color: var(--border-warning);
-  background: var(--bg-warning);
+  border-color: var(--glass-warning-border);
+  background: var(--glass-warning-bg);
+  box-shadow: var(--glass-warning-shadow);
 }
 
 .profilePreviewDanger {
-  border-color: rgba(185, 28, 46, 0.3);
-  background: #fff6f7;
+  border-color: var(--glass-danger-border);
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.86) 30%, rgba(255, 255, 255, 0.86) 70%, rgba(255, 255, 255, 0))
+      top / 100% 1px no-repeat,
+    var(--glass-danger-bg);
+  box-shadow: var(--glass-danger-shadow);
 }
 
 .profilePreviewMain {
@@ -939,10 +999,10 @@
   font-size: var(--text-xs);
   line-height: 1.4;
   font-weight: var(--weight-semibold);
-  color: var(--fg-danger);
+  color: var(--glass-danger-fg);
 }
 
-/* ---------- Prefilled ZNS registration / petition context banner ---------- */
+/* ---------- Prefilled ZNS registration / petition context banner (Liquid Glass) ---------- */
 
 .prefillBanner {
   display: flex;
@@ -950,10 +1010,14 @@
   justify-content: space-between;
   gap: var(--space-12);
   padding: 12px 16px;
-  border: 1px solid rgba(59, 73, 223, 0.16);
+  border: 1px solid rgba(59, 73, 223, 0.2);
   border-radius: 16px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, #f6f7fe 100%);
-  box-shadow: 0 1px 2px rgba(18, 19, 23, 0.03);
+  background:
+    var(--glass-specular-edge) top / 100% 1px no-repeat,
+    linear-gradient(140deg, rgba(255, 255, 255, 0.84) 0%, rgba(240, 244, 255, 0.68) 100%);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: var(--glass-chrome-shadow);
 }
 
 .prefillBannerBody {

@@ -4,7 +4,7 @@ import RPC from "../../../rpc/rpc";
 import { Modal } from "../../ui/Modal";
 import Button from "../../ui/Button";
 import AlertBanner from "../../ui/AlertBanner";
-import { StatusPill, type Tone } from "../../ui/Badge";
+import { StatusInline, type Tone } from "../../ui/Badge";
 import { DetailList, DetailRow } from "../../ui/DetailList";
 import { DoctorTechnicalDetails, TONE_CLASS, useMixnetDoctor } from "./MixnetDoctor";
 import styles from "./Mixnet.module.css";
@@ -85,7 +85,7 @@ const MixnetScreen = ({ closeModal }: { closeModal: () => void }) => {
       title={
         <span className={styles.titleRow}>
           Nym Mixnet
-          {pill && <StatusPill tone={pill.tone}>● {pill.label}</StatusPill>}
+          {pill && <StatusInline tone={pill.tone}>{pill.label}</StatusInline>}
         </span>
       }
       footer={

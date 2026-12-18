@@ -18,7 +18,7 @@
 }
 
 .contextSep {
-  color: var(--border-muted);
+  color: rgba(15, 23, 42, 0.24);
   user-select: none;
 }
 
@@ -40,10 +40,10 @@
 }
 
 .statusDot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   flex-shrink: 0;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   background: var(--border-muted);
 }
 
@@ -59,16 +59,16 @@
   background: var(--border-muted);
 }
 
-/* Minimalist horizontal progress rail (borderless container, quiet hairline divider). */
+/* Razor-thin minimalist horizontal progress rail */
 .stepper {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-8);
   margin: 0;
-  padding: 0 0 var(--space-8);
+  padding: 0;
   list-style: none;
   border: none;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--glass-hairline);
   background: transparent;
 }
 
@@ -77,14 +77,15 @@
 }
 
 .stepButton {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-8);
   width: 100%;
-  padding: var(--space-4) var(--space-4);
+  padding: 6px var(--space-4) 9px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 6px 6px 0 0;
   background: transparent;
   color: var(--fg-muted);
   font-family: var(--font-sans);
@@ -104,13 +105,14 @@
 }
 
 .stepClickable:hover {
-  background: var(--bg-muted-subtle);
+  background: rgba(255, 255, 255, 0.54);
   color: var(--fg-default);
 }
 
 .stepActive {
   color: var(--fg-default);
   font-weight: var(--weight-semibold);
+  box-shadow: inset 0 -1.5px 0 var(--fg-default);
 }
 
 .stepNum {
@@ -119,9 +121,10 @@
   width: 20px;
   height: 20px;
   flex-shrink: 0;
-  border-radius: var(--radius-pill);
-  border: 1px solid rgba(18, 19, 23, 0.08);
-  background: #EFF1F6;
+  border-radius: 6px;
+  border: 1px solid var(--glass-facet-border);
+  background: var(--glass-facet-bg);
+  box-shadow: var(--glass-facet-shadow);
   color: var(--fg-muted);
   font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
@@ -134,15 +137,16 @@
 }
 
 .stepActive .stepNum {
-  border-color: #121317;
-  background: #121317;
+  border-color: var(--glass-obsidian-border);
+  background: var(--glass-obsidian-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 6px rgba(13, 17, 23, 0.2);
   color: #FFFFFF;
 }
 
 .stepDone .stepNum {
-  border-color: rgba(13, 122, 86, 0.24);
-  background: #0D7A5618;
-  color: #0D7A56;
+  border-color: rgba(13, 122, 86, 0.26);
+  background: var(--glass-facet-bg);
+  color: var(--fg-accent);
 }
 
 .section {
@@ -194,18 +198,23 @@
   user-select: none;
 }
 
-/* Tactile Zeno Identity Pass (Step 1 availability result on light ceramic). */
+/* Architectural Frosted Crystal Identity Pass (Step 1 availability result). */
 .resultCard {
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
   padding: var(--space-16) 18px;
-  border: 1px solid rgba(13, 122, 86, 0.22);
+  border: 1px solid var(--glass-vault-border);
   border-radius: 18px;
-  background: linear-gradient(155deg, #FFFFFF 0%, #F9FBF9 60%, #FCF8EE 100%);
+  background:
+    var(--glass-specular-edge) top / 100% 1px no-repeat,
+    linear-gradient(155deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 251, 248, 0.72) 58%, rgba(250, 246, 236, 0.68) 100%);
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
   box-shadow:
-    0 1px 2px rgba(18, 19, 23, 0.04),
-    0 12px 30px rgba(196, 148, 48, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 0 0 1px rgba(13, 122, 86, 0.14),
+    0 16px 36px -14px rgba(15, 23, 42, 0.12),
     0 4px 12px rgba(13, 122, 86, 0.06);
 }
 
@@ -214,11 +223,18 @@
 }
 
 .resultTaken {
-  background: #FFFBF5;
-  border-color: rgba(154, 96, 8, 0.24);
-  box-shadow:
-    0 1px 2px rgba(18, 19, 23, 0.03),
-    0 6px 18px rgba(154, 96, 8, 0.06);
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.92) 28%,
+      rgba(255, 255, 255, 0.92) 72%,
+      rgba(255, 255, 255, 0) 100%
+    )
+      top / 100% 1px no-repeat,
+    var(--glass-warning-bg);
+  border-color: var(--glass-warning-border);
+  box-shadow: var(--glass-warning-shadow);
 }
 
 .resultHead {
@@ -285,12 +301,12 @@
   justify-content: space-between;
   gap: var(--space-8);
   padding-top: var(--space-8);
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid var(--glass-hairline);
   font-size: var(--text-xs);
   color: var(--fg-muted);
 }
 
-/* Step 2 — Term & Pricing */
+/* Step 2 — Term & Pricing (Liquid Glass tiles) */
 .termSummary {
   display: flex;
   flex-wrap: wrap;
@@ -298,7 +314,7 @@
   justify-content: space-between;
   gap: var(--space-8);
   padding-bottom: var(--space-12);
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--glass-hairline);
 }
 
 .termSummaryMeta {
@@ -323,24 +339,34 @@
   align-items: flex-start;
   gap: var(--space-4);
   padding: 14px var(--space-16);
-  border: 1px solid rgba(18, 19, 23, 0.08);
+  border: 1px solid var(--glass-vault-border);
   border-radius: 14px;
-  background: #FFFFFF;
+  background:
+    var(--glass-specular-edge) top / 100% 1px no-repeat,
+    var(--glass-vault-bg);
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 0 0 1px rgba(15, 23, 42, 0.05),
+    0 4px 12px -6px rgba(15, 23, 42, 0.06);
   color: var(--fg-default);
   font-family: var(--font-sans);
   text-align: left;
   cursor: pointer;
   transition:
     border-color var(--duration-instant) var(--ease-out),
-    background-color var(--duration-instant) var(--ease-out),
+    background var(--duration-instant) var(--ease-out),
     box-shadow var(--duration-instant) var(--ease-out),
     transform var(--duration-instant) var(--ease-out);
 }
 
 .termCard:hover {
-  border-color: rgba(18, 19, 23, 0.18);
-  background: #FAFBFD;
-  box-shadow: 0 2px 6px rgba(18, 19, 23, 0.04);
+  border-color: var(--border-focus);
+  background:
+    var(--glass-specular-edge) top / 100% 1px no-repeat,
+    var(--glass-hover-bg);
+  box-shadow: var(--glass-hover-shadow);
 }
 
 .termCard:active {
@@ -348,15 +374,25 @@
 }
 
 .termCardSelected {
-  border-color: #121317;
-  background: #F7F8FB;
-  box-shadow: 0 2px 8px rgba(18, 19, 23, 0.06);
+  border-color: var(--fg-default);
+  background:
+    var(--glass-specular-edge) top / 100% 1px no-repeat,
+    var(--glass-hover-bg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1px var(--fg-default),
+    0 12px 26px -10px rgba(13, 17, 23, 0.14);
 }
 
 .termCardSelected:hover {
-  border-color: #121317;
-  background: #F7F8FB;
-  box-shadow: 0 2px 8px rgba(18, 19, 23, 0.06);
+  border-color: var(--fg-default);
+  background:
+    var(--glass-specular-edge) top / 100% 1px no-repeat,
+    var(--glass-hover-bg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1px var(--fg-default),
+    0 12px 26px -10px rgba(13, 17, 23, 0.14);
 }
 
 .termCardTop {
@@ -410,16 +446,17 @@
   color: var(--fg-muted);
 }
 
-/* Step 3 — Target Address & Wallet Rename */
+/* Step 3 — Target Address & Wallet Rename (recessed translucent crystal trays) */
 .addressPreview {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-8);
   padding: 10px var(--space-12);
-  border: 1px solid rgba(18, 19, 23, 0.08);
+  border: 1px solid var(--glass-hairline);
   border-radius: 10px;
-  background: #F7F8FB;
+  background: var(--glass-inset-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
   font-size: var(--text-xs);
   color: var(--fg-muted);
 }
@@ -429,9 +466,10 @@
   flex-direction: column;
   gap: var(--space-4);
   padding: 14px var(--space-16);
-  border: 1px solid rgba(18, 19, 23, 0.08);
+  border: 1px solid var(--glass-hairline);
   border-radius: 14px;
-  background: #F7F8FB;
+  background: var(--glass-inset-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .renameHint {
@@ -468,11 +506,11 @@
   color: var(--fg-default);
 }
 
-/* Step 4 — Review & Canonical Memo (compact rhythm so full modal + footer fit cleanly inside 792px) */
+/* Step 4 — Review & Canonical Memo (calibrated rhythm so full modal + footer fit cleanly inside 792px below 36px menu bar) */
 .reviewSection {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .reviewIntro {
@@ -487,7 +525,7 @@
 }
 
 .reviewSection dl > div {
-  padding: 6px 0;
+  padding: 5px 0;
 }
 
 .reviewSection dd:has(.memoBox) {
@@ -515,7 +553,7 @@
   color: var(--fg-default);
 }
 
-/* Signature Obsidian Cryptographic Memo Island */
+/* Tier 3 Smoked Obsidian Optical Glass Cryptographic Memo Strip */
 .memoBox {
   position: relative;
   overflow: hidden;
@@ -525,18 +563,27 @@
   width: 100%;
   box-sizing: border-box;
   padding: 10px 14px;
-  border: 1px solid rgba(18, 19, 23, 0.9);
+  border: 1px solid var(--glass-obsidian-border);
   border-radius: 14px;
-  background: #121317;
-  color: #F2F5FA;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.28) 24%,
+      rgba(255, 255, 255, 0.28) 76%,
+      rgba(255, 255, 255, 0) 100%
+    )
+      top / 100% 1px no-repeat,
+    var(--glass-obsidian-bg);
+  backdrop-filter: var(--glass-obsidian-blur);
+  -webkit-backdrop-filter: var(--glass-obsidian-blur);
+  color: var(--glass-obsidian-fg);
   color-scheme: only dark;
-  box-shadow:
-    0 4px 14px rgba(18, 19, 23, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: var(--glass-obsidian-shadow);
 }
 
 .memoFieldCanvas {
-  opacity: 0.52;
+  opacity: 0.56;
   z-index: 0;
 }
 
@@ -546,8 +593,8 @@
   margin: 0;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  line-height: 1.45;
-  color: #F2F5FA;
+  line-height: 1.42;
+  color: var(--glass-obsidian-fg);
   word-break: break-all;
   white-space: pre-wrap;
 }
@@ -557,12 +604,12 @@
   z-index: 1;
   display: flex;
   justify-content: flex-end;
-  padding-top: 6px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .memoActions button {
-  color: #A6AEBC;
+  color: var(--glass-obsidian-muted);
   transition:
     color var(--duration-fast) var(--ease-out),
     background-color var(--duration-fast) var(--ease-out);
@@ -570,7 +617,7 @@
 
 .memoActions button:hover {
   color: #FFFFFF;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .memoActions button:focus-visible {
@@ -582,16 +629,29 @@
 }
 
 .noticeCard {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 10px var(--space-12);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  background: #F5F6FA;
+  padding: 8px var(--space-12) 8px 16px;
+  border: 1px solid var(--glass-hairline);
+  border-radius: 10px;
+  background: var(--glass-inset-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
   font-size: var(--text-xs);
-  line-height: var(--leading-xs);
+  line-height: 1.4;
   color: var(--fg-muted);
+}
+
+.noticeCard::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 10px;
+  bottom: 10px;
+  width: 2.5px;
+  border-radius: 2px;
+  background: var(--fg-accent);
 }
 
 .noticeTitle {

@@ -46,7 +46,7 @@ const MigrationNotices = ({ drain }: MigrationNoticesProps) => {
   return (
     <>
       {drain !== null && (
-        <div className={styles.notice} role="status">
+        <div className={`${styles.notice} zeno-glass-vault`} role="status">
           <span className={styles.noticeBody}>
             {dot}
             <span className={styles.noticeText}>
@@ -66,7 +66,7 @@ const MigrationNotices = ({ drain }: MigrationNoticesProps) => {
       )}
 
       {info.migrationInProgress && info.migrationComplete && !dismissed && (
-        <div className={styles.notice} role="status">
+        <div className={`${styles.notice} zeno-glass-vault`} role="status">
           <span className={styles.noticeBody}>
             {dot}
             <span className={styles.noticeText}>
@@ -91,10 +91,10 @@ const MigrationNotices = ({ drain }: MigrationNoticesProps) => {
       )}
 
       {info.migrationInProgress && !info.migrationComplete && (
-        <div className={styles.notice} role="status">
+        <div className={`${styles.notice} zeno-glass-vault`} role="status">
           <span className={styles.noticeBody}>
             <ProgressRing
-              size={32}
+              size={24}
               label={t("dashboard.migration-progress")}
               value={info.migrationBatchesTotal ? info.migrationBatchesConfirmed / info.migrationBatchesTotal : 0}
             />

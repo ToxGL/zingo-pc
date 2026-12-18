@@ -12,6 +12,23 @@ type RendererNativeAPI = {
 
 export type PrivacyTransport = "nym" | "clearnet";
 
+export type AppMenuItemType = "normal" | "separator" | "submenu" | "checkbox" | "radio";
+
+export interface AppMenuItem {
+  id: string;
+  label: string;
+  type: AppMenuItemType;
+  accelerator?: string | null;
+  enabled: boolean;
+  checked?: boolean;
+  submenu?: AppMenuItem[];
+}
+
+export interface AppMenuInvokeResult {
+  ok: boolean;
+  reason?: string;
+}
+
 export interface ZnsReverseEntry {
   name: string;
   address: string;
@@ -336,6 +353,8 @@ interface ElectronIpcRenderer {
     input: { petitionId: string; txMemos?: Record<string, string> },
   ): Promise<ZnsPetitionVerifyResult>;
   invoke(channel: "zns:petitions-import", input: { petition: ZnsPetition }): Promise<ZnsPetitionImportResult>;
+  invoke(channel: "menu:get-model"): Promise<AppMenuItem[]>;
+  invoke(channel: "menu:invoke", id: string): Promise<AppMenuInvokeResult>;
   invoke(channel: string, ...args: any[]): Promise<any>;
   send: (channel: string, ...args: any[]) => void;
 }
@@ -344,8 +363,14 @@ declare global {
   interface Window {
     electronAPI: {
       native: RendererNativeAPI;
+      platform?: string;
       isSandboxed: boolean;
       isFlatpak: boolean;
+      menu?: {
+        getModel: () => Promise<AppMenuItem[]>;
+        invoke: (id: string) => Promise<AppMenuInvokeResult>;
+        onUpdate: (listener: (items: AppMenuItem[]) => void) => () => void;
+      };
       clipboard: {
         writeText: (text: string) => void;
       };

@@ -8,7 +8,6 @@ import { Card } from "../../ui/Card";
 import Button from "../../ui/Button";
 import Icon from "../../ui/Icon";
 import InfoTip from "../../ui/InfoTip";
-import { ProgressRing } from "../../ui/Progress";
 import styles from "../Dashboard.module.css";
 
 type SyncCardProps = {
@@ -20,7 +19,7 @@ type SyncCardProps = {
   doRescan: () => void;
 };
 
-/** One line on the scan, with the nonlinear scanning map one click away. */
+/** One precision telemetry line on the scan, with the nonlinear scanning map one click away. */
 const SyncCard = ({ scanPercent, scanIsComplete, expanded, onToggle, doRescan }: SyncCardProps) => {
   const { t } = useI18n();
   const { info, syncingStatus, birthday } = useContext(ContextApp);
@@ -35,7 +34,7 @@ const SyncCard = ({ scanPercent, scanIsComplete, expanded, onToggle, doRescan }:
   // so its percentage says it is the last thing measured, never "synced".
   const stopped: boolean = !!syncingStatus.stopped;
   const done: boolean = scanIsComplete && !stopped;
-  const value: number | undefined = scanPercent === null ? undefined : Number(scanPercent) / 100;
+  const clampedPct: number = scanPercent === null ? 0 : Math.min(100, Math.max(0, Number(scanPercent)));
   const headline: string =
     scanPercent === null
       ? t("syncing")
@@ -50,13 +49,17 @@ const SyncCard = ({ scanPercent, scanIsComplete, expanded, onToggle, doRescan }:
   const from: number = cells.length ? cells[0].from : 0;
   const to: number = cells.length ? cells[cells.length - 1].to : 0;
 
+  const dotToneClass = done
+    ? styles.syncDotDone
+    : stopped
+      ? styles.syncDotStopped
+      : styles.syncDotScanning;
+
   return (
-    <Card className={styles.syncCard}>
+    <Card className={`${styles.syncCard} zeno-glass-vault`}>
       <div className={styles.syncHead}>
         <div className={styles.syncLeft}>
-          {scanPercent !== null && (
-            <ProgressRing size={24} label={headline} value={value} tone={done ? "accent" : "syncing"} />
-          )}
+          <span className={`${styles.syncOpticalDot} ${dotToneClass}`} aria-hidden="true" />
           <span
             className={`${styles.headline} ${done || scanPercent === null ? "" : styles.headlineSyncing}`}
             data-testid="sync-headline"
@@ -64,21 +67,33 @@ const SyncCard = ({ scanPercent, scanIsComplete, expanded, onToggle, doRescan }:
             {headline}
           </span>
           {scanPercent !== null && (
-            <span className={styles.miniTrack} aria-hidden="true">
+            <div
+              className={`${styles.syncProgressTrack} zeno-hairline-progress`}
+              role="progressbar"
+              aria-label={headline}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(clampedPct)}
+            >
               <span
-                className={`${styles.miniFill} ${done ? "" : styles.miniFillSyncing}`}
-                style={{ width: `${Math.min(100, Number(scanPercent))}%` }}
+                className={`zeno-hairline-progress-fill ${done ? "" : "zeno-hairline-progress-fill-syncing"}`}
+                style={{ width: `${clampedPct}%` }}
               />
-            </span>
+            </div>
           )}
           {info.walletHeight > 0 && (
             <span className={styles.meta}>
+              <span className="zeno-meta-sep" aria-hidden="true">
+                ·
+              </span>
               <span>
                 {t("sync.wallet")} <strong>#{info.walletHeight.toLocaleString()}</strong>
               </span>
               {behind >= 0 && (
                 <>
-                  <span>·</span>
+                  <span className="zeno-meta-sep" aria-hidden="true">
+                    ·
+                  </span>
                   <span>
                     {t("sync.behind")}{" "}
                     <strong className={behind === 0 ? styles.behindZero : styles.behindSome}>
@@ -111,10 +126,10 @@ const SyncCard = ({ scanPercent, scanIsComplete, expanded, onToggle, doRescan }:
             <span>{t("dashboard.map-title", { from: from.toLocaleString(), to: to.toLocaleString() })}</span>
             <span className={styles.hoverInfo}>{hover ?? t("dashboard.map-hover")}</span>
           </div>
-          <div className={styles.mapStrip}>
+          <div className={`${styles.mapStrip} zeno-glass-inset`}>
             <div className={styles.cellGrid} data-testid="scan-map" data-cols={MAP_COLS}>
               {cells.map((c, i) => {
-                const info: string = `#${c.from.toLocaleString()}–#${c.to.toLocaleString()} · ${t(
+                const rangeInfo: string = `#${c.from.toLocaleString()}–#${c.to.toLocaleString()} · ${t(
                   SCAN_LEGEND.find((l) => l.state === c.state)!.key,
                 )}`;
                 return (
@@ -123,8 +138,8 @@ const SyncCard = ({ scanPercent, scanIsComplete, expanded, onToggle, doRescan }:
                     className={`${styles.cell} ${lit && lit !== c.state ? styles.dimmed : ""}`}
                     style={{ background: SCAN_STATE_COLOR[c.state] }}
                     data-state={c.state}
-                    title={info}
-                    onMouseEnter={() => setHover(info)}
+                    title={rangeInfo}
+                    onMouseEnter={() => setHover(rangeInfo)}
                     onClick={() => setLit((s) => (s === c.state ? null : c.state))}
                   />
                 );

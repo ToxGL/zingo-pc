@@ -1,10 +1,4 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-/* Native controls (selects, the search field's clear button, scrollbars) drawn for a light ceramic page. */
+/* Native controls (selects, the search field's clear button, scrollbars) drawn for a light architectural pearl surface. */
 :root {
   color-scheme: light;
 }
@@ -18,7 +12,12 @@ body {
   margin: 0;
   color: var(--color-text);
   height: 100vh;
-  background-color: var(--color-background);
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(62% 54% at 84% 14%, var(--glass-caustic-cool) 0%, rgba(99, 134, 214, 0) 70%),
+    radial-gradient(56% 52% at 14% 86%, var(--glass-caustic-warm) 0%, rgba(218, 198, 168, 0) 68%),
+    radial-gradient(48% 44% at 24% 12%, var(--glass-caustic-pearl) 0%, rgba(255, 255, 255, 0) 72%),
+    var(--glass-canvas-gradient);
   font-family: var(--font-sans);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -39,12 +38,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(18, 19, 23, 0.16);
-  border-radius: var(--radius-pill);
+  background: rgba(15, 23, 42, 0.16);
+  border-radius: 6px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(18, 19, 23, 0.28);
+  background: rgba(15, 23, 42, 0.28);
 }
 
 h2 {
@@ -102,15 +101,6 @@ input[type="number"]::-webkit-outer-spin-button {
  * react-modal wraps every modal in a `.ReactModalPortal` div appended to the
  * body, so this covers all of them at once — including any added later — no
  * matter which `overlayClassName` they pass.
- *
- * Without it the overlays are `position: fixed` with no z-index, and they win
- * only by being last in the DOM. That loses to any page element carrying a
- * positive z-index of its own, such as the "Show contacts from all networks"
- * row in Address Book, which showed through the modals on top of it.
- *
- * `position: relative` is what makes z-index apply to the wrapper. It does not
- * disturb the overlay inside: fixed positioning is only knocked out of the
- * viewport by transform, filter or perspective, none of which are used here.
  */
 .ReactModalPortal {
   position: relative;

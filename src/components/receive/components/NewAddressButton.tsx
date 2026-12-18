@@ -85,7 +85,7 @@ const NewAddressButton: React.FC<NewAddressButtonProps> = ({ kind, onCreated }) 
         {creating ? t("receive.creating") : t("receive.new-address")}
       </Button>
       {menuOpen && (
-        <div className={styles.menu} role="menu" aria-label={t("receive.new-address-type")}>
+        <div className={`${styles.menu} zeno-glass-sheet`} role="menu" aria-label={t("receive.new-address-type")}>
           {UNIFIED_TYPES.map((o) => (
             <button
               key={o.value}

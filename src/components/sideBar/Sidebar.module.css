@@ -1,12 +1,16 @@
+/* Floating Liquid Glass Sidebar Rail (Tier 1 Chrome) */
 .sidebar {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   flex: none;
+  align-self: stretch;
   width: var(--sidebar-width);
-  height: 100%;
-  padding: var(--space-16) var(--space-12);
-  background: var(--bg-chrome);
-  border-right: 1px solid var(--border-subtle);
+  min-height: 0;
+  margin: 10px 0 10px 10px;
+  padding: 10px 10px;
+  border-radius: 18px;
   overflow-y: auto;
   user-select: none;
   transition: width var(--duration-base) var(--ease-out);
@@ -22,7 +26,7 @@
   justify-content: space-between;
   gap: var(--space-8);
   padding: 0 var(--space-4);
-  margin-bottom: var(--space-12);
+  margin-bottom: 8px;
 }
 
 .rail .header {
@@ -38,10 +42,12 @@
 
 .brandMark {
   flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  filter: drop-shadow(0 1px 2px rgba(18, 19, 23, 0.14));
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  box-shadow:
+    0 2px 6px rgba(13, 17, 23, 0.14),
+    0 0 0 1px rgba(255, 255, 255, 0.72);
 }
 
 .brandText {
@@ -53,8 +59,8 @@
 .brandWord {
   font-size: 17px;
   line-height: 20px;
-  font-weight: var(--weight-semibold);
-  letter-spacing: -0.025em;
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.03em;
   color: var(--fg-default);
   white-space: nowrap;
 }
@@ -69,52 +75,62 @@
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin-top: var(--space-12);
+  gap: 1px;
+  margin-top: 8px;
 }
 
 .item {
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-12);
-  min-height: 36px;
-  padding: var(--space-4) var(--space-12);
-  border-radius: 10px;
+  gap: 10px;
+  min-height: 31px;
+  padding: 3px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
   color: var(--fg-muted);
   font-size: var(--text-body);
   line-height: var(--leading-body);
   font-weight: var(--weight-regular);
   text-decoration: none;
   transition:
+    background var(--duration-fast) var(--ease-out),
     background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
     color var(--duration-fast) var(--ease-out),
     box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .item:hover {
-  background: rgba(18, 19, 23, 0.045);
+  background: rgba(255, 255, 255, 0.52);
   color: var(--fg-default);
 }
 
+/* Frosted-crystal glass highlight facet for active route */
 .itemActive {
-  background: #ffffff;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.9) 0%, rgba(246, 249, 255, 0.72) 100%);
+  border-color: rgba(255, 255, 255, 0.94);
   color: var(--fg-default);
   font-weight: var(--weight-semibold);
   box-shadow:
-    0 1px 2px rgba(18, 19, 23, 0.06),
-    0 0 0 1px rgba(18, 19, 23, 0.05);
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1px rgba(15, 23, 42, 0.055),
+    0 4px 12px -4px rgba(15, 23, 42, 0.1);
+}
+
+.itemActive:hover {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 255, 0.8) 100%);
 }
 
 .itemActive::before {
   content: "";
   position: absolute;
-  left: 0;
-  top: var(--space-8);
-  bottom: var(--space-8);
+  left: -1px;
+  top: 6px;
+  bottom: 6px;
   width: 2.5px;
-  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
-  background: #121317;
+  border-radius: 0 3px 3px 0;
+  background: #0D1117;
 }
 
 .itemActive .itemIcon {
@@ -144,11 +160,14 @@
   color: var(--fg-warning);
 }
 
+/* Architectural 6px obsidian counter facet (zero rounded-full capsule) */
 .badge {
   margin-left: auto;
-  padding: 1px 7px;
-  border-radius: var(--radius-pill);
-  background: #121317;
+  padding: 1px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  background: var(--glass-obsidian-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
   font-size: var(--text-2xs);
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
@@ -158,27 +177,30 @@
 .bottom {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: 5px;
   margin-top: auto;
-  padding-top: var(--space-12);
-  border-top: 1px solid var(--border-subtle);
+  padding-top: 8px;
+  border-top: 1px solid var(--glass-hairline);
 }
 
+/* Frosted Liquid Glass status dock (shared by ServerHealthLine and Mixnet non-ready states) */
 .status {
   position: relative;
   overflow: hidden;
   display: flex;
   align-items: center;
-  gap: var(--space-8);
+  gap: 9px;
   width: 100%;
-  padding: 9px var(--space-12);
-  border: 1px solid rgba(18, 19, 23, 0.07);
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
   border-radius: 12px;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.56);
   color: var(--fg-default);
   font-family: var(--font-sans);
   text-align: left;
-  box-shadow: 0 1px 2px rgba(18, 19, 23, 0.03);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 0 0 1px rgba(15, 23, 42, 0.05);
 }
 
 .rail .status {
@@ -189,18 +211,23 @@
 .statusButton {
   cursor: pointer;
   transition:
+    background var(--duration-fast) var(--ease-out),
     background-color var(--duration-fast) var(--ease-out),
     border-color var(--duration-fast) var(--ease-out),
     box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .statusButton:hover {
-  background: #f2f4f8;
-  border-color: rgba(18, 19, 23, 0.14);
+  background: rgba(255, 255, 255, 0.84);
+  border-color: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1px rgba(15, 23, 42, 0.09),
+    0 4px 12px -4px rgba(15, 23, 42, 0.08);
 }
 
 .nymFieldCanvas {
-  opacity: 0.72;
+  opacity: 0.78;
   z-index: 0;
 }
 
@@ -208,8 +235,8 @@
   position: relative;
   z-index: 1;
   flex: none;
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--fg-muted);
 }
@@ -242,41 +269,72 @@
 
 .ok .dot {
   background: var(--fg-accent);
+  box-shadow: 0 0 0 3px rgba(13, 122, 86, 0.14);
 }
 
-/* Signature obsidian focal island for active Nym Mixnet privacy engine */
+/* Tier 3 Smoked Obsidian Optical Glass Island for active Nym Mixnet engine */
 .nymButton.ok {
-  border-color: rgba(18, 19, 23, 0.9);
-  background: #121317;
-  color: #f8f9fc;
-  box-shadow: 0 4px 14px rgba(18, 19, 23, 0.14);
+  border-color: var(--glass-obsidian-border);
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.24) 24%,
+      rgba(255, 255, 255, 0.24) 76%,
+      rgba(255, 255, 255, 0) 100%
+    )
+      top / 100% 1px no-repeat,
+    var(--glass-obsidian-bg);
+  color: var(--glass-obsidian-fg);
+  box-shadow: var(--glass-obsidian-shadow);
 }
 
 .nymButton.ok .nymDot {
   background: #34d399;
-  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22);
+  box-shadow:
+    0 0 0 3px rgba(52, 211, 153, 0.2),
+    0 0 8px rgba(52, 211, 153, 0.45);
+}
+
+.nymButton.ok .statusTitle {
+  color: var(--glass-obsidian-fg);
 }
 
 .nymButton.ok .statusSub {
-  color: #a6aebc;
+  color: var(--glass-obsidian-muted);
 }
 
 .nymButton.ok:hover {
-  background: #1d1f26;
-  border-color: #2c2f3a;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.34) 24%,
+      rgba(255, 255, 255, 0.34) 76%,
+      rgba(255, 255, 255, 0) 100%
+    )
+      top / 100% 1px no-repeat,
+    linear-gradient(160deg, rgba(20, 25, 36, 0.96) 0%, rgba(28, 34, 48, 0.9) 100%);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 14px 32px -8px rgba(10, 14, 24, 0.46),
+    0 2px 8px rgba(10, 14, 24, 0.24);
 }
 
 .warn {
-  border-color: var(--border-warning);
-  background: var(--bg-warning);
+  border-color: var(--glass-warning-border);
+  background: var(--glass-warning-bg);
 }
 
 .warn .dot {
   background: var(--fg-warning);
+  box-shadow: 0 0 0 3px rgba(154, 96, 8, 0.14);
 }
 
 .warn .nymDot {
   background: var(--fg-syncing);
+  box-shadow: 0 0 0 3px rgba(154, 96, 8, 0.18);
 }
 
 .warn .statusSub {
@@ -284,16 +342,17 @@
 }
 
 .err {
-  border-color: var(--border-danger);
-  background: #fff5f6;
+  border-color: var(--glass-danger-border);
+  background: var(--glass-danger-bg);
 }
 
 .err .dot {
-  background: var(--fg-danger);
+  background: var(--glass-danger-fg);
+  box-shadow: 0 0 0 3px rgba(159, 18, 36, 0.16);
 }
 
 .err .statusSub {
-  color: var(--fg-danger);
+  color: var(--glass-danger-fg);
 }
 
 .exportedPrivKeys {

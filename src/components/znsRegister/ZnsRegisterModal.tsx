@@ -604,7 +604,7 @@ const ZnsRegisterModal = ({ onClose, renameWallet, isOpen = true, initialName = 
         <span className={styles.contextSep} aria-hidden="true">
           ·
         </span>
-        <span className={styles.contextTransport}>
+        <span className={`${styles.contextTransport} zeno-status-inline`}>
           <span className={`${styles.statusDot} ${activeTransportMeta.dotClass}`} aria-hidden="true" />
           <span>{activeTransportMeta.label}</span>
         </span>
@@ -701,14 +701,14 @@ const ZnsRegisterModal = ({ onClose, renameWallet, isOpen = true, initialName = 
               <div className={styles.resultHead}>
                 <span className={styles.resultName}>{availability.name}.zcash</span>
                 <div className={styles.resultMetaRow}>
-                  <span className={styles.statusAvailable}>
+                  <span className={`zeno-status-inline zeno-status-accent ${styles.statusAvailable}`}>
                     <Icon icon={CheckIcon} size="sm" />
                     <span>{t("znsRegister.status-available", { defaultValue: "Available" })}</span>
                   </span>
                   <span className={styles.contextSep} aria-hidden="true">
                     ·
                   </span>
-                  <span className={styles.routeInline}>
+                  <span className={`zeno-status-inline ${styles.routeInline}`}>
                     <span
                       className={`${styles.statusDot} ${availability.transport === "nym" ? styles.statusDotNym : styles.statusDotMuted}`}
                       aria-hidden="true"
@@ -741,14 +741,14 @@ const ZnsRegisterModal = ({ onClose, renameWallet, isOpen = true, initialName = 
               <div className={styles.resultHead}>
                 <span className={styles.resultName}>{availability.name}.zcash</span>
                 <div className={styles.resultMetaRow}>
-                  <span className={styles.statusTaken}>
+                  <span className={`zeno-status-inline zeno-status-warning ${styles.statusTaken}`}>
                     <span className={`${styles.statusDot} ${styles.statusDotWarn}`} aria-hidden="true" />
                     <span>{t("znsRegister.status-taken", { defaultValue: "Taken" })}</span>
                   </span>
                   <span className={styles.contextSep} aria-hidden="true">
                     ·
                   </span>
-                  <span className={styles.routeInline}>
+                  <span className={`zeno-status-inline ${styles.routeInline}`}>
                     <span
                       className={`${styles.statusDot} ${availability.transport === "nym" ? styles.statusDotNym : styles.statusDotMuted}`}
                       aria-hidden="true"
@@ -1178,7 +1178,7 @@ const ZnsRegisterModal = ({ onClose, renameWallet, isOpen = true, initialName = 
               label={t("znsRegister.review-memo", { defaultValue: "Canonical Shielded Memo" })}
               stack
               value={
-                <div className={styles.memoBox}>
+                <div className={`${styles.memoBox} zeno-glass-obsidian`}>
                   <MixnetField variant="obsidian" density="compact" className={styles.memoFieldCanvas} />
                   <code className={styles.memoCode}>{claim.memo}</code>
                   <div className={styles.memoActions}>
