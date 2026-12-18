@@ -41,11 +41,11 @@ Zcash shielded pools (Orchard & Sapling) protect transaction amounts, addresses,
 
 <div align="center">
 
-<a href="https://github.com/ToxGL/zingo-pc/releases/download/v1.0.0-hackathon/Zeno_Hackathon_Demo_v2.mp4"><img src="docs/readme/demo-poster.png" width="100%" alt="Zeno Launch Film (1:17, 1080p60) — Click to watch or download full MP4" /></a>
+<a href="https://toxgl.github.io/zingo-pc/"><img src="docs/readme/demo-poster.png" width="100%" alt="Zeno Launch Film (1:17, 1080p) — Click to play in browser" /></a>
 
 <br/>
 
-**[▶ Watch / Download 1080p60 Master (42.5 MB)](https://github.com/ToxGL/zingo-pc/releases/download/v1.0.0-hackathon/Zeno_Hackathon_Demo_v2.mp4)** &nbsp;•&nbsp; **[Lightweight 1080p Copy (8.9 MB)](https://github.com/ToxGL/zingo-pc/releases/download/v1.0.0-hackathon/Zeno_Hackathon_Demo_v2_github.mp4)** &nbsp;•&nbsp; **[Release `v1.0.0-hackathon`](https://github.com/ToxGL/zingo-pc/releases/tag/v1.0.0-hackathon)**
+**[▶ Play in Browser (GitHub Pages Player)](https://toxgl.github.io/zingo-pc/)** &nbsp;•&nbsp; **[Download 1080p60 Master (42.5 MB)](https://github.com/ToxGL/zingo-pc/releases/download/v1.0.0-hackathon/Zeno_Hackathon_Demo_v2.mp4)** &nbsp;•&nbsp; **[Release `v1.0.0-hackathon`](https://github.com/ToxGL/zingo-pc/releases/tag/v1.0.0-hackathon)**
 
 <sub>`0:00` Intro &nbsp;·&nbsp; `0:20` Shielded Vault &nbsp;·&nbsp; `0:28` Nym 4.0 POST &amp; Fail-Closed E2E &nbsp;·&nbsp; `0:44` `.zcash` History &nbsp;·&nbsp; `0:50` Zcash.me &amp; Mismatch Lock &nbsp;·&nbsp; `0:58` In-App Claim &nbsp;·&nbsp; `1:02` Shielded Petitions &nbsp;·&nbsp; `1:08` Verified Metrics</sub>
 
@@ -376,7 +376,7 @@ The folded-glass silk backdrop and anti-banding micro-grain are baked once per r
 <li><b><code>ToxGL/zingolib</code> (<code>feat/nym-http-post</code> @ <code>1d7196e91db228b631f440a175dc6c873b3c9021</code>):</b> Unified HTTPS <code>GET</code>/<code>POST</code> over Nym in <code>crates/netutils</code> + lock-safe <code>LightClient::network_access()</code> / <code>nym_http_{get,post}</code> in <code>crates/zingolib</code> (+774/-28 lines, 9 files).</li>
 <li><b><code>ToxGL/zingo-pc</code> (<code>feat/zns-nym-integration</code>):</b> Lock-free Neon bindings (<code>native/src/lib.rs</code>, <code>lock_discipline_tests.rs</code>), fail-closed Electron IPC (<code>public/{znsNymTransport,zcashMeClient,znsPetitionsStore}.js</code>), live Nym E2E harness (<code>scripts/verify-nym-zns-e2e.js</code>), History reverse lookup, Zcash.me verification &amp; mismatch guardrail, 4-step ZNS registration &amp; wallet naming, Verifiable Petitions, custom zero-overlap <code>LiquidMenuBar</code>, 3-tier Liquid Glass design system + <code>MixnetField</code>, offline fonts, and 304 EN/RU i18n keys.</li>
 <li><b>AI Assistance Disclosure:</b> Models in <b>Antigravity</b> assisted with architecture, Rust/TypeScript implementation, UI design, tests, and documentation. Emir (<code>@ToxGL</code>) directed requirements, reviewed all work, verified builds, and maintains the submitted repositories.</li>
-<li><b>Demo Video:</b> <a href="https://github.com/ToxGL/zingo-pc/releases/download/v1.0.0-hackathon/Zeno_Hackathon_Demo_v2.mp4">Launch Film v2 (1:17, 1080p60 MP4)</a> hosted in <a href="https://github.com/ToxGL/zingo-pc/releases/tag/v1.0.0-hackathon"><code>v1.0.0-hackathon</code></a>, submitted in <a href="https://t.me/zcashkz/595"><code>t.me/zcashkz/595</code></a>, and linked on <code>buildz.cash/submit</code>.</li>
+<li><b>Demo Video:</b> <a href="https://toxgl.github.io/zingo-pc/">Watch Launch Film v2 in browser (1:17, 1080p)</a> · <a href="https://github.com/ToxGL/zingo-pc/releases/download/v1.0.0-hackathon/Zeno_Hackathon_Demo_v2.mp4">1080p60 MP4 Master</a> in <a href="https://github.com/ToxGL/zingo-pc/releases/tag/v1.0.0-hackathon"><code>v1.0.0-hackathon</code></a>, submitted in <a href="https://t.me/zcashkz/595"><code>t.me/zcashkz/595</code></a>, and linked on <code>buildz.cash/submit</code>.</li>
 </ul>
 </details>
 
